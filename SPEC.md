@@ -39,10 +39,12 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 ## Overnemen uit een andere app
 
 - Bij Instellingen: kies het exportbestand (ZIP, CSV, TXT of JSON). Het wordt op de telefoon gelezen en nergens heen gestuurd.
-- De app zoekt naar menstruaties, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
+- De app zoekt naar menstruaties en symptomen, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
 - Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
 - De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
-- **`dayEntries` is nog niet gezien.** Daar staan vermoedelijk symptomen, stemming en notities in. De app toont hoe het bestand is opgebouwd, met alle inhoud onleesbaar gemaakt; daarmee zijn ze later toe te voegen.
+- In `dayEntries` staat een `entryList` met per dag `entrydatekey`, `flow` (een cijfer) en `symptoms` (tekst). Namen worden vertaald naar de lijst van Cyclus; wat niet voorkomt, wordt een eigen symptoom. Notities en temperatuur stonden niet in de export. `flow` wordt niet overgenomen zolang onbekend is wat elk cijfer betekent.
+- `userData` bevat het e-mailadres en wachtwoord van de vorige app leesbaar. De app gebruikt dat niet, toont het niet en raadt aan het exportbestand na afloop te verwijderen.
+- Een bestand dat niet wordt herkend, toont zijn opbouw met alle inhoud onleesbaar gemaakt.
 
 ## Schattingen
 
@@ -79,7 +81,7 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 | Stap | Resultaat | Status |
 |---|---|---|
 | 1 | Inrichten, invullen, kalender, schattingen, terugblik, back-up, Face ID | online, te testen op een echte iPhone |
-| 2 | Gegevens overnemen uit de vorige app | menstruaties online; symptomen, stemming en notities wachten op de opbouw van `dayEntries` |
+| 2 | Gegevens overnemen uit de vorige app | menstruaties en symptomen online, te testen met het echte bestand; bloedverlies wacht op de betekenis van de cijfers |
 | 3 | Verbeteren na een week gebruik door de eerste gebruikster | |
 | 4 | Klaar voor het gezin | |
 | Later | Exportfunctie: al je gegevens in een leesbaar bestand meenemen, naast de versleutelde back-up | |

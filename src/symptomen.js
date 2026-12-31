@@ -1,0 +1,117 @@
+// Symptomen en stemmingen uit de export van een andere app: herkennen, vertalen en toevoegen.
+import { kiesFuncties, optiesVan, voegEigenToe, zetWaarde } from './gegevens.js';
+import { datumSoort, tabellenVan } from './importeren.js';
+
+const KOLOM = /symptom|klacht|mood|stemming/i;
+const DATUM = /date|datum|^day|^dag/i;
+
+// De eerste regel die past telt; daarom staan de bijzondere gevallen vóór de algemene.
+const WOORDEN = [
+  ['symptomen', 'eisprongpijn', /ovulationpain|mittelschmerz/],
+  ['symptomen', 'migraine', /migraine/],
+  ['symptomen', 'hoofdpijn', /headache/],
+  ['symptomen', 'rugpijn', /back(ache|pain)/],
+  ['symptomen', 'borsten', /breast/],
+  ['symptomen', 'spierpijn', /muscle|bodyache/],
+  ['symptomen', 'buikkrampen', /cramp|abdominalpain|stomachache|buikpijn/],
+  ['symptomen', 'vermoeid', /fatigue|tired|exhaust/],
+  ['symptomen', 'opgeblazen', /bloat/],
+  ['symptomen', 'puistjes', /acne|pimple|breakout/],
+  ['symptomen', 'geen-trek', /(no|low|loss|lossof|poor|decreased)appetite/],
+  ['symptomen', 'trek', /appetite|craving|hungry/],
+  ['symptomen', 'misselijk', /nause/],
+  ['symptomen', 'duizelig', /dizz/],
+  ['symptomen', 'diarree', /diarr/],
+  ['symptomen', 'verstopping', /constipat/],
+  ['symptomen', 'opvliegers', /hotfl[au]sh/],
+  ['symptomen', 'vocht', /waterretention/],
+  ['stemming', 'verdrietig', /^(sad|sadness|unhappy|tearful)$/],
+  ['stemming', 'blij', /^(happy|happiness|joyful|cheerful)$/],
+  ['stemming', 'rustig', /^(calm|relaxed|peaceful)$/],
+  ['stemming', 'gevoelig', /^(sensitive|emotional)$/],
+  ['stemming', 'onzeker', /^insecure$/],
+  ['stemming', 'prikkelbaar', /^(irritab|irritated)/],
+  ['stemming', 'gespannen', /^(stress|anxi|nervous|tense)/],
+  ['stemming', 'somber', /^(depress|gloomy)/],
+];
+// Komt niet voor in de lijst van Cyclus: wordt een eigen symptoom, met een Nederlandse naam als dat kan.
+const VERTALING = {
+  insomnia: 'Slapeloosheid', fever: 'Koorts', chills: 'Rillingen', itching: 'Jeuk', gas: 'Winderig', moodswings: 'Stemmingswisselingen',
+  jointpain: 'Gewrichtspijn', hairloss: 'Haaruitval', dryskin: 'Droge huid', angry: 'Boos', pelvicpain: 'Bekkenpijn', vomiting: 'Overgeven',
+};
+
+const kaal = (t) => t.normalize('NFD').toLowerCase().replace(/[^\p{Ll}]/gu, '');
+// 'lowerBackPain' en 'lower_back_pain' worden 'Lower back pain'.
+const leesbaar = (t) => {
+  const w = t.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+
+// Eén tekst met komma's, een lijst, of een lijst als tekst: apps doen het allemaal anders.
+function losseNamen(w) {
+  if (typeof w === 'string' && /^\s*[[{]/.test(w)) {
+    try {
+      return losseNamen(JSON.parse(w));
+    } catch {
+      return [];
+    }
+  }
+  if (Array.isArray(w)) return w.flatMap((x) => losseNamen(x && typeof x === 'object' ? (x.name ?? x.type ?? x.id ?? '') : x));
+  if (w && typeof w === 'object') return Object.keys(w).filter((k) => w[k]);
+  if (typeof w !== 'string') return [];
+  // Een cijfer erachter is de sterkte; die houdt Cyclus niet bij.
+  return w.split(/[,;|#\n]+/).map((x) => x.replace(/[\s:=]*\d*\s*$/, '').trim()).filter((x) => /\p{L}/u.test(x));
+}
+
+function plaats(g, bron) {
+  const k = kaal(bron);
+  for (const functie of ['symptomen', 'stemming']) {
+    const zelfde = optiesVan(g, functie).find((x) => kaal(x.naam) === k);
+    if (zelfde) return { functie, id: zelfde.weg ? null : zelfde.id, naam: zelfde.naam };
+  }
+  const [functie, id] = WOORDEN.find(([, , past]) => past.test(k)) ?? [];
+  if (id) return { functie, id, naam: optiesVan(g, functie).find((x) => x.id === id).naam };
+  return { functie: 'symptomen', id: null, naam: (VERTALING[k] ?? leesbaar(bron)).slice(0, 40) };
+}
+
+export function vindSymptomen(bestanden, g, nu) {
+  let beste = { totaal: 0, rijen: [] };
+  for (const { rijen } of tabellenVan(bestanden)) {
+    const kolommen = [...new Set(rijen.flatMap(Object.keys))];
+    const datumKolom = kolommen.find((k) => DATUM.test(k));
+    const klachten = kolommen.filter((k) => KOLOM.test(k) && k !== datumKolom);
+    const lezer = datumKolom && klachten.length && datumSoort(rijen.map((r) => r[datumKolom]));
+    if (!lezer) continue;
+    const gevonden = rijen
+      .map((r) => ({ dag: lezer(r[datumKolom]), namen: klachten.flatMap((k) => losseNamen(r[k])) }))
+      .filter((r) => r.dag && r.dag <= nu && r.dag > '1950' && r.namen.length);
+    if (gevonden.length > beste.totaal) beste = { totaal: gevonden.length, rijen: gevonden };
+  }
+  const lijst = new Map();
+  for (const { dag, namen } of beste.rijen) {
+    for (const bron of namen) {
+      const p = plaats(g, bron);
+      const sleutel = `${p.functie}-${p.id ?? kaal(p.naam)}`;
+      const regel = lijst.get(sleutel) ?? { ...p, sleutel, bronnen: new Set(), dagen: new Set() };
+      regel.bronnen.add(leesbaar(bron));
+      regel.dagen.add(dag);
+      lijst.set(sleutel, regel);
+    }
+  }
+  return [...lijst.values()].map((r) => ({ ...r, bronnen: [...r.bronnen], dagen: [...r.dagen].sort() })).sort((a, b) => b.dagen.length - a.dagen.length);
+}
+
+// Zet de functie aan, maakt eigen symptomen aan en vult de dagen aan. Wat er al staat, blijft staan.
+export function neemSymptomenOver(g, lijst) {
+  let nieuw = g;
+  for (const { functie, id, naam, dagen } of lijst) {
+    if (!nieuw.functies.includes(functie)) nieuw = kiesFuncties(nieuw, [...nieuw.functies, functie]);
+    if (!id) nieuw = voegEigenToe(nieuw, functie, naam);
+    const keuze = id ?? optiesVan(nieuw, functie).find((x) => x.naam.toLowerCase() === naam.toLowerCase()).id;
+    for (const dag of dagen) {
+      const had = nieuw.dagen[dag]?.[functie] ?? [];
+      if (!had.includes(keuze)) nieuw = zetWaarde(nieuw, dag, functie, [...had, keuze]);
+    }
+  }
+  return nieuw;
+}

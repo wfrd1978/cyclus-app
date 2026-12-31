@@ -2,6 +2,7 @@ import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { nieuweGegevens, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
 import { beschrijving, neemOver, vindMenstruaties } from '../src/importeren.js';
+import { neemSymptomenOver, vindSymptomen } from '../src/symptomen.js';
 import { leesZip } from '../src/zip.js';
 
 const V = '2020-06-15';
@@ -45,6 +46,17 @@ describe('zip', () => {
     for (const persen of [true, false]) {
       expect(await leesZip(zip(inhoud, { persen }))).toEqual([{ naam: 'map/a.csv', tekst: 'é,1' }, { naam: 'b.json', tekst: '{}' }]);
     }
+  });
+
+  it('leest ook de vorm voor grote bestanden (ZIP64), die sommige apps altijd gebruiken', async () => {
+    const ruw = 'UEsDBC0AAAAAAAxUn12DFtyM//////////8OADAAZGV2aWNlRGF0YS50eHRVVAkAAzgvNms4LzZrdXgLAAEEAAAAAAQAAAAAAQAQAAEAAAAAAAAAAQAAAAAAAAB4UEsDBC0AAAAIAAAAIQCq+QA1//////////8WADAAY3ljbGVzRGF0YV9kZXZpY2UuanNvblVUCQADAKbOEjgvNmt1eAsAAQQAAAAABAAAAAABABAARwAAAAAAAAA1AAAAAAAAAKtWSq5Mzkn1ySwuUbJSiK6GcINLEotKXBJLUoFiRgZGBgYmRhY6ChA517wUZBlTA6Pa2FoAUEsBAh4DLQAAAAAADFSfXYMW3IwBAAAA/////w4AJAAAAAAAAQAAAICBAAAAAGRldmljZURhdGEudHh0VVQFAAM4LzZrdXgLAAEEAAAAAAQAAAAAAQAIAAEAAAAAAAAAUEsBAh4DLQAAAAgAAAAhAKr5ADU1AAAA/////xYAJAAAAAAAAQAAAICBXQAAAGN5Y2xlc0RhdGFfZGV2aWNlLmpzb25VVAUAAwCmzhJ1eAsAAQQAAAAABAAAAAABAAgARwAAAAAAAABQSwYGLAAAAAAAAAAeAy0AAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAyAAAAAAAAAD2AAAAAAAAAFBLBgcAAAAAvgEAAAAAAAABAAAAUEsFBgAAAAACAAIAyAAAAP////8AAA==';
+    const r = await leesZip(new Uint8Array(Buffer.from(ruw, 'base64')));
+    expect(r.map((b) => b.naam).sort()).toEqual(['cyclesData_device.json', 'deviceData.txt']);
+  });
+
+  it('leest een ZIP in een ZIP', async () => {
+    const binnen = zip({ 'a.csv': 'x' });
+    expect(await leesZip(zip({ 'b.zip': binnen }))).toEqual([{ naam: 'a.csv', tekst: 'x' }]);
   });
 
   it('legt uit wat er mis is', async () => {
@@ -110,6 +122,48 @@ describe('menstruaties vinden', () => {
   });
 });
 
+describe('symptomen vinden', () => {
+  const dag = (d, symptoms, meer = {}) => ({ entrydatekey: d, pStartedToday: 0, pEndedToday: 0, flow: 0, symptoms, ...meer });
+  const bestand = (lijst, naam = 'dayEntries_device.json') => ({ naam, tekst: JSON.stringify({ entryList: lijst }) });
+  const g = nieuweGegevens();
+
+  it('leest My Calendar: vertaalt, voegt samen en maakt van onbekende namen een eigen symptoom', () => {
+    const r = vindSymptomen([bestand([dag(20200428, 'Cramps,Lower Back Pain'), dag(20200429, 'cramps;sad; lowerBackPain:2'), dag(20200430, 'insomnia|<b>Oorsuizen'), dag(20200501, ''), dag(20210101, 'cramps')])], g, V);
+    expect(r.map((x) => [x.functie, x.id, x.naam, x.dagen.length])).toEqual([
+      ['symptomen', 'buikkrampen', 'Buikkrampen', 2],
+      ['symptomen', 'rugpijn', 'Rugpijn', 2],
+      ['stemming', 'verdrietig', 'Verdrietig', 1],
+      ['symptomen', null, 'Slapeloosheid', 1],
+      ['symptomen', null, '<b>oorsuizen', 1],
+    ]);
+    const na = neemSymptomenOver(g, r);
+    expect(na.functies).toEqual(['menstruatie', 'symptomen', 'stemming']);
+    expect(na.dagen['2020-04-29']).toEqual({ symptomen: ['buikkrampen', 'rugpijn'], stemming: ['verdrietig'] });
+    expect(na.eigen.symptomen.map((e) => e.naam)).toEqual(['Slapeloosheid', '<b>oorsuizen']);
+    // Nog een keer: niets dubbel.
+    const opnieuw = vindSymptomen([bestand([dag(20200430, 'insomnia')])], na, V);
+    expect(neemSymptomenOver(na, opnieuw)).toEqual(na);
+  });
+
+  it('kan ook overweg met lijsten, en neemt de volledigste versie', () => {
+    const veel = bestand([dag(20200428, ['Headache']), dag(20200429, '["Headache","Bloating"]'), dag(20200430, [{ name: 'Nausea' }])], 'dayEntries_backup.json');
+    const r = vindSymptomen([veel, bestand([dag(20200428, 'acne')])], g, V);
+    expect(r.map((x) => x.id)).toEqual(['hoofdpijn', 'opgeblazen', 'misselijk']);
+  });
+
+  it('laat bestaande keuzes staan en zwijgt als er niets is', () => {
+    const vol = zetWaarde(g, '2020-04-28', 'symptomen', ['migraine']);
+    expect(neemSymptomenOver(vol, vindSymptomen([bestand([dag(20200428, 'cramps')])], vol, V)).dagen['2020-04-28'].symptomen).toEqual(['migraine', 'buikkrampen']);
+    expect(vindSymptomen([{ naam: 'x.json', tekst: '{"displayedSymptoms":["cramps"]}' }, { naam: 'y.csv', tekst: 'a,b\n1,2' }], g, V)).toEqual([]);
+  });
+
+  it('gebruikt de lijst met begin en einde, niet de losse dagen met bloedverlies', () => {
+    const cycli = { naam: 'cyclesData_device.json', tekst: '{"cycleList":[{"cycleStartDate":20200428,"cycleEndDate":20200502}]}' };
+    const los = bestand([dag(20200428, '', { flow: 2 }), dag(20200430, '', { flow: 1 }), dag(20200502, '', { flow: 1 })]);
+    expect(vindMenstruaties([los, cycli], V).periodes).toEqual([P[0]]);
+  });
+});
+
 describe('overnemen', () => {
   it('vult aan zonder iets te overschrijven, en twee keer kan geen kwaad', () => {
     let g = zetWaarde(nieuweGegevens(), '2020-04-29', 'notities', 'verzonnen');
@@ -142,7 +196,9 @@ describe('anonieme beschrijving', () => {
     expect(tekst).toContain('9999-99-99');
     expect(tekst).toContain('moods');
     expect(tekst).toContain('c.pdf');
-    expect(beschrijving([{ naam: 'x.json', tekst: '[{"a":1,"b":[]},{"b":[{"c":"Geheim"}]}]' }])).toContain('{ a: 9, b: [{ c: "aaaaaa" }] }');
+    const geheim = beschrijving([{ naam: 'u.json', tekst: '{"backupPassword":"zon123!","backupEmail":"a@b.nl","userPassword":""}' }]);
+    expect(geheim).not.toMatch(/[!@]|999/);
+    expect(beschrijving([{ naam: 'x.json', tekst: '[{"a":1,"b":[]},{"b":[{"c":"Geheim"}]}]' }])).toContain('{ a: 9, b: [{ c: "aaa" }] }');
     expect(tekst).not.toMatch(/Geheim|Jansen|Verdrietig|2020|04-28|: 7/i);
   });
 });

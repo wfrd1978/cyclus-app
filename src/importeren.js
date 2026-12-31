@@ -4,6 +4,9 @@ import { gebruikelijkeDuur } from './cyclus.js';
 import { plus, vandaag, verschil } from './datum.js';
 import { zetWaarde } from './gegevens.js';
 
+// My Calendar levert alles dubbel: van het toestel en uit de laatste back-up. Bij gelijke stand telt het toestel.
+const toestelEerst = (bestanden) => [...bestanden].sort((a, b) => /_device\./.test(b.naam) - /_device\./.test(a.naam));
+
 // ---------- Bestanden naar tabellen: { naam, rijen: [{ kolom: waarde }] } ----------
 
 function csvTabel(naam, tekst) {
@@ -53,6 +56,8 @@ function tabellen({ naam, tekst }) {
   return /\.(csv|tsv|txt)$/i.test(naam) && schoon ? csvTabel(naam, schoon) : [];
 }
 
+export const tabellenVan = (bestanden) => toestelEerst(bestanden).flatMap(tabellen);
+
 // ---------- Datums ----------
 
 const MAANDEN = ['jan', 'feb', 'mar|mrt|maa', 'apr', 'may|mei', 'jun', 'jul', 'aug', 'sep', 'oct|okt', 'nov', 'dec'].map((m) => new RegExp(`^(${m})`, 'i'));
@@ -75,7 +80,7 @@ function leesDatum(ruw, maandEerst) {
 }
 
 // Geeft een lezer voor een hele kolom, of null als het geen datums zijn of dag en maand onduidelijk blijven.
-function datumSoort(waarden) {
+export function datumSoort(waarden) {
   const vol = waarden.filter((w) => w !== '' && w != null);
   if (!vol.length || vol.some((w) => typeof w === 'object')) return null;
   const delen = vol.map((w) => DELEN.exec(String(w).trim())).filter(Boolean);
@@ -112,7 +117,7 @@ function uitTabel({ naam, rijen }) {
     const duur = kolommen.find((k) => DUUR.test(k));
     const bevestigd = kolommen.find((k) => /confirmed|bevestigd/i.test(k));
     return echt.map((r) => {
-      const twijfel = bevestigd && /^(0|false|no|nee)$/i.test(String(r[bevestigd])) ? { onbevestigd: true } : {};
+      const twijfel = { heel: true, ...(bevestigd && /^(0|false|no|nee)$/i.test(String(r[bevestigd])) ? { onbevestigd: true } : {}) };
       const start = lees(r, begin);
       const n = Number(r[duur]);
       const totDag = lees(r, eind);
@@ -142,11 +147,12 @@ function uitTabel({ naam, rijen }) {
 
 export function vindMenstruaties(bestanden, nu) {
   let beste = [];
-  // My Calendar levert alles dubbel: van het toestel en uit de laatste back-up. Bij gelijke stand telt het toestel.
-  const toestelEerst = [...bestanden].sort((a, b) => /_device\./.test(b.naam) - /_device\./.test(a.naam));
-  for (const tabel of toestelEerst.flatMap(tabellen)) {
+  const lijsten = tabellenVan(bestanden).map(uitTabel);
+  // Een lijst met begin en einde is preciezer dan losse dagen met bloedverlies.
+  const metEinde = lijsten.filter((l) => l.some((p) => p.heel));
+  for (const lijst of metEinde.length ? metEinde : lijsten) {
     const samen = [];
-    for (const p of uitTabel(tabel).filter((x) => x.start && x.start <= nu && x.start > '1950').sort((a, b) => (a.start < b.start ? -1 : 1))) {
+    for (const { heel, ...p } of lijst.filter((x) => x.start && x.start <= nu && x.start > '1950').sort((a, b) => (a.start < b.start ? -1 : 1))) {
       const vorige = samen.at(-1);
       // Aansluitende of dubbele dagen horen bij dezelfde menstruatie.
       if (vorige && verschil(vorige.eind ?? vorige.start, p.start) <= 1) {
@@ -171,7 +177,9 @@ export function neemOver(g, periodes, nu) {
 
 // ---------- Beschrijving zonder inhoud, om de app passend te maken voor een onbekende export ----------
 
-const maskeer = (w) => String(w).slice(0, 30).replace(/\p{L}/gu, 'a').replace(/\d/g, '9');
+// Elk woord wordt 'aaa': ook de lengte van een woord kan iets verraden.
+const maskeer = (w) => String(w).slice(0, 30).replace(/\p{L}+/gu, 'aaa').replace(/\d/g, '9');
+const GEHEIM = /passw|wachtw|pincode|secret|token|mail|phone|telefoon|(user|first|last|nick)name/i;
 // Een lange 'kolomnaam' is waarschijnlijk een notitie: ook onleesbaar maken.
 const naamZonderCijfers = (n) => (n.length > 40 || n.split(' ').length > 3 ? maskeer(n) : n.replace(/\d/g, '9'));
 
@@ -185,7 +193,7 @@ function vorm(w, diepte = 0) {
     for (const [k, x] of objecten.flatMap(Object.entries)) if (samen[k] == null || samen[k].length === 0) samen[k] = x;
     return w.length ? `[${vorm(objecten.length ? samen : w[0], diepte + 1)}]` : '[]';
   }
-  return `{ ${Object.entries(w).slice(0, 40).map(([k, x]) => `${naamZonderCijfers(k)}: ${vorm(x, diepte + 1)}`).join(', ')} }`;
+  return `{ ${Object.entries(w).slice(0, 40).map(([k, x]) => `${naamZonderCijfers(k)}: ${GEHEIM.test(k) ? '(verborgen)' : vorm(x, diepte + 1)}`).join(', ')} }`;
 }
 
 export function beschrijving(bestanden) {

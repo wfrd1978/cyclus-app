@@ -26,7 +26,7 @@ export async function instellingen() {
       <button class="knop" id="backup">Back-up maken</button>
       <button class="knop stil" id="terugzetten">Back-up terugzetten</button>
       <h2>Vorige app</h2>
-      <p class="inleiding">Neem je menstruaties over uit het exportbestand van een andere app.</p>
+      <p class="inleiding">Neem je menstruaties en symptomen over uit het exportbestand van een andere app.</p>
       <button class="knop stil" id="importeren">Gegevens overnemen</button>
       <h2>Beveiliging</h2>
       <div class="lijst">
