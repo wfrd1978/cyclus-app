@@ -116,12 +116,14 @@ function nakijken(bestanden, terug, verder) {
           : '<p class="inleiding">Er is niets veranderd. De app kent de indeling van dit bestand nog niet.</p>' +
             (verder ? '<button class="knop" id="zonderbestand">Verder zonder deze gegevens</button>' : '')
       }
-      <details ${wat ? '' : 'open'}>
-        <summary>${wat ? 'Mist er iets?' : 'Zo kan de app het leren'}</summary>
-        <p class="inleiding">Hieronder staat hoe het bestand is opgebouwd: namen van bestanden en kolommen, met de inhoud onleesbaar gemaakt. Kijk de tekst na en stuur hem naar de maker van deze app.</p>
-        <textarea id="opbouw" rows="8" readonly aria-label="Opbouw van het bestand">${esc(beschrijving(bestanden))}</textarea>
-        <button class="knop stil" id="kopieer">Kopieer</button>
-      </details>
+      ${
+        wat
+          ? ''
+          : `<h2>Hulp vragen</h2>
+             <p class="inleiding">Wil je dit bestand toch kunnen overnemen? Kopieer dan de tekst hieronder en stuur hem naar degene van wie je deze app kreeg. Je hoeft hem niet te begrijpen: er staat alleen in hoe het bestand is opgebouwd. Wat jij hebt ingevuld, is onleesbaar gemaakt.</p>
+             <textarea id="opbouw" rows="8" readonly aria-label="Opbouw van het bestand">${esc(beschrijving(bestanden))}</textarea>
+             <button class="knop stil" id="kopieer">Kopieer</button>`
+      }
     </section>`);
   bij('#terug', 'click', () => importeren(terug, verder));
   bij('#zonderbestand', 'click', () => verder(null));

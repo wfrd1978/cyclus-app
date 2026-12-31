@@ -116,8 +116,6 @@ label.keuze { cursor: pointer; }
 .keuze:only-of-type { border-radius: 1.25rem; }
 .keuze.los { margin-bottom: 1.25rem; }
 select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border: 1.5px solid var(--rust); border-radius: 1rem; background: var(--vlak); color: inherit; font: inherit; }
-details { margin-top: 1.25rem; }
-summary { min-height: 2.75rem; padding: .5rem 0; font-weight: 600; cursor: pointer; }
 .keuze.toon { min-height: 2.75rem; margin: .5rem 0 0; padding: 0 .25rem; background: none; }
 .keuze b { display: block; font-weight: 550; }
 .keuze small { display: block; color: var(--zacht); font-size: .9375rem; line-height: 1.35; }
