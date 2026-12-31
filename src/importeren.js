@@ -110,12 +110,14 @@ function uitTabel({ naam, rijen }) {
   if (begin && (MENSTRUATIE.test(naam) || MENSTRUATIE.test(begin))) {
     const eind = eigenEerst(datums.filter((k) => EIND.test(k) && k !== begin));
     const duur = kolommen.find((k) => DUUR.test(k));
+    const bevestigd = kolommen.find((k) => /confirmed|bevestigd/i.test(k));
     return echt.map((r) => {
+      const twijfel = bevestigd && /^(0|false|no|nee)$/i.test(String(r[bevestigd])) ? { onbevestigd: true } : {};
       const start = lees(r, begin);
       const n = Number(r[duur]);
       const totDag = lees(r, eind);
-      if (start && totDag && verschil(start, totDag) >= 0 && verschil(start, totDag) < LANGSTE) return { start, eind: totDag };
-      return { start, eind: start && n >= 1 && n <= LANGSTE ? plus(start, n - 1) : null };
+      if (start && totDag && verschil(start, totDag) >= 0 && verschil(start, totDag) < LANGSTE) return { start, eind: totDag, ...twijfel };
+      return { start, eind: start && n >= 1 && n <= LANGSTE ? plus(start, n - 1) : null, ...twijfel };
     });
   }
 
@@ -140,12 +142,14 @@ function uitTabel({ naam, rijen }) {
 
 export function vindMenstruaties(bestanden, nu) {
   let beste = [];
-  for (const tabel of bestanden.flatMap(tabellen)) {
+  // My Calendar levert alles dubbel: van het toestel en uit de laatste back-up. Bij gelijke stand telt het toestel.
+  const toestelEerst = [...bestanden].sort((a, b) => /_device\./.test(b.naam) - /_device\./.test(a.naam));
+  for (const tabel of toestelEerst.flatMap(tabellen)) {
     const samen = [];
     for (const p of uitTabel(tabel).filter((x) => x.start && x.start <= nu && x.start > '1950').sort((a, b) => (a.start < b.start ? -1 : 1))) {
       const vorige = samen.at(-1);
       // Aansluitende of dubbele dagen horen bij dezelfde menstruatie.
-      if (vorige && verschil(vorige.eind ?? vorige.start, p.start) <= 2) {
+      if (vorige && verschil(vorige.eind ?? vorige.start, p.start) <= 1) {
         if (p.eind && (!vorige.eind || p.eind > vorige.eind)) vorige.eind = p.eind;
       } else samen.push({ ...p });
     }
@@ -174,7 +178,13 @@ const naamZonderCijfers = (n) => (n.length > 40 || n.split(' ').length > 3 ? mas
 function vorm(w, diepte = 0) {
   if (w === null || typeof w !== 'object') return typeof w === 'string' ? `"${maskeer(w)}"` : maskeer(w);
   if (diepte > 5) return '…';
-  if (Array.isArray(w)) return w.length ? `[${vorm(w[0], diepte + 1)}]` : '[]';
+  if (Array.isArray(w)) {
+    const objecten = w.filter((x) => x && typeof x === 'object' && !Array.isArray(x));
+    // Velden die alleen bij sommige dagen voorkomen, horen er ook bij. Lege lijsten zeggen niets, dus die wijken voor volle.
+    const samen = {};
+    for (const [k, x] of objecten.flatMap(Object.entries)) if (samen[k] == null || samen[k].length === 0) samen[k] = x;
+    return w.length ? `[${vorm(objecten.length ? samen : w[0], diepte + 1)}]` : '[]';
+  }
   return `{ ${Object.entries(w).slice(0, 40).map(([k, x]) => `${naamZonderCijfers(k)}: ${vorm(x, diepte + 1)}`).join(', ')} }`;
 }
 
@@ -185,7 +195,8 @@ export function beschrijving(bestanden) {
       try {
         return `${kop}\n${vorm(JSON.parse(b.tekst.replace(/^\ufeff/, '')))}`;
       } catch {
-        // Eén kolom is geen tabel maar gewone tekst.
+        // Losse tekst kan van alles zijn, zoals toestelgegevens. Eén kolom is ook geen tabel.
+        if (/\.txt$/i.test(b.naam)) return `${kop}\n(tekst, niet getoond)`;
         const delen = tabellen(b).filter((t) => Object.keys(t.rijen[0]).length > 1).map((t) => t.rijen.slice(0, 3).map((r) => vorm(r)).join('\n'));
         return `${kop}\n${delen.join('\n') || '(geen tabel herkend)'}`;
       }

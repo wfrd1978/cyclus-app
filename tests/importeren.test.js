@@ -81,6 +81,19 @@ describe('menstruaties vinden', () => {
     expect(vind('cycle_start,cycle_end\n2020-04-28,2020-05-25').periodes).toEqual([{ start: '2020-04-28', eind: null }]);
   });
 
+  it('leest My Calendar: voorspelde kolommen tellen niet, onbevestigd krijgt een label, toestel gaat voor back-up', () => {
+    const lijst = (eind) =>
+      JSON.stringify({
+        cycleList: [
+          { cycleStartDate: 20200526, cycleEndDate: eind, isUserConfirmed: true },
+          { cycleStartDate: 20200504, cycleEndDate: 20200505, isUserConfirmed: true },
+          { cycleStartDate: 20200428, cycleEndDate: 20200502, isUserConfirmed: false, predictedCycleStartDate: 20200425, predictedCycleEndDate: 20200429, extensionDate: 20200524 },
+        ],
+      });
+    const bestanden = [{ naam: 'cyclesData_backup.json', tekst: lijst(20200529) }, { naam: 'cyclesData_device.json', tekst: lijst(20200530) }];
+    expect(vindMenstruaties(bestanden, V).periodes).toEqual([{ ...P[0], onbevestigd: true }, { start: '2020-05-04', eind: '2020-05-05' }, P[1]]);
+  });
+
   it('negeert voorspellingen, de toekomst, vruchtbare dagen en andere tabellen', () => {
     expect(vind('period_start,period_end,predicted\n2020-04-28,2020-05-02,false\n2020-05-26,2020-05-30,true\n2020-07-01,2020-07-05,false').periodes).toEqual([P[0]]);
     expect(vind('fertile_start,fertile_end\n2020-04-28,2020-05-02', 'fertile.csv').periodes).toEqual([]);
@@ -129,6 +142,7 @@ describe('anonieme beschrijving', () => {
     expect(tekst).toContain('9999-99-99');
     expect(tekst).toContain('moods');
     expect(tekst).toContain('c.pdf');
+    expect(beschrijving([{ naam: 'x.json', tekst: '[{"a":1,"b":[]},{"b":[{"c":"Geheim"}]}]' }])).toContain('{ a: 9, b: [{ c: "aaaaaa" }] }');
     expect(tekst).not.toMatch(/Geheim|Jansen|Verdrietig|2020|04-28|: 7/i);
   });
 });
