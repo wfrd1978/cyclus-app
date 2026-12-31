@@ -1,14 +1,20 @@
 // Terugblik: hoe lang je cycli zijn, wat wanneer terugkomt, en een overzicht om te delen.
 import { cycli, leer, patroon, samenvatting } from '../cyclus.js';
-import { kort, plus, schrijf } from '../datum.js';
-import { ALLE_FUNCTIES, optiesVan, staatAan } from '../gegevens.js';
+import { dagenInMaand, kort, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
+import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN } from '../gegevens.js';
 import { markeerGezien, opvallend } from '../opvallend.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
-import { lijn, stippenrij } from '../tekens.js';
+import { lijn, staven, stippenrij } from '../tekens.js';
 
 const PATRONEN = ['symptomen', 'stemming'];
 
+// Alleen voor dit bezoek; de gekozen weergave zelf staat in de gegevens.
+let staaf = null;
+let uitgelicht = null;
+let maanden = 6;
+
 export function terugblik() {
+  [staaf, uitgelicht, maanden] = [null, null, 6];
   toon(maak(), 'terugblik');
   wijzig(markeerGezien(staat.gegevens, opvallend(staat.gegevens, staat.nu)));
 }
@@ -36,6 +42,66 @@ function cyclusrij(c) {
       <span>${kort(c.start)}</span><b>${c.lengte} dagen</b>
       ${stippenrij(stralen, (i) => (i < c.duur ? 'rood' : 'rust'))}
     </button>`;
+}
+
+// ---------- Dezelfde cycli op drie manieren ----------
+
+const lijstweergave = (af) => `
+  <p class="inleiding">Was een cyclus anders door ziekte of stress? Tik erop, dan telt hij niet mee.</p>
+  <div class="cycli">${af.slice(0, 24).map(cyclusrij).join('')}</div>`;
+
+function grafiekweergave(af, s) {
+  const mee = af.slice(0, 12).reverse();
+  const c = mee.find((x) => x.start === staaf) ?? mee.at(-1);
+  const punten = mee.map((x) => ({ ...x, maand: schrijf(x.start, { month: 'short' }).replace('.', '') }));
+  return `
+    <figure class="grafiek">
+      <ul class="legenda vast"><li class="men">Menstruatie</li><li class="rest">Rest van de cyclus</li></ul>
+      <div class="staven">
+        ${staven(punten, s.aantal ? s.lengte : null, c.start)}
+        <div class="raak">${mee.map((x) => `<button data-staaf="${x.start}" data-k="staaf-${x.start}" aria-pressed="${x === c}" aria-label="Cyclus vanaf ${schrijf(x.start)}: ${x.lengte} dagen"></button>`).join('')}</div>
+      </div>
+      <figcaption>
+        ${s.aantal ? `<span>De streep is je gebruikelijke ${s.lengte} dagen.</span>` : ''}
+        <p aria-live="polite"><b>Vanaf ${schrijf(c.start, { day: 'numeric', month: 'long', year: 'numeric' })}</b>${c.lengte} dagen, waarvan ${c.duur} menstruatie${c.uitgesloten ? '. Telt niet mee.' : '.'}</p>
+        <button class="tekstknop" data-cyclus="${c.start}" data-k="tel">${c.uitgesloten ? 'Laat weer meetellen' : 'Laat niet meetellen'}</button>
+      </figcaption>
+    </figure>`;
+}
+
+function kalenderweergave(g) {
+  const nu = maand(staat.nu);
+  const eerste = plusMaand(nu, 1 - maanden);
+  // Alleen wat in deze maanden is ingevuld, het meeste vooraan.
+  const dagen = Object.keys(g.dagen).filter((d) => maand(d) >= eerste);
+  const keuzes = PATRONEN.filter((id) => staatAan(g, id))
+    .flatMap((id) => optiesVan(g, id).map((x) => ({ sleutel: `${id}:${x.id}`, naam: x.naam, op: new Set(dagen.filter((d) => g.dagen[d][id]?.includes(x.id))) })))
+    .filter((x) => x.op.size)
+    .sort((a, b) => b.op.size - a.op.size)
+    .slice(0, 12);
+  const licht = keuzes.find((x) => x.sleutel === uitgelicht);
+  const eenMaand = (m) => {
+    const vakjes = Array.from({ length: dagenInMaand(m) }, (_, i) => {
+      const d = plus(`${m}-01`, i);
+      const klassen = [g.dagen[d]?.menstruatie ? 'men' : '', licht?.op.has(d) ? 'licht' : '', d > staat.nu ? 'straks' : ''].filter(Boolean).join(' ');
+      return `<span class="${klassen}"${i === 0 ? ` data-plek="${weekdag(d)}"` : ''}>${i + 1}</span>`;
+    });
+    const inMaand = (rij) => rij.filter((d) => maand(d) === m).length;
+    const naam = schrijf(`${m}-01`, { month: 'long', year: 'numeric' });
+    const uitleg = `${naam}: ${inMaand(dagen.filter((d) => g.dagen[d].menstruatie))} dagen menstruatie${licht ? `, ${inMaand([...licht.op])} keer ${licht.naam.toLowerCase()}` : ''}`;
+    return `<div class="mini" role="img" aria-label="${esc(uitleg)}"><b>${schrijf(`${m}-01`, { month: 'short', year: 'numeric' })}</b><div>${vakjes.join('')}</div></div>`;
+  };
+  return `
+    ${keuzes.length ? `<p class="inleiding">Tik op een symptoom of stemming om te zien wanneer het voorkwam.</p><div class="chips">${keuzes.map((x) => `<button class="chip" data-licht="${esc(x.sleutel)}" data-k="licht-${esc(x.sleutel)}" aria-pressed="${x === licht}">${esc(x.naam)}</button>`).join('')}</div>` : ''}
+    <ul class="legenda vast"><li class="men">Menstruatie</li>${licht ? `<li class="licht">${esc(licht.naam)}</li>` : ''}</ul>
+    <div class="jaar">${Array.from({ length: maanden }, (_, i) => eenMaand(plusMaand(eerste, i))).join('')}</div>
+    <button class="tekstknop" data-doe="eerder" data-k="eerder">Eerdere maanden</button>`;
+}
+
+function jeCycli(g, af, s) {
+  const keuze = Object.entries(WEERGAVEN).map(([id, naam]) => `<button data-weergave="${id}" data-k="w-${id}" aria-pressed="${g.weergave === id}">${naam}</button>`);
+  const inhoud = { lijst: () => lijstweergave(af), grafiek: () => grafiekweergave(af, s), kalender: () => kalenderweergave(g) }[g.weergave]();
+  return `<h2>Je cycli</h2><div class="kiezer" role="group" aria-label="Weergave">${keuze.join('')}</div>${inhoud}`;
 }
 
 function patronen(g, lengte) {
@@ -89,10 +155,8 @@ function maak() {
         ${s.aantal > 1 ? cijfer(`${s.kortste}–${s.langste}`, 'kortste en langste') : ''}
       </div>
       ${watOpvalt(g)}
+      ${jeCycli(g, af, s)}
       ${hoeGoed(g)}
-      <h2>Je cycli</h2>
-      <p class="inleiding">Was een cyclus anders door ziekte of stress? Tik erop, dan telt hij niet mee.</p>
-      <div class="cycli">${af.slice(0, 24).map(cyclusrij).join('')}</div>
       ${patronen(g, s.lengte)}
       ${metingen(g)}
       <h2>Naar de huisarts?</h2>
@@ -136,10 +200,17 @@ async function delen() {
 app.addEventListener('click', (e) => {
   const knop = e.target.closest('#terugblikscherm button');
   if (!knop) return;
-  const { doe, cyclus } = knop.dataset;
+  const { doe, cyclus, weergave } = knop.dataset;
   if (doe === 'delen') return delen();
   if (doe === 'aanvullen') return naar('kalender', true);
   const g = staat.gegevens;
+  if (!cyclus) {
+    if (weergave) wijzig({ ...g, weergave });
+    else if (knop.dataset.staaf) staaf = knop.dataset.staaf;
+    else if (knop.dataset.licht) uitgelicht = uitgelicht === knop.dataset.licht ? null : knop.dataset.licht;
+    else if (doe === 'eerder') maanden += 6;
+    return ververs(maak());
+  }
   const weg = g.uitgesloten.includes(cyclus);
   wijzig({ ...g, uitgesloten: weg ? g.uitgesloten.filter((d) => d !== cyclus) : [...g.uitgesloten, cyclus] });
   ververs(maak());

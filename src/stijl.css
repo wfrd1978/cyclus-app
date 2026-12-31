@@ -222,12 +222,12 @@ label.keuze { cursor: pointer; }
 .rooster { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem 0; }
 .rooster button { position: relative; height: 2.875rem; padding: 0; border: 0; background: none; font-variant-numeric: tabular-nums; }
 .rooster button:disabled { color: var(--zacht); cursor: default; }
-.rooster [data-plek='1'] { grid-column-start: 2; }
-.rooster [data-plek='2'] { grid-column-start: 3; }
-.rooster [data-plek='3'] { grid-column-start: 4; }
-.rooster [data-plek='4'] { grid-column-start: 5; }
-.rooster [data-plek='5'] { grid-column-start: 6; }
-.rooster [data-plek='6'] { grid-column-start: 7; }
+:is(.rooster, .mini) [data-plek='1'] { grid-column-start: 2; }
+:is(.rooster, .mini) [data-plek='2'] { grid-column-start: 3; }
+:is(.rooster, .mini) [data-plek='3'] { grid-column-start: 4; }
+:is(.rooster, .mini) [data-plek='4'] { grid-column-start: 5; }
+:is(.rooster, .mini) [data-plek='5'] { grid-column-start: 6; }
+:is(.rooster, .mini) [data-plek='6'] { grid-column-start: 7; }
 .rooster .men { background: var(--rood); color: var(--grond); font-weight: 650; }
 .rooster .straks { background: var(--roze); color: var(--inkt); }
 .rooster :is(.vrucht, .eisprong) { background: var(--mint); color: var(--inkt); }
@@ -262,6 +262,33 @@ label.keuze { cursor: pointer; }
 .rij .rood { fill: var(--rood); }
 .rij .rust { fill: var(--rust); }
 .rij .sterk { fill: var(--knop); }
+.kiezer { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .25rem; margin: 0 0 1rem; padding: .25rem; border-radius: 1.5rem; background: var(--vlak); }
+.kiezer button { min-height: 2.75rem; padding: 0 .5rem; border: 0; border-radius: 1.25rem; background: none; font-weight: 550; }
+.kiezer [aria-pressed='true'] { background: var(--knop); color: var(--op-knop); }
+.legenda.vast { position: static; margin: 0 0 .75rem; padding: 0; background: none; }
+.legenda .rest::before { background: var(--rust); }
+.legenda .licht::before { box-shadow: inset 0 0 0 2.5px var(--knop); }
+.staven { position: relative; }
+.staven svg { display: block; width: 100%; }
+.staven .rood { fill: var(--rood); }
+.staven .rust { fill: var(--rust); }
+.staven text { stroke: var(--vlak); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; fill: var(--zacht); font-size: 12px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.staven .gekozen text { fill: var(--inkt); font-weight: 700; }
+.staven .uit :is(path, rect) { opacity: .4; }
+.staven .streep { fill: none; stroke: var(--inkt); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.raak { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.raak button { min-width: 0; padding: 0; border: 0; border-radius: .75rem; background: none; }
+.grafiek figcaption p { margin: .5rem 0 0; color: var(--inkt); font-size: 1.0625rem; }
+.grafiek figcaption b { display: block; font-weight: 600; }
+.chips + .legenda.vast { margin-top: 1rem; }
+.jaar { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.25rem; margin-bottom: .5rem; }
+.mini b { font-weight: 600; }
+.mini div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; margin-top: .25rem; font-size: .75rem; text-align: center; font-variant-numeric: tabular-nums; }
+.mini span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; }
+.mini .men { background: var(--rood); color: var(--grond); font-weight: 650; }
+.mini .straks { color: var(--rust); }
+.mini .licht { box-shadow: inset 0 0 0 2px var(--knop); font-weight: 700; }
+.mini .men.licht { box-shadow: 0 0 0 1.5px var(--grond) inset, 0 0 0 2px var(--knop); }
 .patronen { margin: 0; padding: 0; list-style: none; }
 .patronen li { padding: .75rem 0; border-top: 1px solid var(--lijn); }
 .patronen b { font-weight: 600; }

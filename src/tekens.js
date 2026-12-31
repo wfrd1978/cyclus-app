@@ -56,3 +56,27 @@ export function lijn(waarden) {
   const [x, y] = punt(waarden.at(-1), waarden.length - 1);
   return `<svg class="lijntje" viewBox="0 0 300 72" aria-hidden="true"><polyline points="${waarden.map((w, i) => punt(w, i).map((v) => v.toFixed(1)).join()).join(' ')}" /><circle cx="${x}" cy="${y.toFixed(1)}" r="5" /></svg>`;
 }
+
+// Staafgrafiek van cycluslengtes: onderaan de menstruatie, daarboven de rest. Een streep geeft de gebruikelijke lengte.
+const HOOGST = 60; // Een vergeten maand mag de rest niet platdrukken; het getal erboven blijft wel echt.
+export function staven(cycli, gebruikelijk, gekozen) {
+  const [breed, grond, hoog] = [350, 196, 168];
+  const top = Math.max(35, ...cycli.map((c) => Math.min(c.lengte, HOOGST)));
+  const vak = breed / cycli.length;
+  const dik = Math.min(24, vak * 0.62);
+  const y = (dagen) => grond - (Math.min(dagen, HOOGST) / top) * hoog;
+  const delen = cycli.map((c, i) => {
+    const x = i * vak + (vak - dik) / 2;
+    const midden = (i * vak + vak / 2).toFixed(1);
+    const [boven, naad] = [y(c.lengte), y(c.duur)];
+    const rond = Math.min(4, dik / 2);
+    const klasse = [c.uitgesloten ? 'uit' : '', c.start === gekozen ? 'gekozen' : ''].join(' ').trim();
+    return {
+      staaf: `<g class="${klasse}"><path class="rust" d="M${x} ${naad - 2}V${boven + rond}q0 ${-rond} ${rond} ${-rond}H${x + dik - rond}q${rond} 0 ${rond} ${rond}V${naad - 2}Z" /><rect class="rood" x="${x}" y="${naad}" width="${dik}" height="${grond - naad}" /></g>`,
+      tekst: `<g class="${klasse}"><text x="${midden}" y="${boven - 7}">${c.lengte}</text><text x="${midden}" y="${grond + 18}">${c.maand}</text></g>`,
+    };
+  });
+  const lijnY = gebruikelijk ? y(gebruikelijk).toFixed(1) : null;
+  const streep = lijnY ? `<path class="streep" d="M0 ${lijnY}H${breed}" />` : '';
+  return `<svg viewBox="0 0 ${breed} 220" aria-hidden="true">${delen.map((d) => d.staaf).join('')}${streep}${delen.map((d) => d.tekst).join('')}</svg>`;
+}

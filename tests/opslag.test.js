@@ -67,10 +67,12 @@ describe('opslag', () => {
   });
 
   it('zet gegevens van de vorige versie om bij het openen', async () => {
-    const { gezien, ...oud } = { ...nieuweGegevens(['slaap']), versie: 1 };
+    const { gezien, weergave, ...oud } = { ...nieuweGegevens(['slaap']), versie: 1 };
     await opslag.richtIn('zomer-regen', oud);
     opslag.vergrendel();
     expect(await opslag.ontgrendel('zomer-regen')).toEqual(nieuweGegevens(['slaap']));
+    await opslag.bewaar({ ...oud, versie: 2, gezien: ['x'] });
+    expect(await opslag.ontgrendel('zomer-regen')).toEqual({ ...nieuweGegevens(['slaap']), gezien: ['x'] });
   });
 
   it('wist echt alles', async () => {

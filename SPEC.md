@@ -61,6 +61,10 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 - Er zijn minstens drie eerdere cycli nodig, en bij klachten twee waarin ze die ook bijhield. Zijn schattingen verborgen, dan zwijgen ook de signalen.
 - De toon is rustig: geen diagnose, hooguit een verwijzing naar de huisarts.
 
+## Terugblik
+
+Haar cycli zijn op drie manieren te bekijken, en de app onthoudt haar keuze: een **lijst**, een **grafiek** van de laatste twaalf cycli (tik op een staaf voor details) en een **kalender** met kleine maanden, waarin ze één symptoom of stemming kan uitlichten. In lijst en grafiek kan ze een cyclus laten meetellen of niet.
+
 ## Ontwerp
 
 Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon.

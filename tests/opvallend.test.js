@@ -77,7 +77,7 @@ describe('opvallende veranderingen', () => {
 
   it('onthoudt wat ze al heeft gezien, ook in gegevens van de vorige versie', () => {
     const { g, laatste } = maak([28, 28, 29, 28, 36]);
-    const { gezien, ...oud } = { ...g, versie: 1 };
+    const { gezien, weergave, ...oud } = { ...g, versie: 1 };
     const nieuw = controleer(oud);
     expect(nieuw).toEqual(g);
     const signalen = opvallend(nieuw, plus(laatste, 6));
