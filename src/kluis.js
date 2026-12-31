@@ -1,5 +1,6 @@
 // De versleuteling. Een willekeurige sleutel versleutelt de gegevens. Die sleutel zit achter een slot
 // dat opengaat met de toegangscode, en als ze dat wil ook achter een tweede slot voor Face ID.
+// Zonder toegangscode gaat het slot open met een sleutel die de browser op dit toestel bewaart en niet als tekst afgeeft.
 // Bij een nieuwe code hoeft zo alleen het slot te veranderen, niet alle gegevens.
 const RONDES = 600_000;
 const MAX_RONDES = 5_000_000;
@@ -37,22 +38,30 @@ async function vanSlot({ iv, slot }, slotSleutel) {
   }
 }
 
-async function kluisMetCode(sleutel, code) {
+async function kluisZonderCode(sleutel) {
+  const toestel = await crypto.subtle.generateKey(AES, false, SLOT);
+  return { versie: 1, toestel, ...(await opSlot(sleutel, toestel)) };
+}
+
+// Zonder code (null) blijft het slot op dit toestel vanzelf open gaan.
+export async function kluisVoor(sleutel, code) {
+  if (code === null) return kluisZonderCode(sleutel);
   const zout = willekeurig(16);
   return { versie: 1, rondes: RONDES, zout, ...(await opSlot(sleutel, await uitCode(code, zout, RONDES))) };
 }
 
 export async function maakKluis(code) {
   const sleutel = await crypto.subtle.generateKey(AES, true, LEZEN);
-  return { sleutel, kluis: await kluisMetCode(sleutel, code) };
+  return { sleutel, kluis: await kluisVoor(sleutel, code) };
 }
 
 export async function openKluis(kluis, code) {
+  if (kluis.toestel) return vanSlot(kluis, kluis.toestel);
   if (!(kluis.rondes > 0 && kluis.rondes <= MAX_RONDES)) throw new Error('Onbekend slot.');
   return vanSlot(kluis, await uitCode(code, kluis.zout, kluis.rondes));
 }
 
-export const wijzigCode = async (kluis, oud, nieuw) => kluisMetCode(await openKluis(kluis, oud), nieuw);
+export const wijzigCode = async (kluis, oud, nieuw) => kluisVoor(await openKluis(kluis, oud), nieuw);
 
 export async function slotMetGeheim(sleutel, geheim, zout) {
   return opSlot(sleutel, await uitGeheim(geheim, zout));

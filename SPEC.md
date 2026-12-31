@@ -18,7 +18,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 1. **Welkom**: wat de app is. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
 2. **Kiezen**: een aanvinklijst. Menstruatie staat altijd aan, de rest staat uit. Later aan te passen bij Instellingen; uitzetten verbergt, maar wist niets.
-3. **Toegangscode**: minimaal 6 tekens, twee keer invoeren, met de waarschuwing dat niemand de code kan herstellen.
+3. **Toegangscode**: minimaal 6 tekens, twee keer invoeren, met de waarschuwing dat niemand de code kan herstellen. Of 'Zonder code verder'. Later aan en uit te zetten bij Instellingen; uitzetten vraagt de huidige code.
 
 | Groep | Functies |
 |---|---|
@@ -59,8 +59,9 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 
 - Alle gegevens zijn één pakket, versleuteld met AES-GCM (256 bits) en een willekeurige sleutel. Zo verraadt de database ook geen datums of aantallen.
 - Die sleutel zit op slot met de toegangscode (PBKDF2-SHA-256, 600.000 rondes). De code zelf wordt nergens bewaard.
+- Zonder toegangscode zit de sleutel op slot met een tweede sleutel die de browser op het toestel bewaart en niet als tekst afgeeft. De database blijft onleesbaar, maar de app opent meteen: alleen het slot van de telefoon beschermt dan. Ook een andere app op hetzelfde webadres zou de gegevens technisch kunnen openen. Face ID vervalt; een back-up krijgt een eigen code.
 - Optioneel een tweede slot voor Face ID of vingerafdruk (WebAuthn PRF). De telefoon bewaart daarvoor een passkey met de naam 'Cyclus', zonder gegevens; bij Apple kan die via iCloud-sleutelhanger meegaan naar andere eigen apparaten.
-- De app gaat op slot bij afsluiten, en na 2 minuten op de achtergrond.
+- Met een code gaat de app op slot bij afsluiten, en na 2 minuten op de achtergrond.
 - De back-up is hetzelfde versleutelde pakket als bestand, te openen met de code van dat moment. Terugzetten vervangt pas iets als de code klopt en de inhoud goed is.
 - 'Overzicht delen' voor de huisarts is de enige manier waarop leesbare gegevens de app verlaten, en alleen als zij dat zelf doet.
 - **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database of back-up heeft. Een paar woorden is veel sterker; de app zegt dat ook. Terwijl de app open is, beschermt de code niet tegen kwaadaardige software op hetzelfde webadres of toestel.

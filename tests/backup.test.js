@@ -29,6 +29,16 @@ describe('back-up', () => {
     expect(await opslag.ontgrendel('zomer-regen')).toEqual(G);
   });
 
+  it('krijgt een eigen code als de app er geen heeft', async () => {
+    await opslag.richtIn(null, G);
+    const tekst = await maakBackup('winter-zon');
+    expect(tekst).not.toMatch(/toestel|hoofdpijn/);
+    expect(await opslag.heeftCode()).toBe(false);
+    await opslag.wisAlles();
+    expect(await opslag.zetPakketTerug(leesBackup(tekst), 'winter-zon')).toEqual(G);
+    expect(await opslag.heeftCode()).toBe(true);
+  });
+
   it('merkt een beschadigde back-up op', async () => {
     await opslag.richtIn('zomer-regen', G);
     const pakket = leesBackup(await maakBackup());

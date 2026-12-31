@@ -31,7 +31,7 @@ document.getElementById('balk').addEventListener('click', (e) => {
 let verborgenSinds = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) verborgenSinds = Date.now();
-  else if (staat.gegevens && Date.now() - verborgenSinds > OP_SLOT_NA) slot();
+  else if (staat.gegevens && staat.metCode && Date.now() - verborgenSinds > OP_SLOT_NA) slot();
   else if (staat.gegevens && staat.nu !== vandaag()) start();
 });
 

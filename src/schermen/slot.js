@@ -9,6 +9,11 @@ export async function slot() {
   staat.gegevens = null;
   opslag.vergrendel();
   toon('');
+  staat.metCode = await opslag.heeftCode();
+  if (!staat.metCode) {
+    staat.gegevens = await opslag.ontgrendel();
+    return naar('start');
+  }
   const gezicht = await opslag.gezichtSlot();
   toon(`
     <form class="scherm slot">

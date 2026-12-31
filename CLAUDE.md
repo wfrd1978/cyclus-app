@@ -13,7 +13,7 @@ Een mobiele webapp om de menstruatiecyclus bij te houden: mooi, snel in te vulle
 | Soort app | Webapp op het beginscherm (PWA) | Werkt als een app, zonder App Store |
 | Bouwgereedschap | Vite + gewoon JavaScript, geen framework | Zelfde als Boeken en Kijkwijzer |
 | Opslag | IndexedDB via Dexie, als één versleuteld pakket | Blijft op de telefoon, werkt offline |
-| Versleuteling | Web Crypto: AES-GCM, sleutel uit de toegangscode (PBKDF2) | Zit in de browser, geen extra onderdelen |
+| Versleuteling | Web Crypto: AES-GCM, sleutel uit de toegangscode (PBKDF2); zonder code een sleutel van het toestel | Zit in de browser, geen extra onderdelen |
 | Online zetten | GitHub Pages bij elke push naar `main` | Gratis |
 
 ## Waar staat wat

@@ -1,7 +1,7 @@
 // De enige plek die de database aanraakt. Daarin staan alleen sloten en één versleuteld pakket.
 import Dexie from 'dexie';
 import { controleer } from './gegevens.js';
-import { maakKluis, ontsleutel, openKluis, openMetGeheim, slotMetGeheim, versleutel, wijzigCode } from './kluis.js';
+import { kluisVoor, maakKluis, ontsleutel, openKluis, openMetGeheim, slotMetGeheim, versleutel, wijzigCode } from './kluis.js';
 
 const db = new Dexie('cyclus-app');
 db.version(1).stores({ kast: '' });
@@ -12,6 +12,9 @@ let rij = Promise.resolve();
 
 export const isIngericht = async () => Boolean(await db.kast.get('kluis'));
 
+export const heeftCode = async () => !(await db.kast.get('kluis')).toestel;
+
+// 'code' is null als ze er geen wil.
 export async function richtIn(code, gegevens) {
   const nieuw = await maakKluis(code);
   const pakket = await versleutel(nieuw.sleutel, gegevens);
@@ -48,8 +51,13 @@ export function bewaar(gegevens) {
   return klus;
 }
 
+// Ook om de code aan te zetten (oud is dan leeg) of uit te zetten (nieuw is null).
 export async function nieuweCode(oud, nieuw) {
-  await db.kast.put(await wijzigCode(await db.kast.get('kluis'), oud, nieuw), 'kluis');
+  const kluis = await wijzigCode(await db.kast.get('kluis'), oud, nieuw);
+  await db.transaction('rw', db.kast, async () => {
+    await db.kast.put(kluis, 'kluis');
+    if (nieuw === null) await db.kast.delete('gezicht');
+  });
 }
 
 // ---------- Face ID ----------
@@ -69,9 +77,10 @@ export async function ontgrendelMetGeheim(geheim) {
 
 // ---------- Back-up: precies wat in de database staat, dus ook versleuteld ----------
 
-export async function haalPakket() {
+// Zonder toegangscode krijgt het bestand een eigen code: de sleutel van dit toestel kan niet mee.
+export async function haalPakket(eigenCode) {
   await rij;
-  return { kluis: await db.kast.get('kluis'), gegevens: await db.kast.get('gegevens') };
+  return { kluis: eigenCode ? await kluisVoor(sleutel, eigenCode) : await db.kast.get('kluis'), gegevens: await db.kast.get('gegevens') };
 }
 
 // Vervangt alles, maar pas nadat de code past en de inhoud klopt.

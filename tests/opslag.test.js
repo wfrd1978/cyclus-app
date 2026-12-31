@@ -41,6 +41,31 @@ describe('opslag', () => {
     expect((await opslag.ontgrendel('winter-zon')).functies).toContain('stemming');
   });
 
+  it('werkt zonder code, met een sleutel die niet uit te lezen is', async () => {
+    await opslag.richtIn(null, nieuweGegevens(['slaap']));
+    expect(await opslag.heeftCode()).toBe(false);
+    opslag.vergrendel();
+    expect((await opslag.ontgrendel()).functies).toContain('slaap');
+    const { kluis } = await opslag.haalPakket();
+    expect(kluis.toestel.extractable).toBe(false);
+    await expect(crypto.subtle.exportKey('raw', kluis.toestel)).rejects.toThrow();
+  });
+
+  it('zet de code aan en weer uit zonder gegevens te verliezen; uit kan alleen met de juiste code', async () => {
+    await opslag.richtIn(null, nieuweGegevens(['slaap']));
+    await opslag.nieuweCode(undefined, 'zomer-regen');
+    expect(await opslag.heeftCode()).toBe(true);
+    opslag.vergrendel();
+    await expect(opslag.ontgrendel()).rejects.toThrow();
+    await expect(opslag.nieuweCode('fout-fout', null)).rejects.toBeInstanceOf(FouteCode);
+    await opslag.ontgrendel('zomer-regen');
+    await opslag.gezichtAan({ id: new Uint8Array(4), zout: new Uint8Array(32), geheim: new Uint8Array(32) });
+    await opslag.nieuweCode('zomer-regen', null);
+    expect(await opslag.gezichtSlot()).toBeUndefined();
+    opslag.vergrendel();
+    expect((await opslag.ontgrendel()).functies).toContain('slaap');
+  });
+
   it('wist echt alles', async () => {
     await opslag.richtIn('zomer-regen', nieuweGegevens());
     await opslag.wisAlles();

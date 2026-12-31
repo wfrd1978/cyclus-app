@@ -5,8 +5,8 @@ const naarTekst = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b
 const naarBytes = (tekst) => Uint8Array.from(atob(tekst), (t) => t.charCodeAt(0));
 const elk = (object, doe) => Object.fromEntries(Object.entries(object).map(([naam, waarde]) => [naam, doe(waarde)]));
 
-export async function maakBackup() {
-  const pakket = await haalPakket();
+export async function maakBackup(eigenCode) {
+  const pakket = await haalPakket(eigenCode);
   return JSON.stringify({ soort: 'cyclus-backup', versie: 1, ...elk(pakket, (deel) => elk(deel, (w) => (w instanceof Uint8Array ? naarTekst(w) : w))) });
 }
 

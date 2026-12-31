@@ -5,8 +5,8 @@ import * as opslag from './opslag.js';
 export const app = document.getElementById('app');
 const balk = document.getElementById('balk');
 
-// Alleen gevuld als de app van het slot is.
-export const staat = { gegevens: null, nu: vandaag() };
+// 'gegevens' is alleen gevuld als de app van het slot is. 'metCode': er is een toegangscode ingesteld.
+export const staat = { gegevens: null, metCode: true, nu: vandaag() };
 
 export const esc = (tekst) => String(tekst).replace(/[&<>"']/g, (t) => `&#${t.charCodeAt(0)};`);
 export const bij = (plek, soort, doe) => app.querySelector(plek)?.addEventListener(soort, doe);

@@ -71,22 +71,37 @@ function codeKiezen() {
       <p class="fout" role="alert"></p>
       <div class="kader"><h2>Bewaar je code goed</h2><p>Niemand kan hem voor je herstellen. Vergeet je de code, dan zijn je gegevens niet meer te openen.</p></div>
       <div class="onderaan"><button type="submit" class="knop">Code instellen</button></div>
+      <h2>Liever geen code?</h2>
+      <p class="inleiding">Dan opent de app meteen. Wie je ontgrendelde telefoon in handen heeft, kan dan wel meelezen. Je kunt later altijd een code instellen.</p>
+      <button type="button" class="knop stil" id="zonder">Zonder code verder</button>
     </form>`);
   bij('#terug', 'click', kiezen);
   codeFormulier(async () => {
     const bezwaar = bezwaarTegenCode();
     if (bezwaar) return bezwaar;
-    const nieuw = nieuweGegevens(gekozen);
-    await opslag.richtIn(waarde('code'), nieuw);
-    await ingericht(nieuw);
+    await inrichten(waarde('code'));
+  });
+  bij('#zonder', 'click', (e) => {
+    e.target.disabled = true;
+    inrichten(null).catch(() => {
+      e.target.disabled = false;
+      meld('Dat lukte niet. Probeer het nog eens.');
+    });
   });
 }
 
-async function ingericht(gegevens) {
+async function inrichten(code) {
+  const nieuw = nieuweGegevens(gekozen);
+  await opslag.richtIn(code, nieuw);
+  await ingericht(nieuw, code !== null);
+}
+
+async function ingericht(gegevens, metCode) {
   staat.gegevens = gegevens;
+  staat.metCode = metCode;
   // Vraagt de telefoon om de gegevens niet op te ruimen bij weinig ruimte.
   navigator.storage?.persist?.().catch(() => {});
-  if (!(await kanGezicht())) return naar('start');
+  if (!metCode || !(await kanGezicht())) return naar('start');
   toon(`
     <section class="scherm welkom">
       ${merk()}
@@ -106,7 +121,7 @@ export function terugzetten(terug) {
     <form class="scherm">
       ${terugknop}
       <h1 tabindex="-1">Back-up terugzetten</h1>
-      <p class="inleiding">Kies het bestand en vul de code in die je had toen je de back-up maakte.</p>
+      <p class="inleiding">Kies het bestand en vul de code van de back-up in. Met die code opent de app daarna ook.</p>
       ${staat.gegevens ? '<div class="kader"><h2>Dit vervangt wat er nu in staat</h2><p>Alles wat je na deze back-up hebt ingevuld, verdwijnt.</p></div>' : ''}
       <label class="veld" for="bestand">Back-upbestand</label>
       <input id="bestand" type="file" accept="application/json,.json" required />
@@ -125,7 +140,7 @@ export function terugzetten(terug) {
     } catch (fout) {
       return fout.message;
     }
-    await ingericht(await opslag.zetPakketTerug(pakket, waarde('code')));
+    await ingericht(await opslag.zetPakketTerug(pakket, waarde('code')), true);
     meld('Je back-up is teruggezet.');
   });
 }
