@@ -99,7 +99,7 @@ h2::first-letter { text-transform: uppercase; }
 .opslaan { margin-top: 2rem; text-align: center; }
 .opslaan p { margin: .5rem 0 0; color: var(--zacht); font-size: .9375rem; }
 .veld { display: block; margin: 1rem 0 .375rem; font-weight: 550; }
-input:is([type='password'], [type='file']), textarea { display: block; width: 100%; min-height: 3.25rem; padding: .75rem 1rem; background: var(--vlak); border: 1.5px solid var(--rust); border-radius: 1rem; }
+input:is([type='password'], [type='file']), #wachtwoord, textarea { display: block; width: 100%; min-height: 3.25rem; padding: .75rem 1rem; background: var(--vlak); border: 1.5px solid var(--rust); border-radius: 1rem; }
 textarea { resize: vertical; }
 .gevonden { max-height: 24rem; margin-bottom: 1.25rem; overflow-y: auto; border-radius: 1.25rem; }
 ::placeholder { color: var(--zacht); opacity: .75; }
@@ -115,6 +115,7 @@ label.keuze { cursor: pointer; }
 .keuze:last-of-type { border-radius: 0 0 1.25rem 1.25rem; }
 .keuze:only-of-type { border-radius: 1.25rem; }
 .keuze.los { margin-bottom: 1.25rem; }
+.keuze.toon { min-height: 2.75rem; margin: .5rem 0 0; padding: 0 .25rem; background: none; }
 .keuze b { display: block; font-weight: 550; }
 .keuze small { display: block; color: var(--zacht); font-size: .9375rem; line-height: 1.35; }
 .keuze input {

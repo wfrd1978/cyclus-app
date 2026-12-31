@@ -4,6 +4,7 @@ import { nieuweGegevens, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
 import { beschrijving, neemOver, vindMenstruaties } from '../src/importeren.js';
 import { neemSymptomenOver, vindSymptomen } from '../src/symptomen.js';
 import { leesZip } from '../src/zip.js';
+import { WachtwoordNodig } from '../src/zipslot.js';
 
 const V = '2020-06-15';
 const vind = (tekst, naam = 'periods.csv') => vindMenstruaties([{ naam, tekst }], V);
@@ -40,6 +41,25 @@ function zip(bestanden, { persen = true, vlag = 0 } = {}) {
   return new Uint8Array(Buffer.concat([...delen, ...index, eind]));
 }
 
+// Gemaakt met zip en pyzipper, met verzonnen inhoud.
+const OP_SLOT = {
+  'klassiek': 'UEsDBBQACQAIAIJbn11bCFjGVgAAAFoAAAAWABwAY3ljbGVzRGF0YV9kZXZpY2UuanNvblVUCQADQzw2a0M8Nmt1eAsAAQQAAAAABAAAAAAU8h0W5SP7y/Y5Gi5lCq73MfnLEHwm8ogyKcQ5PRIqVVhXs1DXIYu2LS8vK7kv4XxSkskHy1bfgTVcvrG+NovvGxKmaCU3Cfz7vThjloGJYS0WpeKJOFBLBwhbCFjGVgAAAFoAAABQSwECHgMUAAkACACCW59dWwhYxlYAAABaAAAAFgAYAAAAAAABAAAApIEAAAAAY3ljbGVzRGF0YV9kZXZpY2UuanNvblVUBQADQzw2a3V4CwABBAAAAAAEAAAAAFBLBQYAAAAAAQABAFwAAAC2AAAAAAA=',
+  'klassiek, stroom': 'UEsDBC0ACQAIAIJbn11bCFjG//////////8BABQALQEAEABaAAAAAAAAAFYAAAAAAAAAvo6fjAlPxBaY+3brxv8sGdMvf+Trak49RJ5H3RoXf+kbQL6twLWzbkHWqg7d6s4TR+x5Y5+u0YxfQP5Y25ev02Qdj8gWUoZREjfDwDSsJPIuK4d72KdQSwcIWwhYxlYAAAAAAAAAWgAAAAAAAABQSwECHgMtAAkACACCW59dWwhYxlYAAABaAAAAAQAAAAAAAAABAAAAgBEAAAAALVBLBgYsAAAAAAAAAB4DLQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAvAAAAAAAAAKEAAAAAAAAAUEsGBwAAAADQAAAAAAAAAAEAAABQSwUGAAAAAAEAAQAvAAAAoQAAAAAA',
+  'AES-128': 'UEsDBBQAAQBjAIFbn10AAAAAXgAAAFoAAAAWAAsAY3ljbGVzRGF0YV9kZXZpY2UuanNvbgGZBwACAEFFAQgAA8HceRrxB5izoM2I8YARbK4SD/rzuOS3Y7VNxny9YxMPZi0/hKq/Ait+iRjHthOFm40ZCGnIwB1pP83PNSEIgMUx+7oKBEwJX718MShdLDhFZ3U1dc1bwqCbZPNpxlBLAQIUAxQAAQBjAIFbn10AAAAAXgAAAFoAAAAWAAsAAAAAAAAAAACAAQAAAABjeWNsZXNEYXRhX2RldmljZS5qc29uAZkHAAIAQUUBCABQSwUGAAAAAAEAAQBPAAAAnQAAAAAA',
+  'AES-256': 'UEsDBBQAAQBjAIFbn10AAAAAZgAAAFoAAAAWAAsAY3ljbGVzRGF0YV9kZXZpY2UuanNvbgGZBwACAEFFAwgAY8IRHZlae6gQedukCwgevw3S1BoT2lvq1ly8ir5m+0f6oZsW1h7QDlNLspcsOreenXa9NSaUWkA6RC6My3AqyQK/LLyI3yhiHfJ5BWl8oF8JGlY4wOtFfgKGBn08ZtTV2wO46fPiUEsBAhQDFAABAGMAgVufXQAAAABmAAAAWgAAABYACwAAAAAAAAAAAIABAAAAAGN5Y2xlc0RhdGFfZGV2aWNlLmpzb24BmQcAAgBBRQMIAFBLBQYAAAAAAQABAE8AAAClAAAAAAA=',
+};
+
+describe('zip met wachtwoord', () => {
+  it.each(Object.entries(OP_SLOT))('opent %s, vraagt om het wachtwoord en weigert een verkeerd', async (_, ruw) => {
+    const bytes = new Uint8Array(Buffer.from(ruw, 'base64'));
+    const [b] = await leesZip(bytes, 'zön-123!');
+    expect(JSON.parse(b.tekst).cycleList[0].cycleStartDate).toBe(20200428);
+    await expect(leesZip(bytes)).rejects.toThrow('heeft een wachtwoord');
+    // Genoeg pogingen om ook wachtwoorden te raken die toevallig door de eerste controle komen.
+    for (let i = 0; i < 600; i++) await expect(leesZip(bytes, `fout${i}`)).rejects.toBeInstanceOf(WachtwoordNodig);
+  });
+});
+
 describe('zip', () => {
   it('leest gecomprimeerde en gewone bestanden, en slaat mappen en Mac-rommel over', async () => {
     const inhoud = { 'map/': '', 'map/a.csv': 'é,1', '__MACOSX/map/._a.csv': 'x', 'b.json': '{}' };
@@ -61,7 +81,7 @@ describe('zip', () => {
 
   it('legt uit wat er mis is', async () => {
     await expect(leesZip(new Uint8Array(50))).rejects.toThrow('geen ZIP');
-    await expect(leesZip(zip({ 'a.csv': 'x' }, { vlag: 1 }))).rejects.toThrow('wachtwoord');
+    await expect(leesZip(zip({ 'a.csv': 'x' }, { vlag: 65 }))).rejects.toThrow('kan de app niet lezen');
   });
 });
 

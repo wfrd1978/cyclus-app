@@ -1,4 +1,6 @@
 // Leest een ZIP-bestand op de telefoon zelf, zonder extra onderdelen: de browser kan al uitpakken.
+import { crc32, openSlot, WachtwoordNodig } from './zipslot.js';
+
 const MAX = 50_000_000; // Een export is klein; een groter bestand is een vergissing.
 
 export function alsTekst(bytes) {
@@ -45,45 +47,58 @@ function vindInhoud(v) {
   return { aantal, begin, schuif: begin - plek };
 }
 
-function uitbreiding(v, p, tot, velden) {
-  while (p + 4 <= tot) {
-    const lengte = v.getUint16(p + 2, true);
-    if (v.getUint16(p, true) === 1) {
-      let q = p + 4;
-      return velden.map((w) => {
-        if (w !== VOL) return w;
-        q += 8;
-        return groot(v, q - 8);
-      });
-    }
-    p += 4 + lengte;
-  }
-  return velden;
+// De extra velden bij een bestand, op nummer: 1 is ZIP64, 0x9901 is AES. Geeft de plek van de inhoud.
+function vindExtra(v, p, tot, nummer) {
+  for (; p + 4 <= tot; p += 4 + v.getUint16(p + 2, true)) if (v.getUint16(p, true) === nummer) return p + 4;
+  return null;
+}
+
+function echteMaten(v, p, tot, velden) {
+  let q = vindExtra(v, p, tot, 1);
+  if (q === null) return velden;
+  return velden.map((w) => {
+    if (w !== VOL) return w;
+    q += 8;
+    return groot(v, q - 8);
+  });
 }
 
 export const isZip = (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b;
 
-export async function leesZip(bytes, diepte = 0) {
+export async function leesZip(bytes, wachtwoord = '', diepte = 0) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const { aantal, begin, schuif } = vindInhoud(v);
   const bestanden = [];
   let p = begin;
   for (let i = 0; i < aantal; i++) {
     if (v.getUint32(p, true) !== 0x02014b50) throw new Error('Dit ZIP-bestand is beschadigd.');
-    const [vlag, methode] = [v.getUint16(p + 8, true), v.getUint16(p + 10, true)];
+    const vlag = v.getUint16(p + 8, true);
+    let methode = v.getUint16(p + 10, true);
+    const [tijd, crc] = [v.getUint16(p + 12, true), v.getUint32(p + 16, true)];
     const naamEind = p + 46 + v.getUint16(p + 28, true);
     const extraEind = naamEind + v.getUint16(p + 30, true);
     const naam = new TextDecoder().decode(bytes.subarray(p + 46, naamEind));
-    const [, lengte, plek] = uitbreiding(v, naamEind, extraEind, [v.getUint32(p + 24, true), v.getUint32(p + 20, true), v.getUint32(p + 42, true)]);
+    const [, lengte, plek] = echteMaten(v, naamEind, extraEind, [v.getUint32(p + 24, true), v.getUint32(p + 20, true), v.getUint32(p + 42, true)]);
+    const aesPlek = methode === 99 ? vindExtra(v, naamEind, extraEind, 0x9901) : null;
     p = extraEind + v.getUint16(p + 32, true);
     if (naam.endsWith('/') || /(^|\/)(__MACOSX\/|\.)/.test(naam)) continue;
-    if (vlag & 1) throw new Error('Dit ZIP-bestand is beveiligd met een wachtwoord. Pak het eerst uit en kies de losse bestanden.');
-    if (methode !== 0 && methode !== 8) throw new Error('Dit soort ZIP-bestand kan de app niet lezen. Pak het eerst uit en kies de losse bestanden.');
+    const aes = aesPlek === null ? null : v.getUint8(aesPlek + 4);
+    if (aes) methode = v.getUint16(aesPlek + 5, true);
+    if ((methode !== 0 && methode !== 8) || vlag & 64) throw new Error('Dit soort ZIP-bestand kan de app niet lezen. Pak het eerst uit en kies de losse bestanden.');
     const kop = plek + schuif;
     const start = kop + 30 + v.getUint16(kop + 26, true) + v.getUint16(kop + 28, true);
-    const data = bytes.subarray(start, start + lengte);
-    const inhoud = methode ? await pakUit(data) : data;
-    if (isZip(inhoud) && diepte < 2) bestanden.push(...(await leesZip(inhoud, diepte + 1)));
+    let data = bytes.subarray(start, start + lengte);
+    if (vlag & 1) data = await openSlot(data, wachtwoord, { aes, controle: (vlag & 8 ? tijd >>> 8 : crc >>> 24) & 0xff });
+    const klassiek = vlag & 1 && !aes;
+    let inhoud;
+    try {
+      inhoud = methode ? await pakUit(data) : data;
+    } catch (fout) {
+      // Bij de klassieke soort glipt 1 op de 256 verkeerde wachtwoorden door de eerste controle.
+      throw klassiek ? new WachtwoordNodig('Dit wachtwoord klopt niet.') : fout;
+    }
+    if (klassiek && crc32(inhoud) !== crc) throw new WachtwoordNodig('Dit wachtwoord klopt niet.');
+    if (isZip(inhoud) && diepte < 2) bestanden.push(...(await leesZip(inhoud, wachtwoord, diepte + 1)));
     else bestanden.push({ naam, tekst: alsTekst(inhoud) });
   }
   return bestanden;

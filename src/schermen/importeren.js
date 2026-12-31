@@ -5,16 +5,17 @@ import { beschrijving, neemOver, vindMenstruaties } from '../importeren.js';
 import { app, bij, esc, meld, naar, schakel, staat, terugknop, toon, wijzig } from '../scherm.js';
 import { neemSymptomenOver, vindSymptomen } from '../symptomen.js';
 import { alsTekst, isZip, leesZip } from '../zip.js';
+import { WachtwoordNodig } from '../zipslot.js';
 
 const MAX = 50_000_000;
 const datum = (d) => schrijf(d, { day: 'numeric', month: 'short', year: 'numeric' });
 const regel = ({ start, eind, onbevestigd }) =>
   schakel(start, `${datum(start)}${eind ? ` tot en met ${datum(eind)}` : ''}`, [!eind && 'Einde onbekend', onbevestigd && 'Niet bevestigd in je vorige app'].filter(Boolean).join('. '), true);
 
-async function lees(bestand) {
+async function lees(bestand, wachtwoord) {
   if (bestand.size > MAX) throw new Error('Dit bestand is te groot.');
   const bytes = new Uint8Array(await bestand.arrayBuffer());
-  return isZip(bytes) ? leesZip(bytes) : [{ naam: bestand.name, tekst: alsTekst(bytes) }];
+  return isZip(bytes) ? leesZip(bytes, wachtwoord) : [{ naam: bestand.name, tekst: alsTekst(bytes) }];
 }
 
 // Met 'verder' is dit de eerste stap van het inrichten: er wordt dan nog niets bewaard, maar doorgegeven.
@@ -32,21 +33,49 @@ export function importeren(terug, verder = null) {
       <p class="inleiding">${verder ? 'Het bestand is' : 'Kies het exportbestand van je vorige app. Je ziet eerst wat er is gevonden. Het is'} meestal een ZIP. Heb je losse bestanden, kies ze dan allemaal tegelijk. Alles blijft op dit toestel.</p>
       <label class="veld" for="bestand">Exportbestand</label>
       <input id="bestand" type="file" multiple />
+      <form id="slot" hidden>
+        <label class="veld" for="wachtwoord">Wachtwoord van dit bestand</label>
+        <input id="wachtwoord" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+        <label class="keuze los toon"><span>Wachtwoord tonen</span><input type="checkbox" id="tonen" /></label>
+        <p class="inleiding">Dit is het wachtwoord dat je bij het exporteren koos of kreeg. Het wordt alleen gebruikt om het bestand te openen en niet bewaard.</p>
+        <button type="submit" class="knop">Openen</button>
+      </form>
       <p class="fout" role="alert"></p>
     </section>`);
   bij('#terug', 'click', terug);
-  bij('#bestand', 'change', async (e) => {
-    const fout = app.querySelector('.fout');
+  const [vak, fout, slot, veld] = ['#bestand', '.fout', '#slot', '#wachtwoord'].map((x) => app.querySelector(x));
+  const knop = slot.querySelector('button');
+  const probeer = async (wachtwoord) => {
     fout.textContent = '';
+    knop.disabled = true;
     try {
-      const bestanden = (await Promise.all([...e.target.files].map(lees))).flat();
-      if (bestanden.length && fout.isConnected) nakijken(bestanden, terug, verder);
+      const bestanden = (await Promise.all([...vak.files].map((b) => lees(b, wachtwoord)))).flat();
+      if (bestanden.length && vak.isConnected) nakijken(bestanden, terug, verder);
     } catch (reden) {
+      if (reden instanceof WachtwoordNodig) {
+        slot.hidden = false;
+        // De eerste keer is het nog geen fout, maar een vraag.
+        if (wachtwoord) fout.textContent = reden.message;
+        veld.select();
+        return;
+      }
       // De technische reden staat erbij, zodat een onbekend probleem op te lossen is.
       fout.textContent = reden.constructor === Error ? reden.message : `Dit bestand is beschadigd of niet te lezen. Pak een ZIP eerst uit en kies de losse bestanden. (Reden: ${reden.name}, ${reden.message})`;
-      e.target.value = '';
+      vak.value = '';
+    } finally {
+      knop.disabled = false;
     }
+  };
+  bij('#bestand', 'change', () => {
+    slot.hidden = true;
+    veld.value = '';
+    probeer('');
   });
+  bij('#slot', 'submit', (e) => {
+    e.preventDefault();
+    if (!knop.disabled) probeer(veld.value);
+  });
+  bij('#tonen', 'change', (e) => (veld.type = e.target.checked ? 'text' : 'password'));
 }
 
 const hoeveel = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;

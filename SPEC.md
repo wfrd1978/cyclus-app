@@ -39,6 +39,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 ## Overnemen uit een andere app
 
 - Vanaf het welkomstscherm of bij Instellingen: kies het exportbestand (ZIP, CSV, TXT of JSON). Het wordt op de telefoon gelezen en nergens heen gestuurd.
+- Heeft de ZIP een wachtwoord, dan vraagt de app erom en pakt hem zelf uit (klassieke versleuteling en AES). Het wachtwoord wordt niet bewaard.
 - De app zoekt naar menstruaties en symptomen, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
 - Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
 - De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
