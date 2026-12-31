@@ -16,7 +16,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 ## Eerste keer openen
 
-1. **Welkom**: wat de app is, met drie ingangen: beginnen, gegevens uit een andere app, of een back-up van Cyclus zelf. Wie van een andere app komt, richt eerst in en ziet daarna meteen het scherm om het bestand te kiezen. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
+1. **Welkom**: wat de app is, met drie ingangen: beginnen, gegevens uit een andere app, of een back-up van Cyclus zelf. Wie van een andere app komt, kiest eerst het bestand (stap 1), dan wat ze bijhoudt, met wat in het bestand zat al aangevinkt (stap 2), en dan een code (stap 3). Pas na stap 3 wordt alles bewaard, meteen versleuteld. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
 2. **Kiezen**: een aanvinklijst. Menstruatie staat altijd aan, de rest staat uit. Later aan te passen bij Instellingen; uitzetten verbergt, maar wist niets.
 3. **Toegangscode**: minimaal 6 tekens, twee keer invoeren, met de waarschuwing dat niemand de code kan herstellen. Of 'Zonder code verder'. Later aan en uit te zetten bij Instellingen; uitzetten vraagt de huidige code.
 

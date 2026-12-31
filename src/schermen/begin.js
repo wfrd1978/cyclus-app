@@ -1,7 +1,7 @@
 // De eerste keer: welkom, kiezen wat je bijhoudt, een code instellen, of een back-up terugzetten.
 import { leesBackup } from '../backup.js';
 import { bezwaarTegenCode, codeFormulier, codeVeld, MIN_CODE, naamVeld, nieuweCodeVelden } from '../code.js';
-import { ALLE_FUNCTIES, GROEPEN, nieuweGegevens } from '../gegevens.js';
+import { ALLE_FUNCTIES, GROEPEN, kiesFuncties, nieuweGegevens } from '../gegevens.js';
 import { kanGezicht } from '../gezicht.js';
 import * as opslag from '../opslag.js';
 import { app, bij, meld, naar, schakel, staat, terugknop, toon, waarde } from '../scherm.js';
@@ -9,11 +9,11 @@ import { merk } from '../tekens.js';
 import { importeren } from './importeren.js';
 
 let gekozen = [];
-let vanAndereApp = false; // Dan opent na het inrichten meteen het scherm om gegevens over te nemen.
+let overgenomen = null; // Gegevens uit een andere app. Ze worden pas bewaard als de app is ingericht.
 
 export function welkom() {
   gekozen = [];
-  vanAndereApp = false;
+  overgenomen = null;
   const opBeginscherm = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const eerstInstalleren = /iPhone|iPad/.test(navigator.userAgent) && !opBeginscherm;
   toon(`
@@ -31,13 +31,16 @@ export function welkom() {
       }
       <button class="knop ${eerstInstalleren ? 'stil' : ''}" id="verder">${eerstInstalleren ? 'Toch hier verdergaan' : 'Beginnen'}</button>
       <h2>Heb je al gegevens?</h2>
-      <button class="knop stil" id="overnemen">Uit een andere app<small>Neem het exportbestand over</small></button>
+      <button class="knop stil" id="overnemen">Uit een andere app<small>Begin met je exportbestand</small></button>
       <button class="knop stil" id="terugzetten">Uit Cyclus zelf<small>Zet een eerdere back-up terug</small></button>
     </section>`);
   bij('#verder', 'click', kiezen);
   bij('#overnemen', 'click', () => {
-    vanAndereApp = true;
-    kiezen();
+    importeren(welkom, (gegevens) => {
+      overgenomen = gegevens;
+      gekozen = gegevens?.functies ?? [];
+      kiezen();
+    });
   });
   bij('#terugzetten', 'click', () => terugzetten(welkom));
 }
@@ -50,13 +53,15 @@ export const aangevinkt = () => [...app.querySelectorAll('fieldset input:checked
 function kiezen() {
   toon(`
     <form class="scherm">
-      <p class="stap">Stap 1 van 2</p>
+      ${terugknop}
+      <p class="stap">${overgenomen ? 'Stap 2 van 3' : 'Stap 1 van 2'}</p>
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
-      <p class="inleiding">Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.${vanAndereApp ? ' Daarna kies je het bestand van je vorige app.' : ''}</p>
+      <p class="inleiding">${overgenomen ? 'Wat in je vorige app stond, is al aangevinkt. ' : ''}Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.</p>
       <button type="button" class="knop stil" id="basis">Vink een eenvoudige basis aan</button>
       ${keuzelijst(gekozen)}
       <div class="onderaan"><button type="submit" class="knop">Verder</button></div>
     </form>`);
+  bij('#terug', 'click', welkom);
   bij('#basis', 'click', () => {
     for (const f of ALLE_FUNCTIES.filter((x) => x.basis)) app.querySelector(`input[value="${f.id}"]`).checked = true;
     meld('Bloedverlies, symptomen en stemming staan aan.');
@@ -72,7 +77,7 @@ function codeKiezen() {
   toon(`
     <form class="scherm">
       ${terugknop}
-      <p class="stap">Stap 2 van 2</p>
+      <p class="stap">${overgenomen ? 'Stap 3 van 3' : 'Stap 2 van 2'}</p>
       <h1 tabindex="-1">Kies je toegangscode</h1>
       <p class="inleiding">Hiermee gaat de app open. Minimaal ${MIN_CODE} tekens; een paar woorden achter elkaar is veel veiliger dan alleen cijfers.</p>
       ${naamVeld}
@@ -100,14 +105,15 @@ function codeKiezen() {
 }
 
 async function inrichten(code) {
-  const nieuw = nieuweGegevens(gekozen);
+  const nieuw = overgenomen ? kiesFuncties(overgenomen, gekozen) : nieuweGegevens(gekozen);
   await opslag.richtIn(code, nieuw);
   await ingericht(nieuw, code !== null);
 }
 
 function klaar() {
   naar('start');
-  if (vanAndereApp) importeren(() => naar('dag'));
+  if (overgenomen) meld('Je gegevens staan erin.');
+  overgenomen = null;
 }
 
 async function ingericht(gegevens, metCode) {
