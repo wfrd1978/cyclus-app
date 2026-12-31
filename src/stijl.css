@@ -81,7 +81,7 @@ h2::first-letter { text-transform: uppercase; }
   border: 0; border-radius: 1.75rem; background: var(--knop); color: var(--op-knop); font-weight: 600;
   transition: transform .12s;
 }
-.knop + .knop { margin-top: .75rem; }
+.knop + .knop, textarea + .knop { margin-top: .75rem; }
 .knop:active, .chip:active, .plaatje:active { transform: scale(.97); }
 .knop:disabled { opacity: .45; cursor: default; }
 .knop.stil { background: var(--vlak); color: var(--inkt); }
@@ -94,6 +94,8 @@ h2::first-letter { text-transform: uppercase; }
 .veld { display: block; margin: 1rem 0 .375rem; font-weight: 550; }
 input:is([type='password'], [type='file']), textarea { display: block; width: 100%; min-height: 3.25rem; padding: .75rem 1rem; background: var(--vlak); border: 1.5px solid var(--rust); border-radius: 1rem; }
 textarea { resize: vertical; }
+.gevonden { max-height: 18rem; margin: 0 0 1.25rem; padding: .5rem 1.125rem; overflow-y: auto; list-style: none; background: var(--vlak); border-radius: 1rem; }
+.gevonden li { padding: .5rem 0; }
 ::placeholder { color: var(--zacht); opacity: .75; }
 .fout { min-height: 1.5rem; margin: .5rem 0; color: var(--rood); font-weight: 550; }
 

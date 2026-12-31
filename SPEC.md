@@ -36,6 +36,13 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 - **Bloedverlies kiezen is ook menstruatie**, behalve spotting.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 
+## Overnemen uit een andere app
+
+- Bij Instellingen: kies het exportbestand (ZIP, CSV, TXT of JSON). Het wordt op de telefoon gelezen en nergens heen gestuurd.
+- De app zoekt naar menstruaties, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
+- Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
+- De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. **De indeling van die export is niet openbaar en nog niet gezien.** Daarom toont de app ook hoe het bestand is opgebouwd, met alle inhoud onleesbaar gemaakt. Daarmee zijn symptomen, stemming en notities later toe te voegen.
+
 ## Schattingen
 
 - Cycluslengte is de middelste waarde van de laatste zes cycli; zonder gegevens 28 dagen, en dat staat erbij. Cycli korter dan 15 of langer dan 60 dagen en uitgesloten cycli tellen niet mee.
@@ -62,5 +69,6 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 | Stap | Resultaat | Status |
 |---|---|---|
 | 1 | Inrichten, invullen, kalender, schattingen, terugblik, back-up, Face ID | online, te testen op een echte iPhone |
-| 2 | Verbeteren na een week gebruik door de eerste gebruikster | |
-| 3 | Klaar voor het gezin | |
+| 2 | Gegevens overnemen uit de vorige app | menstruaties online, wacht op een echt exportbestand |
+| 3 | Verbeteren na een week gebruik door de eerste gebruikster | |
+| 4 | Klaar voor het gezin | |

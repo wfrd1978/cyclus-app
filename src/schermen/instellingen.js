@@ -7,6 +7,7 @@ import { kanGezicht } from '../gezicht.js';
 import * as opslag from '../opslag.js';
 import { app, bij, esc, meld, naar, schakel, staat, terugknop, toon, waarde, wijzig } from '../scherm.js';
 import { aangevinkt, keuzelijst } from './begin.js';
+import { importeren } from './importeren.js';
 
 export async function instellingen() {
   const g = staat.gegevens;
@@ -24,6 +25,9 @@ export async function instellingen() {
       <p class="inleiding">Eén versleuteld bestand, alleen te openen met je code. Kies ‘Bewaar in Bestanden’. ${g.backup ? `Laatste back-up: ${schrijf(g.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Je hebt nog geen back-up.'}</p>
       <button class="knop" id="backup">Back-up maken</button>
       <button class="knop stil" id="terugzetten">Back-up terugzetten</button>
+      <h2>Vorige app</h2>
+      <p class="inleiding">Neem je menstruaties over uit het exportbestand van een andere app.</p>
+      <button class="knop stil" id="importeren">Gegevens overnemen</button>
       <h2>Beveiliging</h2>
       ${kan || gezicht ? `<div class="lijst">${schakel('gezicht', 'Face ID of vingerafdruk', 'Je code blijft ook werken', Boolean(gezicht))}</div>` : ''}
       <button class="knop stil" id="opslot">Nu op slot</button>
@@ -48,6 +52,7 @@ export async function instellingen() {
     meld('Je back-up is gemaakt.');
   });
   bij('#terugzetten', 'click', () => naar('terugzetten', instellingen));
+  bij('#importeren', 'click', () => importeren(instellingen));
   bij('#opslot', 'click', () => naar('slot'));
   bij('#code', 'click', codeWijzigen);
   bij('#wis', 'click', () => naar('wissen', 'Alles wat je hebt ingevuld en gekozen verdwijnt van deze telefoon. Dit kun je niet terugdraaien.', instellingen));

@@ -23,6 +23,7 @@ Een mobiele webapp om de menstruatiecyclus bij te houden: mooi, snel in te vulle
 | `src/gegevens.js` | Lijst van functies en keuzes, en alle regels voor wijzigen. Iets toevoegen om bij te houden: alleen hier |
 | `src/cyclus.js`, `src/datum.js` | Rekenregels, zonder scherm of opslag |
 | `src/kluis.js`, `src/opslag.js`, `src/gezicht.js`, `src/backup.js` | Versleutelen, bewaren, Face ID, back-up |
+| `src/zip.js`, `src/importeren.js` | Exportbestand van een andere app lezen en menstruaties herkennen |
 | `src/scherm.js`, `src/code.js`, `src/tekens.js` | Gedeeld gereedschap voor schermen, codevelden, tekeningen |
 | `src/schermen/` | Eén bestand per scherm |
 
