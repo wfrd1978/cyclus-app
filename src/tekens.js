@@ -51,6 +51,22 @@ export function stippenrij(stralen, klasseVan) {
   return `<svg class="rij" viewBox="0 0 ${breed} 10" aria-hidden="true">${stralen.map((r, i) => `<circle cx="${i * 10 + 5}" cy="5" r="${r.toFixed(1)}" class="${klasseVan(i)}" />`).join('')}</svg>`;
 }
 
+// Verdeling van een schaal over de volle breedte: van licht (laag) naar donker (hoog).
+export function verdeling(aantallen) {
+  const totaal = aantallen.reduce((a, b) => a + b, 0);
+  const breed = 350;
+  const delen = aantallen.map((n, i) => ({ n, i })).filter((x) => x.n);
+  const ruimte = breed - (delen.length - 1) * 2;
+  let x = 0;
+  const vakken = delen.map(({ n, i }) => {
+    const b = (n / totaal) * ruimte;
+    const vak = `<rect x="${x.toFixed(1)}" width="${b.toFixed(1)}" height="16" class="trap${i + 1}" />`;
+    x += b + 2;
+    return vak;
+  });
+  return `<svg class="verdeling" viewBox="0 0 ${breed} 16" preserveAspectRatio="none" aria-hidden="true">${vakken.join('')}</svg>`;
+}
+
 export function lijn(waarden) {
   const [laag, hoog] = [Math.min(...waarden), Math.max(...waarden)];
   const punt = (w, i) => [8 + (i / Math.max(1, waarden.length - 1)) * 284, 62 - ((w - laag) / (hoog - laag || 1)) * 50];

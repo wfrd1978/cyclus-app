@@ -179,19 +179,3 @@ export function valtOp(g) {
   const mee = cycli(g).filter((c) => c.telt).slice(-TERUG).map((c) => c.lengte);
   return mee.length >= 3 && (mee.filter((l) => l < 21 || l > 35).length >= 3 || Math.max(...mee) - Math.min(...mee) > 10);
 }
-
-// Op welke cyclusdagen een symptoom of stemming voorkomt, over alle cycli heen.
-export function patroon(g, functie, keuze) {
-  const starts = periodes(g).map((p) => p.start);
-  const perDag = {};
-  let totaal = 0;
-  for (const [dag, inhoud] of Object.entries(g.dagen)) {
-    if (!inhoud[functie]?.includes(keuze)) continue;
-    totaal++;
-    const start = starts.findLast((s) => s <= dag);
-    if (!start) continue;
-    const nr = verschil(start, dag) + 1;
-    perDag[nr] = (perDag[nr] ?? 0) + 1;
-  }
-  return { totaal, perDag };
-}

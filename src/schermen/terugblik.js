@@ -1,10 +1,11 @@
 // Terugblik: hoe lang je cycli zijn, wat wanneer terugkomt, en een overzicht om te delen.
-import { cycli, leer, patroon, samenvatting } from '../cyclus.js';
+import { cycli, leer, samenvatting } from '../cyclus.js';
 import { dagenInMaand, kort, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN } from '../gegevens.js';
+import { dagenInBeeld, FASEN, gemiddeldPerFase, patroon, perFase, verloop, wijktAf } from '../inzicht.js';
 import { markeerGezien, opvallend } from '../opvallend.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
-import { lijn, staven, stippenrij } from '../tekens.js';
+import { lijn, staven, stippenrij, teken, verdeling } from '../tekens.js';
 
 const PATRONEN = ['symptomen', 'stemming'];
 
@@ -12,9 +13,13 @@ const PATRONEN = ['symptomen', 'stemming'];
 let staaf = null;
 let uitgelicht = null;
 let maanden = 6;
+let bekijk = null;
+let meerNotities = false;
+let alleCycli = false;
+const CYCLI = 6; // De rest staat achter een knop, zodat wat eronder staat vindbaar blijft.
 
 export function terugblik() {
-  [staaf, uitgelicht, maanden] = [null, null, 6];
+  [staaf, uitgelicht, maanden, bekijk, meerNotities, alleCycli] = [null, null, 6, null, false, false];
   toon(maak(), 'terugblik');
   wijzig(markeerGezien(staat.gegevens, opvallend(staat.gegevens, staat.nu)));
 }
@@ -48,7 +53,8 @@ function cyclusrij(c) {
 
 const lijstweergave = (af) => `
   <p class="inleiding">Was een cyclus anders door ziekte of stress? Tik erop, dan telt hij niet mee.</p>
-  <div class="cycli">${af.slice(0, 24).map(cyclusrij).join('')}</div>`;
+  <div class="cycli">${af.slice(0, alleCycli ? undefined : CYCLI).map(cyclusrij).join('')}</div>
+  ${!alleCycli && af.length > CYCLI ? '<button class="tekstknop" data-doe="ouder" data-k="ouder">Oudere cycli</button>' : ''}`;
 
 function grafiekweergave(af, s) {
   const mee = af.slice(0, 12).reverse();
@@ -104,32 +110,96 @@ function jeCycli(g, af, s) {
   return `<h2>Je cycli</h2><div class="kiezer" role="group" aria-label="Weergave">${keuze.join('')}</div>${inhoud}`;
 }
 
-function patronen(g, lengte) {
-  const alle = PATRONEN.filter((id) => staatAan(g, id))
-    .flatMap((id) => optiesVan(g, id).map((x) => ({ naam: x.naam, ...patroon(g, id, x.id) })))
-    .filter((p) => p.totaal >= 3 && Object.keys(p.perDag).length)
-    .sort((a, b) => b.totaal - a.totaal)
-    .slice(0, 6);
-  if (!alle.length) return '';
+// ---------- Wat ze bijhoudt, en hoe dat samenhangt met haar cyclus ----------
+
+const DEEL = { tijdens: 'tijdens je menstruatie', tussen: 'tussen je menstruaties in', ervoor: 'in de week voor je menstruatie' };
+const ANDERS = {
+  energie: (deel, hoger) => `Je energie is ${deel} meestal ${hoger ? 'hoger' : 'lager'} dan op andere dagen.`,
+  slaap: (deel, hoger) => `Je slaapt ${deel} meestal ${hoger ? 'beter' : 'slechter'} dan op andere dagen.`,
+  zin: (deel, hoger) => `Je hebt ${deel} meestal ${hoger ? 'meer' : 'minder'} zin in seks dan op andere dagen.`,
+};
+const NOTITIES = 5;
+const dagen = (n) => `${n} ${n === 1 ? 'dag' : 'dagen'}`;
+const metJaar = (d) => schrijf(d, { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Per keuze een rij stippen: van dag 1 van de cyclus tot de laatste.
+function keuzes(g, f, beeld, lengte) {
+  const alle = optiesVan(g, f.id).map((x) => ({ naam: x.naam, ...patroon(beeld, f.id, x.id) })).filter((p) => p.totaal).sort((a, b) => b.totaal - a.totaal);
   const rijen = alle.map((p) => {
+    const nrs = Object.keys(p.perDag);
     const hoogste = Math.max(...Object.values(p.perDag));
-    const piek = Object.keys(p.perDag).find((d) => p.perDag[d] === hoogste);
+    const piek = hoogste > 1 && nrs.filter((d) => p.perDag[d] === hoogste).length === 1 ? nrs.find((d) => p.perDag[d] === hoogste) : null;
+    const wanneer = p.vooral ? `vooral ${DEEL[p.vooral]}` : piek ? `het vaakst op dag ${piek}` : `laatst op ${metJaar(p.laatst)}`;
     const stralen = Array.from({ length: Math.max(lengte, 28) }, (_, i) => (p.perDag[i + 1] ? 2.4 + (p.perDag[i + 1] / hoogste) * 2.4 : 1.1));
-    return `<li><b>${esc(p.naam)}</b><span>${p.totaal} keer, het vaakst op dag ${piek}</span>${stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust'))}</li>`;
+    return `<li><b>${esc(p.naam)}</b><span>${dagen(p.totaal)}, ${wanneer}</span>${nrs.length ? stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust')) : ''}</li>`;
   });
-  return `<h2>Wat terugkomt</h2><p class="inleiding">Van dag 1 van je cyclus links tot de laatste dag rechts. Hoe groter de stip, hoe vaker.</p><ul class="patronen">${rijen.join('')}</ul>`;
+  const uitleg = alle.some((p) => Object.keys(p.perDag).length) ? '<p class="inleiding">Links dag 1 van je cyclus, rechts de laatste dag. Hoe groter de stip, hoe vaker.</p>' : '';
+  return `${uitleg}<ul class="patronen">${rijen.join('')}</ul>`;
 }
 
-function metingen(g) {
-  return ALLE_FUNCTIES.filter((f) => f.getal && staatAan(g, f.id))
-    .map((f) => {
-      const dagen = Object.keys(g.dagen).filter((d) => g.dagen[d][f.id]).sort().slice(-60);
-      if (dagen.length < 2) return '';
-      const w = dagen.map((d) => g.dagen[d][f.id]);
-      const als = (x) => `${x.toFixed(f.getal.cijfers).replace('.', ',')} ${f.getal.eenheid}`;
-      return `<h2>${f.naam}</h2><figure>${lijn(w)}<figcaption><span>${kort(dagen[0])} tot ${kort(dagen.at(-1))}</span><span>laagste ${als(Math.min(...w))}, hoogste ${als(Math.max(...w))}, laatste ${als(w.at(-1))}</span></figcaption></figure>`;
-    })
-    .join('');
+// Een schaal: per fase hoe de dagen verdeeld zijn.
+function schaal(g, f, beeld) {
+  const niveaus = optiesVan(g, f.id);
+  const ids = niveaus.map((x) => x.id);
+  const rijen = perFase(beeld, f.id, ids).map((r) => ({ ...r, n: r.aantallen.reduce((a, b) => a + b, 0) }));
+  const anders = wijktAf(beeld, f.id, ids);
+  // Drie niveaus gebruiken de uitersten van dezelfde kleurenreeks.
+  const plek = (rij) => (rij.length === 3 ? [rij[0], 0, rij[1], rij[2]] : rij);
+  const trap = ids.length === 3 ? [1, 3, 4] : [1, 2, 3, 4];
+  const wat = (r) => r.aantallen.map((n, i) => (n ? `${n} ${niveaus[i].naam.toLowerCase()}` : '')).filter(Boolean).join(', ');
+  return `
+    ${anders ? `<p class="vondst">${ANDERS[f.id](DEEL[anders.fase], anders.hoger)}</p>` : ''}
+    <figure>
+      <ul class="legenda vast">${niveaus.map((x, i) => `<li class="trap${trap[i]}">${x.naam}</li>`).join('')}</ul>
+      <ul class="schaal">${rijen.filter((r) => r.n).map((r) => `<li><b>${r.fase ? FASEN[r.fase] : 'Alle dagen'}</b>${verdeling(plek(r.aantallen))}<span>${dagen(r.n)}: ${wat(r)}</span></li>`).join('')}</ul>
+    </figure>
+    ${rijen.slice(1).some((r) => r.n) ? '' : NOGNIET}`;
+}
+const NOGNIET = '<p class="inleiding">Na je volgende menstruatie zie je hier ook hoe dit per deel van je cyclus verschilt.</p>';
+
+function bloedverlies(g, f, beeld) {
+  const sterktes = optiesVan(g, f.id).filter((x) => x.id !== 'spotting');
+  const naam = (id) => sterktes.find((x) => x.id === id).naam;
+  const v = verloop(beeld, sterktes.map((x) => x.id));
+  const spotting = patroon(beeld, f.id, 'spotting');
+  return `
+    ${v.hevigst ? `<p class="vondst">Je bloedverlies is meestal het hevigst op dag ${v.hevigst}.</p>` : ''}
+    ${v.rij.length ? `<figure><ol class="plaatjes n${v.rij.length} verloop">${v.rij.slice(0, 12).map((x) => `<li class="plaatje">${teken('maat', { id: x.niveau })}<b>Dag ${x.nr}</b><span>${naam(x.niveau)}</span></li>`).join('')}</ol><figcaption>De gebruikelijke sterkte per dag, over ${v.menstruaties} ${v.menstruaties === 1 ? 'menstruatie' : 'menstruaties'}.</figcaption></figure>` : ''}
+    ${spotting.totaal ? `<p class="los"><b>Spotting</b> ${dagen(spotting.totaal)}, laatst op ${metJaar(spotting.laatst)}.</p>` : ''}`;
+}
+
+function meting(g, f, beeld) {
+  const rij = beeld.filter((x) => x.inhoud[f.id]).slice(-60);
+  const w = rij.map((x) => x.inhoud[f.id]);
+  const als = (x) => `${x.toFixed(f.getal.cijfers).replace('.', ',')} ${f.getal.eenheid}`;
+  const fasen = gemiddeldPerFase(beeld, f.id);
+  return `
+    <figure>${w.length > 1 ? lijn(w) : ''}<figcaption><span>${w.length > 1 ? `${metJaar(rij[0].dag)} tot ${metJaar(rij.at(-1).dag)}` : metJaar(rij[0].dag)}</span><span>${w.length > 1 ? `laagste ${als(Math.min(...w))}, hoogste ${als(Math.max(...w))}, laatste ${als(w.at(-1))}` : als(w[0])}</span></figcaption></figure>
+    ${fasen.length ? `<dl class="fasen">${fasen.map((x) => `<div><dt>${FASEN[x.fase]}</dt><dd>${als(x.gemiddeld)}</dd></div>`).join('')}</dl><p class="los">Gemiddeld per deel van je cyclus.</p>` : ''}`;
+}
+
+function notities(f, beeld) {
+  const alle = beeld.filter((x) => x.inhoud[f.id]).reverse();
+  const rest = alle.length - NOTITIES;
+  return `
+    <ul class="patronen">${alle.slice(0, meerNotities ? undefined : NOTITIES).map((x) => `<li><button class="notitie" data-naardag="${x.dag}"><b>${metJaar(x.dag)}</b><span>${x.nr ? `Dag ${x.nr} van je cyclus` : ''}</span>${esc(x.inhoud[f.id])}</button></li>`).join('')}</ul>
+    ${rest > 0 && !meerNotities ? `<button class="tekstknop" data-doe="notities" data-k="notities">Nog ${rest} ${rest === 1 ? 'notitie' : 'notities'}</button>` : ''}`;
+}
+
+function watJeBijhoudt(g, s) {
+  const beeld = dagenInBeeld(g);
+  const aan = ALLE_FUNCTIES.filter((f) => staatAan(g, f.id) && (f.opties || f.getal || f.tekst));
+  const met = aan.filter((f) => beeld.some((x) => x.inhoud[f.id]));
+  if (!met.length) return '';
+  const zonder = aan.filter((f) => !met.includes(f));
+  const f = met.find((x) => x.id === bekijk) ?? met.find((x) => x.id === 'symptomen') ?? met[0];
+  const inhoud = f.id === 'bloedverlies' ? bloedverlies(g, f, beeld) : f.tekst ? notities(f, beeld) : f.getal ? meting(g, f, beeld) : ANDERS[f.id] ? schaal(g, f, beeld) : keuzes(g, f, beeld, s.lengte);
+  return `
+    <h2>Wat je bijhoudt</h2>
+    <p class="inleiding">Kies wat je wilt bekijken. Je ziet hooguit je laatste twaalf cycli.</p>
+    <div class="chips" role="group" aria-label="Wat je wilt bekijken">${met.map((x) => `<button class="chip" data-bekijk="${x.id}" data-k="b-${x.id}" aria-pressed="${x === f}">${x.naam}</button>`).join('')}</div>
+    <div class="bekijk"><h3>${f.naam}</h3>${inhoud}</div>
+    ${zonder.length ? `<p class="los">Nog niets ingevuld bij: ${zonder.map((x) => x.naam.toLowerCase()).join(', ')}.</p>` : ''}`;
 }
 
 function maak() {
@@ -143,7 +213,7 @@ function maak() {
         <p class="inleiding">Na twee menstruaties zie je hier hoe lang je cyclus duurt en wat er terugkomt. Weet je nog wanneer eerdere begonnen? Vul ze dan nu aan.</p>
         <button class="knop" data-doe="aanvullen">Eerdere menstruaties aanvullen</button>
         ${watOpvalt(g)}
-        ${metingen(g)}
+        ${watJeBijhoudt(g, s)}
       </section>`;
   }
   return `
@@ -156,9 +226,8 @@ function maak() {
       </div>
       ${watOpvalt(g)}
       ${jeCycli(g, af, s)}
+      ${watJeBijhoudt(g, s)}
       ${hoeGoed(g)}
-      ${patronen(g, s.lengte)}
-      ${metingen(g)}
       <h2>Naar de huisarts?</h2>
       <p class="inleiding">Deel een kort overzicht van je menstruaties en symptomen. Dit is gewone, leesbare tekst: jij kiest wie het krijgt.</p>
       <button class="knop stil" data-doe="delen">Overzicht delen</button>
@@ -200,15 +269,19 @@ async function delen() {
 app.addEventListener('click', (e) => {
   const knop = e.target.closest('#terugblikscherm button');
   if (!knop) return;
-  const { doe, cyclus, weergave } = knop.dataset;
+  const { doe, cyclus, weergave, naardag } = knop.dataset;
   if (doe === 'delen') return delen();
   if (doe === 'aanvullen') return naar('kalender', true);
+  if (naardag) return naar('dag', naardag);
   const g = staat.gegevens;
   if (!cyclus) {
     if (weergave) wijzig({ ...g, weergave });
     else if (knop.dataset.staaf) staaf = knop.dataset.staaf;
     else if (knop.dataset.licht) uitgelicht = uitgelicht === knop.dataset.licht ? null : knop.dataset.licht;
     else if (doe === 'eerder') maanden += 6;
+    else if (knop.dataset.bekijk) bekijk = knop.dataset.bekijk;
+    else if (doe === 'ouder') alleCycli = true;
+    else if (doe === 'notities') meerNotities = true;
     return ververs(maak());
   }
   const weg = g.uitgesloten.includes(cyclus);

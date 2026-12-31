@@ -14,6 +14,10 @@
   --knop: #3d2a55;
   --op-knop: #ffffff;
   --tint: #e6deef;
+  --trap1: #b9a3d3;
+  --trap2: #9072b5;
+  --trap3: #674894;
+  --trap4: #3d2a55;
   --held-rust: #3d2a55;
   --held-menstruatie: #9c2430;
   --held-vruchtbaar: #17594f;
@@ -34,6 +38,10 @@
     --knop: #d8c8ee;
     --op-knop: #241834;
     --tint: #3b2f4b;
+    --trap1: #68538a;
+    --trap2: #8a70b0;
+    --trap3: #b39bd3;
+    --trap4: #e4d8f4;
     --held-rust: #35254a;
     --held-menstruatie: #86202b;
     --held-vruchtbaar: #154c44;
@@ -300,6 +308,34 @@ select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border
 .patronen li { padding: .75rem 0; border-top: 1px solid var(--lijn); }
 .patronen b { font-weight: 600; }
 .patronen span { display: block; margin-bottom: .5rem; color: var(--zacht); }
+.bekijk { margin-top: 1.25rem; }
+.bekijk h3 { margin: 0 0 .5rem; }
+.vondst { margin: 0 0 .75rem; font-size: 1.1875rem; font-weight: 550; line-height: 1.35; text-wrap: balance; }
+.los { margin: .75rem 0 0; color: var(--zacht); }
+.los b { color: var(--inkt); font-weight: 600; }
+.schaal { margin: 0; padding: 0; list-style: none; }
+.schaal li + li { margin-top: 1rem; }
+.schaal b { font-weight: 600; }
+.schaal span { display: block; color: var(--zacht); font-size: .9375rem; }
+.verdeling { width: 100%; height: 1rem; margin: .25rem 0; border-radius: .25rem; }
+.trap1 { fill: var(--trap1); }
+.trap2 { fill: var(--trap2); }
+.trap3 { fill: var(--trap3); }
+.trap4 { fill: var(--trap4); }
+.legenda .trap1::before { background: var(--trap1); }
+.legenda .trap2::before { background: var(--trap2); }
+.legenda .trap3::before { background: var(--trap3); }
+.legenda .trap4::before { background: var(--trap4); }
+.verloop { margin: 0; padding: 0; list-style: none; }
+.verloop .plaatje { gap: 0; }
+.verloop .plaatje svg { width: 3rem; margin-bottom: .25rem; }
+.verloop .plaatje .vlak { fill: var(--grond); }
+.verloop b { font-weight: 600; }
+.verloop span { color: var(--zacht); text-align: center; }
+.fasen { margin: .75rem 0 0; }
+.fasen div { display: flex; justify-content: space-between; gap: 1rem; padding: .625rem 0; border-top: 1px solid var(--lijn); }
+.fasen dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.notitie { width: 100%; padding: 0; border: 0; background: none; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
 figure { margin: 0; padding: 1rem; border-radius: 1.25rem; background: var(--vlak); }
 figcaption { margin-top: .5rem; color: var(--zacht); font-size: .9375rem; }
 figcaption span { display: block; }

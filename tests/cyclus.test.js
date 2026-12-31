@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cycli, leer, menstruatieknop, periodes, patroon, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
+import { cycli, leer, menstruatieknop, periodes, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
 import { nieuweGegevens, zetMenstruatie } from '../src/gegevens.js';
 import { plus } from '../src/datum.js';
+import { dagenInBeeld, patroon } from '../src/inzicht.js';
 
 const V = '2020-06-15';
 // Verzonnen geschiedenis: menstruaties van 5 dagen op deze begindagen.
@@ -173,7 +174,7 @@ describe('terugblik', () => {
   it('telt op welke cyclusdag iets voorkomt', () => {
     const g = met(['2020-05-01', '2020-05-29']);
     for (const d of ['2020-04-01', '2020-05-01', '2020-05-29', '2020-05-30']) g.dagen[d] = { ...g.dagen[d], symptomen: ['hoofdpijn'] };
-    expect(patroon(g, 'symptomen', 'hoofdpijn')).toEqual({ totaal: 4, perDag: { 1: 2, 2: 1 } });
+    expect(patroon(dagenInBeeld(g), 'symptomen', 'hoofdpijn')).toMatchObject({ perDag: { 1: 2, 2: 1 } });
   });
 
   it('noemt de huisarts alleen bij duidelijk afwijkende cycli', () => {

@@ -66,6 +66,13 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 Haar cycli zijn op drie manieren te bekijken, en de app onthoudt haar keuze: een **lijst**, een **grafiek** van de laatste twaalf cycli (tik op een staaf voor details) en een **kalender** met kleine maanden, waarin ze één symptoom of stemming kan uitlichten. In lijst en grafiek kan ze een cyclus laten meetellen of niet.
 
+Onder **Wat je bijhoudt** kiest ze één onderdeel en ziet ze hoe dat samenhangt met haar cyclus, over de laatste twaalf cycli. Alleen wat aan staat en is ingevuld, is te kiezen.
+
+- Keuzes zoals symptomen, stemming, afscheiding, beweging, medicijnen, testen en seks: op welke cyclusdagen, en of het vooral in één fase valt.
+- Schalen (energie, slaap, zin in seks): de verdeling per fase. Verschilt een fase minstens een half niveau, met genoeg dagen uit meer dan één cyclus, dan staat dat er in één zin boven.
+- Bloedverlies: de gebruikelijke sterkte per dag van de menstruatie, en spotting apart. Metingen: een lijn en het gemiddelde per fase. Notities: de laatste, met de cyclusdag.
+- Fasen: tijdens de menstruatie, de laatste zeven dagen voor de volgende, en alles ertussen. Die week is pas bekend als de volgende menstruatie er is; de app raadt dit niet. Cycli die niet meetellen, doen hier alleen mee voor de menstruatie zelf.
+
 ## Ontwerp
 
 Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon.
