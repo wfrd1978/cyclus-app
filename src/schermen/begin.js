@@ -1,0 +1,131 @@
+// De eerste keer: welkom, kiezen wat je bijhoudt, een code instellen, of een back-up terugzetten.
+import { leesBackup } from '../backup.js';
+import { bezwaarTegenCode, codeFormulier, codeVeld, MIN_CODE, naamVeld, nieuweCodeVelden } from '../code.js';
+import { ALLE_FUNCTIES, GROEPEN, nieuweGegevens } from '../gegevens.js';
+import { kanGezicht } from '../gezicht.js';
+import * as opslag from '../opslag.js';
+import { app, bij, meld, naar, schakel, staat, terugknop, toon, waarde } from '../scherm.js';
+import { merk } from '../tekens.js';
+
+let gekozen = [];
+
+export function welkom() {
+  gekozen = [];
+  const opBeginscherm = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const eerstInstalleren = /iPhone|iPad/.test(navigator.userAgent) && !opBeginscherm;
+  toon(`
+    <section class="scherm welkom">
+      ${merk()}
+      <h1 tabindex="-1">Van jou, en van niemand anders</h1>
+      <p class="inleiding">Houd bij wat jij belangrijk vindt. Alles blijft versleuteld op deze telefoon. Geen account, geen advertenties.</p>
+      ${
+        eerstInstalleren
+          ? `<div class="kader">
+              <h2>Zet de app eerst op je beginscherm</h2>
+              <p>Tik in Safari op de deelknop en kies ‘Zet op beginscherm’. Open Cyclus daarna vanaf je beginscherm. Wat je hier in Safari invult, gaat niet mee.</p>
+            </div>`
+          : ''
+      }
+      <button class="knop ${eerstInstalleren ? 'stil' : ''}" id="verder">${eerstInstalleren ? 'Toch hier verdergaan' : 'Beginnen'}</button>
+      <button class="tekstknop" id="terugzetten">Ik heb een back-up</button>
+    </section>`);
+  bij('#verder', 'click', kiezen);
+  bij('#terugzetten', 'click', () => terugzetten(welkom));
+}
+
+export const keuzelijst = (aan) =>
+  GROEPEN.map((groep) => `<fieldset><legend>${groep.naam}</legend>${groep.functies.map((f) => schakel(f.id, f.naam, f.uitleg, f.altijd || aan.includes(f.id), f.altijd)).join('')}</fieldset>`).join('');
+
+export const aangevinkt = () => [...app.querySelectorAll('fieldset input:checked')].map((vak) => vak.value);
+
+function kiezen() {
+  toon(`
+    <form class="scherm">
+      <p class="stap">Stap 1 van 2</p>
+      <h1 tabindex="-1">Wat wil je bijhouden?</h1>
+      <p class="inleiding">Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.</p>
+      <button type="button" class="knop stil" id="basis">Vink een eenvoudige basis aan</button>
+      ${keuzelijst(gekozen)}
+      <div class="onderaan"><button type="submit" class="knop">Verder</button></div>
+    </form>`);
+  bij('#basis', 'click', () => {
+    for (const f of ALLE_FUNCTIES.filter((x) => x.basis)) app.querySelector(`input[value="${f.id}"]`).checked = true;
+    meld('Bloedverlies, symptomen en stemming staan aan.');
+  });
+  bij('form', 'submit', (e) => {
+    e.preventDefault();
+    gekozen = aangevinkt();
+    codeKiezen();
+  });
+}
+
+function codeKiezen() {
+  toon(`
+    <form class="scherm">
+      ${terugknop}
+      <p class="stap">Stap 2 van 2</p>
+      <h1 tabindex="-1">Kies je toegangscode</h1>
+      <p class="inleiding">Hiermee gaat de app open. Minimaal ${MIN_CODE} tekens; een paar woorden achter elkaar is veel veiliger dan alleen cijfers.</p>
+      ${naamVeld}
+      ${nieuweCodeVelden('Toegangscode')}
+      <p class="fout" role="alert"></p>
+      <div class="kader"><h2>Bewaar je code goed</h2><p>Niemand kan hem voor je herstellen. Vergeet je de code, dan zijn je gegevens niet meer te openen.</p></div>
+      <div class="onderaan"><button type="submit" class="knop">Code instellen</button></div>
+    </form>`);
+  bij('#terug', 'click', kiezen);
+  codeFormulier(async () => {
+    const bezwaar = bezwaarTegenCode();
+    if (bezwaar) return bezwaar;
+    const nieuw = nieuweGegevens(gekozen);
+    await opslag.richtIn(waarde('code'), nieuw);
+    await ingericht(nieuw);
+  });
+}
+
+async function ingericht(gegevens) {
+  staat.gegevens = gegevens;
+  // Vraagt de telefoon om de gegevens niet op te ruimen bij weinig ruimte.
+  navigator.storage?.persist?.().catch(() => {});
+  if (!(await kanGezicht())) return naar('start');
+  toon(`
+    <section class="scherm welkom">
+      ${merk()}
+      <h1 tabindex="-1">Sneller openen?</h1>
+      <p class="inleiding">Met Face ID of je vingerafdruk hoef je je code bijna nooit te typen. De code blijft altijd werken.</p>
+      <button class="knop" id="gezicht">Face ID of vingerafdruk gebruiken</button>
+      <button class="tekstknop" id="over">Nu niet</button>
+    </section>`);
+  bij('#over', 'click', () => naar('start'));
+  bij('#gezicht', 'click', async () => {
+    if (await naar('gezichtAanzetten')) naar('start');
+  });
+}
+
+export function terugzetten(terug) {
+  toon(`
+    <form class="scherm">
+      ${terugknop}
+      <h1 tabindex="-1">Back-up terugzetten</h1>
+      <p class="inleiding">Kies het bestand en vul de code in die je had toen je de back-up maakte.</p>
+      ${staat.gegevens ? '<div class="kader"><h2>Dit vervangt wat er nu in staat</h2><p>Alles wat je na deze back-up hebt ingevuld, verdwijnt.</p></div>' : ''}
+      <label class="veld" for="bestand">Back-upbestand</label>
+      <input id="bestand" type="file" accept="application/json,.json" required />
+      ${naamVeld}
+      ${codeVeld('code', 'Code van de back-up', 'current-password')}
+      <p class="fout" role="alert"></p>
+      <button type="submit" class="knop">Terugzetten</button>
+    </form>`);
+  bij('#terug', 'click', terug);
+  codeFormulier(async () => {
+    const bestand = app.querySelector('#bestand').files[0];
+    if (!bestand) return 'Kies eerst een bestand.';
+    let pakket;
+    try {
+      pakket = leesBackup(await bestand.text());
+    } catch (fout) {
+      return fout.message;
+    }
+    await ingericht(await opslag.zetPakketTerug(pakket, waarde('code')));
+    meld('Je back-up is teruggezet.');
+  });
+}

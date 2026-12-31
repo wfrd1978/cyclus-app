@@ -16,6 +16,18 @@ Een mobiele webapp om de menstruatiecyclus bij te houden: mooi, snel in te vulle
 | Versleuteling | Web Crypto: AES-GCM, sleutel uit de toegangscode (PBKDF2) | Zit in de browser, geen extra onderdelen |
 | Online zetten | GitHub Pages bij elke push naar `main` | Gratis |
 
+## Waar staat wat
+
+| Bestand | Taak |
+|---|---|
+| `src/gegevens.js` | Lijst van functies en keuzes, en alle regels voor wijzigen. Iets toevoegen om bij te houden: alleen hier |
+| `src/cyclus.js`, `src/datum.js` | Rekenregels, zonder scherm of opslag |
+| `src/kluis.js`, `src/opslag.js`, `src/gezicht.js`, `src/backup.js` | Versleutelen, bewaren, Face ID, back-up |
+| `src/scherm.js`, `src/code.js`, `src/tekens.js` | Gedeeld gereedschap voor schermen, codevelden, tekeningen |
+| `src/schermen/` | Eén bestand per scherm |
+
+Tekst van de gebruikster of uit een back-up gaat altijd door `esc()`. Stijl alleen via `stijl.css`: de beveiliging weigert `style="..."` in HTML.
+
 ## Privacyregels (niet van afwijken)
 
 1. **Niets verlaat de telefoon.** Geen verzoeken naar andere adressen: geen statistieken, lettertypen, foutmeldingen of API's van buiten. De Content-Security-Policy in `index.html` dwingt dit af; nooit versoepelen.

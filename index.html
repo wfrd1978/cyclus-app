@@ -21,6 +21,11 @@
   </head>
   <body>
     <main id="app"></main>
+    <nav id="balk" aria-label="Hoofdmenu" hidden>
+      <button data-tab="dag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3" class="vol" /></svg>Vandaag</button>
+      <button data-tab="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4" /><path d="M3.5 10h17M8 3v3.5M16 3v3.5" /></svg>Kalender</button>
+      <button data-tab="terugblik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5v-5M12 19.5v-15M19 19.5v-9" /></svg>Terugblik</button>
+    </nav>
     <div id="melding" role="status"></div>
     <div id="nieuw" role="status" hidden><span>Er is een nieuwe versie.</span><button>Vernieuwen</button></div>
     <script type="module" src="/src/main.js"></script>

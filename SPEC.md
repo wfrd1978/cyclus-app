@@ -22,27 +22,45 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 | Groep | Functies |
 |---|---|
-| Cyclus | Menstruatie (altijd aan), hoeveelheid bloedverlies, vruchtbare dagen |
-| Hoe je je voelt | Symptomen, stemming, energie, slaap |
-| Lichaam | Temperatuur, gewicht, pil of medicijnen |
-| Persoonlijk | Seksuele activiteit, notities |
+| Cyclus | Menstruatie (altijd aan), bloedverlies met spotting, afscheiding, vruchtbare dagen |
+| Hoe je je voelt | Symptomen (ook eigen), stemming, energie, slaap |
+| Lichaam | Temperatuur, gewicht, beweging, pil en medicijnen, testen |
+| Persoonlijk | Zin in seks, seksuele activiteit, notities |
+
+De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bewust niet: herinneringen (een webapp kan die alleen via een server sturen), koppelingen met horloges, zwangerschapsmodus, delen met een partner, artikelen en een community.
+
+## Invullen
+
+- **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik.
+- **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Er is geen knop 'opslaan'. De meest gebruikte symptomen staan vooraan.
+- **Bloedverlies kiezen is ook menstruatie**, behalve spotting.
+- **Eerdere maanden**: in de kalender één tik per menstruatie.
+
+## Schattingen
+
+- Cycluslengte is de middelste waarde van de laatste zes cycli; zonder gegevens 28 dagen, en dat staat erbij. Cycli korter dan 15 of langer dan 60 dagen en uitgesloten cycli tellen niet mee.
+- De app toont een periode, geen exacte dag. De marge volgt uit het verschil tussen de kortste en langste cyclus.
+- Eisprong: 14 dagen voor de geschatte menstruatie. Vruchtbaar: van 5 dagen ervoor tot en met 1 dag erna. Alleen zichtbaar als die functie aan staat, altijd met 'geen anticonceptie'.
+- De huisarts wordt genoemd als minstens drie van de laatste zes cycli buiten de 21 tot 35 dagen vallen, of als ze meer dan 10 dagen verschillen.
+
+## Ontwerp
+
+Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon.
 
 ## Opslag en beveiliging
 
-- Alle gegevens zijn één pakket: `{ versie, functies, dagen }`, versleuteld met AES-GCM (256 bits) en een willekeurige sleutel. Zo verraadt de database ook geen datums of aantallen.
+- Alle gegevens zijn één pakket, versleuteld met AES-GCM (256 bits) en een willekeurige sleutel. Zo verraadt de database ook geen datums of aantallen.
 - Die sleutel zit op slot met de toegangscode (PBKDF2-SHA-256, 600.000 rondes). De code zelf wordt nergens bewaard.
+- Optioneel een tweede slot voor Face ID of vingerafdruk (WebAuthn PRF). De telefoon bewaart daarvoor een passkey met de naam 'Cyclus', zonder gegevens; bij Apple kan die via iCloud-sleutelhanger meegaan naar andere eigen apparaten.
 - De app gaat op slot bij afsluiten, en na 2 minuten op de achtergrond.
-- **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database heeft. Een langere code met letters is veel sterker; de app zegt dat ook. Ontgrendeld beschermt de code niet tegen kwaadaardige software op hetzelfde webadres of toestel.
+- De back-up is hetzelfde versleutelde pakket als bestand, te openen met de code van dat moment. Terugzetten vervangt pas iets als de code klopt en de inhoud goed is.
+- 'Overzicht delen' voor de huisarts is de enige manier waarop leesbare gegevens de app verlaten, en alleen als zij dat zelf doet.
+- **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database of back-up heeft. Een paar woorden is veel sterker; de app zegt dat ook. Terwijl de app open is, beschermt de code niet tegen kwaadaardige software op hetzelfde webadres of toestel.
 
 ## Stappenplan
 
-| Stap | Resultaat om te testen | Status |
+| Stap | Resultaat | Status |
 |---|---|---|
-| 0 | App online en op het beginscherm te zetten | te testen |
-| 1 | Eerste keer openen: kiezen wat je bijhoudt, code instellen, ontgrendelen, keuzes aanpassen | te testen |
-| 2 | Maandkalender; menstruatie begin en einde vastleggen en corrigeren | |
-| 3 | Versleutelde back-up maken en terugzetten. **Vóór die tijd geen echte gegevens invullen** | |
-| 4 | Dag invullen: alleen de gekozen functies, met grote tikvlakken | |
-| 5 | Schatting van de volgende menstruatie, en van vruchtbare dagen als die aan staan | |
-| 6 | Terugblik: eerdere cycli, gemiddelde lengte, patronen | |
-| 7 | Klaar voor het gezin: uitleg, neutrale start, controle op toegankelijkheid en veiligheid | |
+| 1 | Inrichten, invullen, kalender, schattingen, terugblik, back-up, Face ID | online, te testen op een echte iPhone |
+| 2 | Verbeteren na een week gebruik door de eerste gebruikster | |
+| 3 | Klaar voor het gezin | |

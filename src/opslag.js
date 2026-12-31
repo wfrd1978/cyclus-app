@@ -1,6 +1,7 @@
-// De enige plek die de database aanraakt. In de database staan alleen het slot en één versleuteld pakket.
+// De enige plek die de database aanraakt. Daarin staan alleen sloten en één versleuteld pakket.
 import Dexie from 'dexie';
-import { maakKluis, ontsleutel, openKluis, versleutel, wijzigCode } from './kluis.js';
+import { controleer } from './gegevens.js';
+import { maakKluis, ontsleutel, openKluis, openMetGeheim, slotMetGeheim, versleutel, wijzigCode } from './kluis.js';
 
 const db = new Dexie('cyclus-app');
 db.version(1).stores({ kast: '' });
@@ -22,12 +23,15 @@ export async function richtIn(code, gegevens) {
   sleutel = nieuw.sleutel;
 }
 
+async function openMet(nieuweSleutel) {
+  const gegevens = await ontsleutel(nieuweSleutel, await db.kast.get('gegevens'));
+  sleutel = nieuweSleutel;
+  return gegevens;
+}
+
 export async function ontgrendel(code) {
   await rij;
-  const open = await openKluis(await db.kast.get('kluis'), code);
-  const gegevens = await ontsleutel(open, await db.kast.get('gegevens'));
-  sleutel = open;
-  return gegevens;
+  return openMet(await openKluis(await db.kast.get('kluis'), code));
 }
 
 export function vergrendel() {
@@ -46,6 +50,42 @@ export function bewaar(gegevens) {
 
 export async function nieuweCode(oud, nieuw) {
   await db.kast.put(await wijzigCode(await db.kast.get('kluis'), oud, nieuw), 'kluis');
+}
+
+// ---------- Face ID ----------
+
+export const gezichtSlot = () => db.kast.get('gezicht');
+
+export async function gezichtAan({ id, zout, geheim }) {
+  await db.kast.put({ id, zout, ...(await slotMetGeheim(sleutel, geheim, zout)) }, 'gezicht');
+}
+
+export const gezichtUit = () => db.kast.delete('gezicht');
+
+export async function ontgrendelMetGeheim(geheim) {
+  await rij;
+  return openMet(await openMetGeheim(await gezichtSlot(), geheim));
+}
+
+// ---------- Back-up: precies wat in de database staat, dus ook versleuteld ----------
+
+export async function haalPakket() {
+  await rij;
+  return { kluis: await db.kast.get('kluis'), gegevens: await db.kast.get('gegevens') };
+}
+
+// Vervangt alles, maar pas nadat de code past en de inhoud klopt.
+export async function zetPakketTerug({ kluis, gegevens }, code) {
+  const open = await openKluis(kluis, code);
+  const inhoud = controleer(await ontsleutel(open, gegevens));
+  await rij;
+  await db.transaction('rw', db.kast, async () => {
+    await db.kast.clear();
+    await db.kast.put(kluis, 'kluis');
+    await db.kast.put(gegevens, 'gegevens');
+  });
+  sleutel = open;
+  return inhoud;
 }
 
 export async function wisAlles() {
