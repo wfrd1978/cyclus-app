@@ -2,7 +2,7 @@ import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { nieuweGegevens, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
 import { beschrijving, neemOver, vindMenstruaties } from '../src/importeren.js';
-import { neemSymptomenOver, vindSymptomen } from '../src/symptomen.js';
+import { neemBloedverliesOver, neemSymptomenOver, vindBloedverlies, vindSymptomen } from '../src/symptomen.js';
 import { leesZip } from '../src/zip.js';
 import { WachtwoordNodig } from '../src/zipslot.js';
 
@@ -175,6 +175,21 @@ describe('symptomen vinden', () => {
     const vol = zetWaarde(g, '2020-04-28', 'symptomen', ['migraine']);
     expect(neemSymptomenOver(vol, vindSymptomen([bestand([dag(20200428, 'cramps')])], vol, V)).dagen['2020-04-28'].symptomen).toEqual(['migraine', 'buikkrampen']);
     expect(vindSymptomen([{ naam: 'x.json', tekst: '{"displayedSymptoms":["cramps"]}' }, { naam: 'y.csv', tekst: 'a,b\n1,2' }], g, V)).toEqual([]);
+  });
+
+  it('neemt bloedverlies alleen over als ze zegt wat een cijfer betekent, zonder iets te overschrijven', () => {
+    const b = bestand([dag(20200428, '', { flow: 2 }), dag(20200429, '', { flow: 1 }), dag(20200430, '', { flow: 2 }), dag(20200501, 'cramps'), dag(20210101, '', { flow: 3 })]);
+    const niveaus = vindBloedverlies([b], V);
+    expect(niveaus).toEqual([
+      { waarde: '1', dagen: ['2020-04-29'], voorstel: '' },
+      { waarde: '2', dagen: ['2020-04-28', '2020-04-30'], voorstel: '' },
+    ]);
+    expect(neemBloedverliesOver(g, niveaus, {})).toBe(g);
+    const vol = zetWaarde(g, '2020-04-28', 'bloedverlies', ['licht']);
+    const na = neemBloedverliesOver(vol, niveaus, { 1: '', 2: 'hevig' });
+    expect(na.dagen).toEqual({ '2020-04-28': { bloedverlies: ['licht'] }, '2020-04-30': { bloedverlies: ['hevig'] } });
+    expect(na.functies).toContain('bloedverlies');
+    expect(vindBloedverlies([{ naam: 'x.csv', tekst: 'date,flow\n2020-04-28,Very Heavy\n2020-04-29,light\n2020-04-30,none' }], V).map((x) => x.voorstel)).toEqual(['licht', 'zeer-hevig']);
   });
 
   it('gebruikt de lijst met begin en einde, niet de losse dagen met bloedverlies', () => {

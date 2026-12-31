@@ -1,4 +1,4 @@
-// Symptomen en stemmingen uit de export van een andere app: herkennen, vertalen en toevoegen.
+// Symptomen, stemmingen en bloedverlies uit de export van een andere app: herkennen, vertalen en toevoegen.
 import { kiesFuncties, optiesVan, voegEigenToe, zetWaarde } from './gegevens.js';
 import { datumSoort, tabellenVan } from './importeren.js';
 
@@ -74,22 +74,27 @@ function plaats(g, bron) {
   return { functie: 'symptomen', id: null, naam: (VERTALING[k] ?? leesbaar(bron)).slice(0, 40) };
 }
 
-export function vindSymptomen(bestanden, g, nu) {
-  let beste = { totaal: 0, rijen: [] };
+// De tabel met per dag een waarde in een passende kolom; van dubbele tabellen die met de meeste dagen.
+function perDag(bestanden, kolom, lees, nu) {
+  let beste = [];
   for (const { rijen } of tabellenVan(bestanden)) {
     const kolommen = [...new Set(rijen.flatMap(Object.keys))];
     const datumKolom = kolommen.find((k) => DATUM.test(k));
-    const klachten = kolommen.filter((k) => KOLOM.test(k) && k !== datumKolom);
-    const lezer = datumKolom && klachten.length && datumSoort(rijen.map((r) => r[datumKolom]));
+    const passend = kolommen.filter((k) => kolom.test(k) && k !== datumKolom);
+    const lezer = datumKolom && passend.length && datumSoort(rijen.map((r) => r[datumKolom]));
     if (!lezer) continue;
     const gevonden = rijen
-      .map((r) => ({ dag: lezer(r[datumKolom]), namen: klachten.flatMap((k) => losseNamen(r[k])) }))
-      .filter((r) => r.dag && r.dag <= nu && r.dag > '1950' && r.namen.length);
-    if (gevonden.length > beste.totaal) beste = { totaal: gevonden.length, rijen: gevonden };
+      .map((r) => ({ dag: lezer(r[datumKolom]), waarden: passend.flatMap((k) => lees(r[k])) }))
+      .filter((r) => r.dag && r.dag <= nu && r.dag > '1950' && r.waarden.length);
+    if (gevonden.length > beste.length) beste = gevonden;
   }
+  return beste;
+}
+
+export function vindSymptomen(bestanden, g, nu) {
   const lijst = new Map();
-  for (const { dag, namen } of beste.rijen) {
-    for (const bron of namen) {
+  for (const { dag, waarden } of perDag(bestanden, KOLOM, losseNamen, nu)) {
+    for (const bron of waarden) {
       const p = plaats(g, bron);
       const sleutel = `${p.functie}-${p.id ?? kaal(p.naam)}`;
       const regel = lijst.get(sleutel) ?? { ...p, sleutel, bronnen: new Set(), dagen: new Set() };
@@ -112,6 +117,41 @@ export function neemSymptomenOver(g, lijst) {
       const had = nieuw.dagen[dag]?.[functie] ?? [];
       if (!had.includes(keuze)) nieuw = zetWaarde(nieuw, dag, functie, [...had, keuze]);
     }
+  }
+  return nieuw;
+}
+
+// ---------- Bloedverlies ----------
+
+const VLOED = /^(flow|bleeding|vloed|bloedverlies)/i;
+const STERKTE = [
+  ['spotting', /spot/],
+  ['zeer-hevig', /veryheavy|heelhevig/],
+  ['hevig', /heavy|hevig/],
+  ['gemiddeld', /medium|moderate|normal|gewoon|gemiddeld/],
+  ['licht', /light|licht/],
+];
+const leesVloed = (w) => (w == null || typeof w === 'object' || /^\s*(0|false|no|none|geen|null)?\s*$/i.test(String(w)) ? [] : [String(w).trim().slice(0, 40)]);
+
+// Per niveau de dagen. Bij een woord is er een voorstel; wat een cijfer betekent, weet alleen de vorige app.
+export function vindBloedverlies(bestanden, nu) {
+  const niveaus = new Map();
+  for (const { dag, waarden } of perDag(bestanden, VLOED, leesVloed, nu)) {
+    const w = waarden[0];
+    niveaus.set(w, [...(niveaus.get(w) ?? []), dag]);
+  }
+  return [...niveaus]
+    .map(([waarde, dagen]) => ({ waarde, dagen: dagen.sort(), voorstel: STERKTE.find(([, past]) => past.test(kaal(waarde)))?.[0] ?? '' }))
+    .sort((a, b) => a.waarde.localeCompare(b.waarde, 'nl', { numeric: true }));
+}
+
+// 'keuzes': per niveau de sterkte in Cyclus. Verandert niets aan de menstruaties zelf: die komen uit de vorige app.
+export function neemBloedverliesOver(g, niveaus, keuzes) {
+  let nieuw = g;
+  for (const { waarde, dagen } of niveaus) {
+    if (!keuzes[waarde]) continue;
+    if (!nieuw.functies.includes('bloedverlies')) nieuw = kiesFuncties(nieuw, [...nieuw.functies, 'bloedverlies']);
+    for (const dag of dagen) if (!nieuw.dagen[dag]?.bloedverlies) nieuw = zetWaarde(nieuw, dag, 'bloedverlies', [keuzes[waarde]]);
   }
   return nieuw;
 }

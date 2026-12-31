@@ -1,9 +1,9 @@
 // Gegevens uit een andere app overnemen: bestand kiezen, nakijken wat er is gevonden, toevoegen.
 import { schrijf } from '../datum.js';
-import { nieuweGegevens } from '../gegevens.js';
+import { nieuweGegevens, optiesVan } from '../gegevens.js';
 import { beschrijving, neemOver, vindMenstruaties } from '../importeren.js';
 import { app, bij, esc, meld, naar, schakel, staat, terugknop, toon, wijzig } from '../scherm.js';
-import { neemSymptomenOver, vindSymptomen } from '../symptomen.js';
+import { neemBloedverliesOver, neemSymptomenOver, vindBloedverlies, vindSymptomen } from '../symptomen.js';
 import { alsTekst, isZip, leesZip } from '../zip.js';
 import { WachtwoordNodig } from '../zipslot.js';
 
@@ -84,14 +84,22 @@ const symptoomregel = (x) => {
   return schakel(esc(x.sleutel), x.naam, `${hoeveel(x.dagen.length, 'dag', 'dagen')}${bron ? `. In je vorige app: ${bron}` : ''}`, true);
 };
 
+// Een cijfer zegt niets zonder voorbeeld: met een paar dagen erbij kan ze het in de vorige app opzoeken.
+const vloedregel = (g) => (x, i) => `
+  <label class="keuze" for="vloed-${i}">
+    <span><b>${/^\d+$/.test(x.waarde) ? 'Niveau ' : ''}${esc(x.waarde)}</b><small>${hoeveel(x.dagen.length, 'dag', 'dagen')}${x.dagen.length > 2 ? ', zoals' : ':'} ${x.dagen.slice(-2).reverse().map(datum).join(' en ')}</small></span>
+    <select id="vloed-${i}" data-vloed="${esc(x.waarde)}"><option value="">Kies</option>${optiesVan(g, 'bloedverlies').map((o) => `<option value="${o.id}" ${o.id === x.voorstel ? 'selected' : ''}>${o.naam}</option>`).join('')}</select>
+  </label>`;
+
 function nakijken(bestanden, terug, verder) {
   const g = staat.gegevens ?? nieuweGegevens();
   const { periodes } = vindMenstruaties(bestanden, staat.nu);
   const symptomen = vindSymptomen(bestanden, g, staat.nu);
-  const samen = (p, s) => neemSymptomenOver(neemOver(g, p, staat.nu), s);
-  const erbij = JSON.stringify(samen(periodes, symptomen)) !== JSON.stringify(g);
+  const vloed = vindBloedverlies(bestanden, staat.nu);
+  const samen = (p, s, v) => neemBloedverliesOver(neemSymptomenOver(neemOver(g, p, staat.nu), s), vloed, v);
+  const erbij = vloed.some((x) => x.dagen.some((d) => !g.dagen[d]?.bloedverlies)) || JSON.stringify(samen(periodes, symptomen, {})) !== JSON.stringify(g);
   const [n, k] = [periodes.length, symptomen.length];
-  const wat = [n && hoeveel(n, 'menstruatie', 'menstruaties'), k && hoeveel(k, 'symptoom', 'symptomen')].filter(Boolean).join(' en ');
+  const wat = [n && hoeveel(n, 'menstruatie', 'menstruaties'), k && hoeveel(k, 'symptoom', 'symptomen')].filter(Boolean).join(' en ') || (vloed.length ? 'Bloedverlies' : '');
   toon(`
     <section class="scherm">
       ${terugknop}
@@ -102,23 +110,27 @@ function nakijken(bestanden, terug, verder) {
           ? `<p class="inleiding">Klopt dit met je vorige app? Zet uit wat niet klopt. Wat je hier al hebt ingevuld, blijft staan. ${periodes.some((p) => !p.eind) ? 'Is het einde onbekend, dan rekent de app met je gebruikelijke duur.' : ''}</p>
              ${n ? `<h2>Menstruaties</h2><div class="lijst gevonden" id="periodes">${[...periodes].reverse().map(regel).join('')}</div>` : ''}
              ${k ? `<h2>Symptomen en stemming</h2><div class="lijst gevonden" id="symptomen">${symptomen.map(symptoomregel).join('')}</div>` : ''}
+             ${vloed.length ? `<h2>Bloedverlies</h2><p class="inleiding">Hoe sterk was elk niveau? Zoek een van de genoemde dagen op in je vorige app en kies wat erbij past. Wat je niet kiest, wordt niet overgenomen.</p><div class="lijst gevonden" id="vloed">${vloed.map(vloedregel(g)).join('')}</div>` : ''}
              ${erbij ? `<button class="knop" id="toevoegen">${verder ? 'Klopt, ga verder' : 'Klopt, voeg toe'}</button>` : '<p>Dit staat er allemaal al in.</p>'}
              <div class="kader ruim"><h2>Verwijder het exportbestand daarna</h2><p>Je gegevens staan er leesbaar in. Bij sommige apps ook je e-mailadres en wachtwoord.</p></div>`
           : '<p class="inleiding">Er is niets veranderd. De app kent de indeling van dit bestand nog niet.</p>' +
             (verder ? '<button class="knop" id="zonderbestand">Verder zonder deze gegevens</button>' : '')
       }
-      <h2>${wat ? 'De rest van het bestand' : 'Zo kan de app het leren'}</h2>
-      <p class="inleiding">${wat ? 'Andere gegevens, zoals bloedverlies en notities, worden nog niet overgenomen. ' : ''}Hieronder staat hoe het bestand is opgebouwd: namen van bestanden en kolommen, met de inhoud onleesbaar gemaakt. Mist er iets? Kijk de tekst na en stuur hem naar de maker van deze app.</p>
-      <textarea id="opbouw" rows="8" readonly aria-label="Opbouw van het bestand">${esc(beschrijving(bestanden))}</textarea>
-      <button class="knop stil" id="kopieer">Kopieer</button>
+      <details ${wat ? '' : 'open'}>
+        <summary>${wat ? 'Mist er iets?' : 'Zo kan de app het leren'}</summary>
+        <p class="inleiding">Hieronder staat hoe het bestand is opgebouwd: namen van bestanden en kolommen, met de inhoud onleesbaar gemaakt. Kijk de tekst na en stuur hem naar de maker van deze app.</p>
+        <textarea id="opbouw" rows="8" readonly aria-label="Opbouw van het bestand">${esc(beschrijving(bestanden))}</textarea>
+        <button class="knop stil" id="kopieer">Kopieer</button>
+      </details>
     </section>`);
   bij('#terug', 'click', () => importeren(terug, verder));
   bij('#zonderbestand', 'click', () => verder(null));
   bij('#toevoegen', 'click', () => {
     const aan = (vak) => new Set([...app.querySelectorAll(`#${vak} input:checked`)].map((x) => x.value));
     const [dagen, klachten] = [aan('periodes'), aan('symptomen')];
-    if (!dagen.size && !klachten.size) return meld('Zet minstens één ding aan.');
-    const nieuw = samen(periodes.filter((p) => dagen.has(p.start)), symptomen.filter((x) => klachten.has(x.sleutel)));
+    const sterkte = Object.fromEntries([...app.querySelectorAll('[data-vloed]')].map((x) => [x.dataset.vloed, x.value]));
+    if (!dagen.size && !klachten.size && !Object.values(sterkte).some(Boolean)) return meld('Zet minstens één ding aan.');
+    const nieuw = samen(periodes.filter((p) => dagen.has(p.start)), symptomen.filter((x) => klachten.has(x.sleutel)), sterkte);
     if (verder) return verder(nieuw);
     wijzig(nieuw);
     naar('kalender');
