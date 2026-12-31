@@ -35,10 +35,13 @@ describe('een dag invullen', () => {
     expect(g.dagen[D].testen).toEqual(['zw-neg', 'ov-neg']);
   });
 
-  it('begrijpt dat bloedverlies menstruatie is, maar het oude spotting niet', () => {
-    expect(optiesVan(nieuweGegevens(), 'bloedverlies').filter((x) => !x.weg).map((x) => x.id)).toEqual(['licht', 'gemiddeld', 'hevig', 'zeer-hevig']);
+  it('begrijpt dat bloedverlies menstruatie is, maar spotting niet', () => {
+    expect(optiesVan(nieuweGegevens(), 'bloedverlies').map((x) => x.id)).toEqual(['spotting', 'licht', 'gemiddeld', 'hevig', 'zeer-hevig']);
     expect(kies(nieuweGegevens(), D, 'bloedverlies', 'spotting', D).dagen[D].menstruatie).toBeUndefined();
     expect(kies(nieuweGegevens(), D, 'bloedverlies', 'hevig', D).dagen[D].menstruatie).toBe(true);
+    const hersteld = kies(kies(nieuweGegevens(), D, 'bloedverlies', 'licht', D), D, 'bloedverlies', 'spotting', D);
+    expect(hersteld.dagen).toEqual({ [D]: { bloedverlies: ['spotting'] } });
+    expect(hersteld.lopend).toBeNull();
   });
 
   it('verandert de oude gegevens niet', () => {

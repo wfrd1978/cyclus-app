@@ -22,7 +22,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 | Groep | Functies |
 |---|---|
-| Cyclus | Menstruatie (altijd aan), bloedverlies in vier sterktes, afscheiding, vruchtbare dagen |
+| Cyclus | Menstruatie (altijd aan), bloedverlies in vier sterktes en spotting, afscheiding, vruchtbare dagen |
 | Hoe je je voelt | Symptomen (ook eigen), stemming, energie, slaap |
 | Lichaam | Temperatuur, gewicht, beweging, pil en medicijnen, testen |
 | Persoonlijk | Zin in seks, seksuele activiteit, notities |
@@ -31,9 +31,9 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 ## Invullen
 
-- **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik.
+- **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik. De knop past zich aan: 'Vandaag niet meer' als ze net nog ongesteld was, anders 'Vandaag niet'; is ze niet ongesteld, dan start de knop een menstruatie.
 - **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
-- **Bloedverlies kiezen is ook menstruatie**. Spotting is als keuze vervallen; op dagen waar het al stond, blijft het leesbaar en telt het niet als menstruatie.
+- **Bloedverlies kiezen is ook menstruatie**, behalve spotting: een paar druppels buiten de menstruatie. Dat staat als uitleg onder de keuzes.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 
 ## Overnemen uit een andere app
@@ -57,7 +57,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 ## Opvallende veranderingen
 
-- De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, heviger bloedverlies, bloedverlies binnen 15 dagen na het begin van de vorige menstruatie, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
+- De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, heviger bloedverlies, spotting tussendoor, een nieuwe menstruatie binnen 15 dagen na het begin van de vorige menstruatie, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
 - Een nieuw signaal staat op Vandaag tot ze Terugblik opent. Daar blijft het staan zolang het geldt.
 - Er zijn minstens drie eerdere cycli nodig, en bij klachten twee waarin ze die ook bijhield. Zijn schattingen verborgen, dan zwijgen ook de signalen.
 - De toon is rustig: geen diagnose, hooguit een verwijzing naar de huisarts.

@@ -12,9 +12,9 @@ export const GROEPEN = [
     functies: [
       { id: 'menstruatie', naam: 'Menstruatie', uitleg: 'Kalender en schatting van de volgende', altijd: true },
       {
-        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van licht tot heel hevig', basis: true, een: true, vorm: 'maat',
-        // Spotting is niet meer te kiezen, maar blijft leesbaar op dagen waar het al stond.
-        opties: [{ ...o('spotting', 'Spotting'), weg: true }, o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
+        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van spotting tot heel hevig', basis: true, een: true, vorm: 'maat',
+        hulp: 'Spotting is een paar druppels of vlekjes buiten je menstruatie. Het telt niet als menstruatie.',
+        opties: [o('spotting', 'Spotting'), o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
       },
       {
         id: 'afscheiding', naam: 'Afscheiding', uitleg: 'Verandert mee met je cyclus', een: true,
@@ -135,8 +135,8 @@ export function kies(g, dag, id, keuze, nu) {
   if (had.includes(keuze)) return zetWaarde(g, dag, id, had.filter((x) => x !== keuze));
   const blijft = f.een ? [] : had.filter((x) => !paar || f.opties.find((y) => y.id === x)?.paar !== paar);
   const nieuw = zetWaarde(g, dag, id, [...blijft, keuze]);
-  // Bloedverlies kiezen is meteen ook menstruatie; het oude spotting niet.
-  return id === 'bloedverlies' && keuze !== 'spotting' ? zetMenstruatie(nieuw, dag, true, nu) : nieuw;
+  // Bloedverlies kiezen is meteen ook menstruatie; spotting juist niet.
+  return id === 'bloedverlies' ? zetMenstruatie(nieuw, dag, keuze !== 'spotting', nu) : nieuw;
 }
 
 const heeft = (g, dag) => Boolean(g.dagen[dag]?.menstruatie);
@@ -148,7 +148,8 @@ export function zetMenstruatie(g, dag, aan, nu) {
     if (!uit.dagen[dag]?.bloedverlies?.includes('spotting')) uit = zetWaarde(uit, dag, 'bloedverlies', null);
     return g.lopend && dag >= g.lopend ? { ...uit, lopend: null } : uit;
   }
-  if (heeft(g, plus(dag, -1)) || heeft(g, plus(dag, 1))) return zetWaarde(g, dag, 'menstruatie', true);
+  // Dichtbij een menstruatie hoort deze dag daarbij; één dag ertussen mag, net als in 'periodes'.
+  if ([-2, -1, 1, 2].some((n) => heeft(g, plus(dag, n)))) return zetWaarde(g, dag, 'menstruatie', true);
   // Een nieuw begin: vul de gebruikelijke duur in, zodat één tik genoeg is.
   // Vult ze een oudere maand aan, dan blijft een menstruatie van nu gewoon meelopen.
   const nieuw = vul({ ...g, lopend: dag }, nu);

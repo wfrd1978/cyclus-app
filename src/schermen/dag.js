@@ -1,5 +1,5 @@
 // Het hoofdscherm: waar je in je cyclus zit, en alles van één dag invullen. Elke tik wordt meteen bewaard.
-import { periodes, ringVan, schatting, toestand } from '../cyclus.js';
+import { menstruatieknop, periodes, ringVan, schatting, toestand } from '../cyclus.js';
 import { plus, schrijf, verschil, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, kies, optiesVan, staatAan, voegEigenToe, zetMenstruatie, zetWaarde } from '../gegevens.js';
 import { opvallend } from '../opvallend.js';
@@ -57,17 +57,13 @@ function held(g) {
   if (soort === 'vruchtbaar') regels.unshift('Naar schatting vruchtbaar. Geen anticonceptie.');
 
   const bloedt = soort === 'menstruatie';
-  const gisteren = g.dagen[plus(dag, -1)]?.menstruatie;
-  let knop = isNu ? 'Menstruatie begonnen' : 'Menstruatie begon deze dag';
-  if (bloedt) knop = gisteren ? 'Vandaag niet meer' : 'Toch niet begonnen';
-  if (bloedt && !isNu) knop = 'Deze dag niet';
-  if (!bloedt && gisteren) knop = isNu ? 'Vandaag ook menstruatie' : 'Deze dag ook menstruatie';
+  const knop = menstruatieknop(g, dag, nu);
 
   return `
     <div class="held" data-soort="${soort}">
       ${ring(ringVan(g, dag, nu).stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p><p class="ring-onder">${onder}</p>`)}
       ${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}
-      <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${bloedt ? 'stop' : 'begin'}" data-k="begin">${knop}</button>
+      <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${knop.doe}" data-k="begin">${knop.tekst}</button>
     </div>`;
 }
 
@@ -111,7 +107,7 @@ function vraag(g, f) {
     const vast = `data-functie="${f.id}" data-keuze="${esc(x.id)}" data-k="${f.id}-${esc(x.id)}" aria-pressed="${aan.includes(x.id)}"`;
     return f.vorm ? `<button class="plaatje" ${vast}>${teken(f.vorm, x, i)}<span>${x.naam}</span></button>` : `<button class="chip" ${vast}>${esc(x.naam)}</button>`;
   });
-  return `<div class="vraag" role="group" aria-labelledby="k-${f.id}"><h2 id="k-${f.id}">${f.naam}</h2><div class="${f.vorm ? `plaatjes n${opties.length}` : 'chips'}">${knoppen.join('')}${meer}</div></div>`;
+  return `<div class="vraag" role="group" aria-labelledby="k-${f.id}"${f.hulp ? ` aria-describedby="u-${f.id}"` : ''}><h2 id="k-${f.id}">${f.naam}</h2><div class="${f.vorm ? `plaatjes n${opties.length}` : 'chips'}">${knoppen.join('')}${meer}</div>${f.hulp ? `<p class="hulp" id="u-${f.id}">${f.hulp}</p>` : ''}</div>`;
 }
 
 const alsGetal = (w, f) => w.toFixed(f.getal.cijfers).replace('.', ',');

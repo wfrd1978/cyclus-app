@@ -88,7 +88,7 @@ const symptoomregel = (x) => {
 const vloedregel = (g) => (x, i) => `
   <label class="keuze" for="vloed-${i}">
     <span><b>${/^\d+$/.test(x.waarde) ? 'Niveau ' : ''}${esc(x.waarde)}</b><small>${hoeveel(x.dagen.length, 'dag', 'dagen')}${x.dagen.length > 2 ? ', zoals' : ':'} ${x.dagen.slice(-2).reverse().map(datum).join(' en ')}</small></span>
-    <select id="vloed-${i}" data-vloed="${esc(x.waarde)}"><option value="">Kies</option>${optiesVan(g, 'bloedverlies').filter((o) => !o.weg).map((o) => `<option value="${o.id}" ${o.id === x.voorstel ? 'selected' : ''}>${o.naam}</option>`).join('')}</select>
+    <select id="vloed-${i}" data-vloed="${esc(x.waarde)}"><option value="">Kies</option>${optiesVan(g, 'bloedverlies').map((o) => `<option value="${o.id}" ${o.id === x.voorstel ? 'selected' : ''}>${o.naam}</option>`).join('')}</select>
   </label>`;
 
 function nakijken(bestanden, terug, verder) {

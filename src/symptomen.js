@@ -125,6 +125,7 @@ export function neemSymptomenOver(g, lijst) {
 
 const VLOED = /^(flow|bleeding|vloed|bloedverlies)/i;
 const STERKTE = [
+  ['spotting', /spot/],
   ['zeer-hevig', /veryheavy|heelhevig/],
   ['hevig', /heavy|hevig/],
   ['gemiddeld', /medium|moderate|normal|gewoon|gemiddeld/],

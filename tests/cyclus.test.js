@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycli, leer, periodes, patroon, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
+import { cycli, leer, menstruatieknop, periodes, patroon, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
 import { nieuweGegevens, zetMenstruatie } from '../src/gegevens.js';
 import { plus } from '../src/datum.js';
 
@@ -20,6 +20,32 @@ describe('periodes en cycli', () => {
 
   it('telt een cyclus van begin tot begin; de laatste loopt nog', () => {
     expect(cycli(met(['2020-04-01', '2020-04-30', '2020-05-28'])).map((c) => c.lengte)).toEqual([29, 28, null]);
+  });
+
+  it('past de tekst op de menstruatieknop aan de situatie aan', () => {
+    const nu = '2020-05-10';
+    const knop = (dagen, dag = nu) => {
+      const g = nieuweGegevens();
+      for (const d of dagen) g.dagen[`2020-05-${d}`] = { menstruatie: true };
+      return menstruatieknop(g, dag, nu);
+    };
+    expect(knop(['01'])).toEqual({ doe: 'begin', tekst: 'Menstruatie begonnen' });
+    expect(knop(['10'])).toEqual({ doe: 'stop', tekst: 'Vandaag niet' });
+    expect(knop(['09', '10'])).toEqual({ doe: 'stop', tekst: 'Vandaag niet meer' });
+    expect(knop(['08', '10'])).toEqual({ doe: 'stop', tekst: 'Vandaag niet meer' });
+    expect(knop(['08', '09'])).toEqual({ doe: 'begin', tekst: 'Vandaag ook menstruatie' });
+    expect(knop(['08'])).toEqual({ doe: 'begin', tekst: 'Vandaag weer menstruatie' });
+    expect(knop(['05', '06'], '2020-05-06')).toEqual({ doe: 'stop', tekst: 'Deze dag niet' });
+    expect(knop(['05'], '2020-05-06').tekst).toBe('Deze dag ook menstruatie');
+    expect(knop(['01'], '2020-05-06').tekst).toBe('Menstruatie begon deze dag');
+  });
+
+  it('voegt na één dag pauze alleen die dag toe, niet een hele nieuwe menstruatie', () => {
+    const g = nieuweGegevens();
+    g.dagen['2020-05-08'] = { menstruatie: true };
+    const na = zetMenstruatie(g, '2020-05-10', true, '2020-05-20');
+    expect(Object.keys(na.dagen)).toEqual(['2020-05-08', '2020-05-10']);
+    expect(na.lopend).toBeNull();
   });
 
   it('telt spotting niet als menstruatie', () => {

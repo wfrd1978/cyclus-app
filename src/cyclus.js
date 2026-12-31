@@ -146,6 +146,17 @@ export function toestand(g, dag, nu) {
   return { ...basis, soort: nog !== null && nog <= 5 ? 'bijna' : 'rust' };
 }
 
+// De knop onder de ring. 'Niet meer' klopt alleen als ze net nog ongesteld was; één dag ertussen telt mee, zoals in 'periodes'.
+export function menstruatieknop(g, dag, nu) {
+  const was = (n) => Boolean(g.dagen[plus(dag, -n)]?.menstruatie);
+  const isNu = dag === nu;
+  const wanneer = isNu ? 'Vandaag' : 'Deze dag';
+  if (was(0)) return { doe: 'stop', tekst: `${wanneer} niet${isNu && (was(1) || was(2)) ? ' meer' : ''}` };
+  if (was(1)) return { doe: 'begin', tekst: `${wanneer} ook menstruatie` };
+  if (was(2)) return { doe: 'begin', tekst: `${wanneer} weer menstruatie` };
+  return { doe: 'begin', tekst: isNu ? 'Menstruatie begonnen' : 'Menstruatie begon deze dag' };
+}
+
 // Eén stip per dag van de cyclus, voor de ring op het dagscherm.
 export function ringVan(g, dag, nu) {
   const c = cyclusOp(g, dag, nu);
