@@ -172,6 +172,15 @@ describe('symptomen vinden', () => {
     expect(r.map((x) => x.id)).toEqual(['hoofdpijn', 'opgeblazen', 'misselijk']);
   });
 
+  it('laat een klacht voorgaan op geen klachten', () => {
+    const lijst = vindSymptomen([bestand([dag(20200428, 'cramps'), dag(20200429, 'Geen klachten')])], g, V);
+    const vol = zetWaarde(zetWaarde(g, '2020-04-28', 'symptomen', ['geen']), '2020-04-29', 'symptomen', ['migraine']);
+    const na = neemSymptomenOver(vol, lijst);
+    expect(na.dagen['2020-04-28'].symptomen).toEqual(['buikkrampen']);
+    expect(na.dagen['2020-04-29'].symptomen).toEqual(['migraine']);
+    expect(neemSymptomenOver(g, lijst).dagen['2020-04-29'].symptomen).toEqual(['geen']);
+  });
+
   it('laat bestaande keuzes staan en zwijgt als er niets is', () => {
     const vol = zetWaarde(g, '2020-04-28', 'symptomen', ['migraine']);
     expect(neemSymptomenOver(vol, vindSymptomen([bestand([dag(20200428, 'cramps')])], vol, V)).dagen['2020-04-28'].symptomen).toEqual(['migraine', 'buikkrampen']);

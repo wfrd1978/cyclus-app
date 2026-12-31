@@ -60,9 +60,26 @@ describe('opvallende veranderingen', () => {
     const { g, starts, laatste } = maak([28, 28, 28]);
     for (const n of [8, 9, 10, 11]) zet(g, plus(laatste, n), { symptomen: ['hoofdpijn'] });
     expect(ids(g, plus(laatste, 12))).toEqual([]);
-    for (const s of starts.slice(0, 3)) zet(g, s, { symptomen: ['hoofdpijn'] });
+    for (const s of starts.slice(0, 3)) {
+      zet(g, s, { symptomen: ['hoofdpijn'] });
+      zet(g, plus(s, 9), { symptomen: ['geen'] });
+    }
+    // Eerst twee ingevulde dagen en nu vier: naar verhouding één op de twee, dus dan twee dagen verwacht.
+    expect(ids(g, plus(laatste, 12))).toEqual([]);
+    for (const s of starts.slice(0, 3)) for (const n of [10, 11]) zet(g, plus(s, n), { symptomen: ['geen'] });
     expect(opvallend(g, plus(laatste, 12))).toMatchObject([{ titel: 'Vaker: hoofdpijn', tekst: 'Deze cyclus op 4 dagen, daarvoor hooguit op 1.' }]);
     expect(ids({ ...g, functies: ['menstruatie'] }, plus(laatste, 12))).toEqual([]);
+  });
+
+  it('ziet vaker invullen niet aan voor vaker klachten, en geen klachten niet voor een klacht', () => {
+    const { g, starts, laatste } = maak([28, 28, 28]);
+    // Eerder af en toe ingevuld, deze cyclus elke dag.
+    for (const s of starts.slice(0, 3)) zet(g, plus(s, 8), { symptomen: ['rugpijn'] });
+    for (let n = 0; n < 20; n++) zet(g, plus(laatste, n), { symptomen: [n % 4 ? 'geen' : 'hoofdpijn'] });
+    expect(ids(g, plus(laatste, 20))).toEqual([]);
+    // Een dag met alleen een stemming is ook ingevuld.
+    for (const s of starts.slice(0, 3)) for (let n = 9; n < 24; n++) zet(g, plus(s, n), { stemming: ['blij'] });
+    expect(opvallend(g, plus(laatste, 20))).toMatchObject([{ titel: 'Vaker: hoofdpijn', tekst: 'Deze cyclus op 5 dagen, daarvoor niet.' }]);
   });
 
   it('ziet bloedverlies tussendoor, heviger en kort na een menstruatie; spotting rond de menstruatie telt niet', () => {

@@ -35,6 +35,18 @@ describe('een dag invullen', () => {
     expect(g.dagen[D].testen).toEqual(['zw-neg', 'ov-neg']);
   });
 
+  it('laat geen klachten en een klacht nooit samengaan', () => {
+    let g = kies(kies(nieuweGegevens(), D, 'symptomen', 'hoofdpijn', D), D, 'symptomen', 'rugpijn', D);
+    g = kies(g, D, 'symptomen', 'geen', D);
+    expect(g.dagen[D].symptomen).toEqual(['geen']);
+    expect(kies(g, D, 'symptomen', 'geen', D).dagen).toEqual({});
+    expect(kies(g, D, 'symptomen', 'hoofdpijn', D).dagen[D].symptomen).toEqual(['hoofdpijn']);
+    g = voegEigenToe(g, 'symptomen', 'Oorsuizen');
+    const { id } = g.eigen.symptomen[0];
+    expect(kies(g, D, 'symptomen', id, D).dagen[D].symptomen).toEqual([id]);
+    expect(controleer(g)).toEqual(g);
+  });
+
   it('begrijpt dat bloedverlies menstruatie is, maar spotting niet', () => {
     expect(optiesVan(nieuweGegevens(), 'bloedverlies').map((x) => x.id)).toEqual(['spotting', 'licht', 'gemiddeld', 'hevig', 'zeer-hevig']);
     expect(kies(nieuweGegevens(), D, 'bloedverlies', 'spotting', D).dagen[D].menstruatie).toBeUndefined();

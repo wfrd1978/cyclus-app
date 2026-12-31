@@ -1,7 +1,7 @@
 // Het hoofdscherm: waar je in je cyclus zit, en alles van één dag invullen. Elke tik wordt meteen bewaard.
 import { cycli, gebruikelijkeDuur, menstruatieknop, periodes, ringVan, schatting, toestand } from '../cyclus.js';
 import { plus, schrijf, verschil, weekdag } from '../datum.js';
-import { ALLE_FUNCTIES, kies, meerIngevuld, optiesVan, staatAan, voegEigenToe, zetWaarde } from '../gegevens.js';
+import { ALLE_FUNCTIES, isAlleen, kies, meerIngevuld, optiesVan, staatAan, voegEigenToe, zetWaarde } from '../gegevens.js';
 import { opvallend } from '../opvallend.js';
 import * as opslag from '../opslag.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
@@ -100,10 +100,10 @@ function vraag(g, f) {
     // Wat ze het meest gebruikt staat vooraan; bij gelijke stand de vaste volgorde.
     const telling = {};
     for (const d of Object.values(g.dagen)) for (const x of d[f.id] ?? []) telling[x] = (telling[x] ?? 0) + 1;
-    const vooraan = [...opties].sort((a, b) => (telling[b.id] ?? 0) - (telling[a.id] ?? 0)).slice(0, EERST);
+    const vooraan = [...opties].filter((x) => !x.alleen).sort((a, b) => (telling[b.id] ?? 0) - (telling[a.id] ?? 0)).slice(0, EERST);
     if (!open.has(f.id)) {
       meer = `<button class="chip rand" data-meer="${f.id}">Meer</button>`;
-      opties = opties.filter((x) => vooraan.includes(x) || aan.includes(x.id));
+      opties = opties.filter((x) => x.alleen || vooraan.includes(x) || aan.includes(x.id));
     }
   }
   if (f.eigen && !meer) meer = `<button class="chip rand" data-eigen="${f.id}">Zelf toevoegen</button>`;
@@ -201,8 +201,10 @@ app.addEventListener('click', (e) => {
     nogeens();
   } else if (keuze) {
     const was = staat.gegevens.dagen[dag]?.menstruatie;
+    const had = staat.gegevens.dagen[dag]?.[functie] ?? [];
     wijzig(kies(staat.gegevens, dag, functie, keuze, staat.nu));
     if (was && !staat.gegevens.dagen[dag]?.menstruatie) meld('Deze dag telt nu niet meer als menstruatie.');
+    if (isAlleen(functie, keuze) && had.some((x) => x !== keuze)) meld('De klachten van deze dag zijn weggehaald.');
     nogeens();
   } else if (stap) tel(functieVan(functie), Number(stap));
   else if (meer) {

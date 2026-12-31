@@ -33,6 +33,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 - **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik. De knop past zich aan: 'Vandaag niet meer' als ze net nog ongesteld was, anders 'Vandaag niet'; is ze niet ongesteld, dan start de knop een menstruatie.
 - **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
+- **Geen klachten** staat vooraan bij de symptomen en gaat nooit samen met een klacht. Een dag zonder keuze blijft onbekend: de app maakt daar nooit 'geen klachten' van.
 - **Bloedverlies kiezen is ook menstruatie**, behalve spotting: een paar druppels buiten de menstruatie. Dat staat als uitleg onder de keuzes.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 
@@ -59,6 +60,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 - De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, heviger bloedverlies, spotting tussendoor, een nieuwe menstruatie binnen 15 dagen na het begin van de vorige menstruatie, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
 - Een nieuw signaal staat op Vandaag tot ze Terugblik opent. Daar blijft het staan zolang het geldt.
+- Klachten vergelijkt de app naar verhouding met het aantal ingevulde dagen, zodat vaker invullen niet op vaker klachten lijkt. Ingevuld is elke dag met iets anders dan alleen menstruatie. Een eerdere cyclus met minder dan half zoveel ingevulde dagen telt niet mee.
 - Er zijn minstens drie eerdere cycli nodig, en bij klachten twee waarin ze die ook bijhield. Zijn schattingen verborgen, dan zwijgen ook de signalen.
 - De toon is rustig: geen diagnose, hooguit een verwijzing naar de huisarts.
 

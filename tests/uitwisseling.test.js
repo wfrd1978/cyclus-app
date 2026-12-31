@@ -51,6 +51,12 @@ describe('bestand voor een andere app', () => {
     expect(rij(2)).not.toHaveProperty('sex.condom');
   });
 
+  it('zet geen klachten in drip niet bij de pijn', () => {
+    const h = { ...nieuweGegevens(alles), dagen: { '2019-01-01': { symptomen: ['geen'] } } };
+    const [kop, rij] = maakCsv(h, alles, 'drip').trim().split('\r\n').map((r) => r.split(','));
+    expect(Object.fromEntries(kop.map((k, n) => [k, rij[n]]).filter(([, w]) => w))).toEqual({ date: '2019-01-01', 'note.value': 'Geen klachten' });
+  });
+
   // De regels uit de broncode van drip (gegevensmodel 4): een onbekende kolom of een ontbrekende verplichte waarde weigert het hele bestand.
   it('gebruikt alleen kolommen en waarden die drip kent', () => {
     const [ja, getal, tekst, heel] = [/^(true|false)$/, /^\d+(\.\d+)?$/, /./, (max) => new RegExp(`^[0-${max}]$`)];

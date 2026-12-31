@@ -1,6 +1,6 @@
 // Gegevens meenemen naar een andere app, als CSV: één regel per dag. Voor drip precies in de vorm die drip inleest,
 // en anders een algemene vorm met gangbare Engelse kolomnamen.
-import { ALLE_FUNCTIES, optiesVan } from './gegevens.js';
+import { ALLE_FUNCTIES, isAlleen, optiesVan } from './gegevens.js';
 
 export const APPS = {
   drip: { naam: 'drip', uitleg: 'Gratis app voor iPhone en Android die je gegevens ook op je telefoon houdt' },
@@ -70,6 +70,7 @@ function dripDag(g, dag, w) {
   }
   const verdeel = (functie, tabel, groep) => {
     const rest = (w[functie] ?? []).filter((x) => {
+      if (isAlleen(functie, x)) return !extra.push(naamVan(g, functie, x)); // Geen klachten is geen pijn.
       if (functie === 'symptomen' && x === 'vermoeid') return !(r['mood.fatigue'] = true);
       return tabel[x] ? !(r[`${groep}.${tabel[x]}`] = true) : true;
     });

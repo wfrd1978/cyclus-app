@@ -75,16 +75,28 @@ function overKlachten(g, alle, nu) {
     return { ...c, dagen: Object.keys(g.dagen).filter((d) => d >= c.start && d <= tot).map((d) => ({ d, ...g.dagen[d] })) };
   });
   // Alleen vergelijken met cycli waarin ze dit ook bijhield, anders lijkt alles nieuw.
-  const zoek = (functie, telling, genoeg, verschilNodig) => {
+  // Met 'ingevuld' telt ook op hoeveel dagen ze iets invulde: vaker invullen is nog niet vaker klachten.
+  const zoek = (functie, telling, genoeg, verschilNodig, ingevuld) => {
     if (!staatAan(g, functie)) return null;
     for (const i of [vakken.length - 1, vakken.length - 2]) {
-      const eerder = vakken.slice(0, Math.max(i, 0)).filter((v) => v.dagen.some((x) => x[functie])).slice(-3).map(telling);
-      if (eerder.length < 2) return null;
+      const vorige = vakken.slice(0, Math.max(i, 0)).filter((v) => v.dagen.some((x) => x[functie])).slice(-3);
+      if (vorige.length < 2) return null;
       const n = telling(vakken[i]);
-      if (n >= genoeg && n - Math.max(...eerder) >= verschilNodig) return { n, was: Math.max(...eerder), start: vakken[i].start, bezig: i === vakken.length - 1 };
+      const was = Math.max(...vorige.map(telling));
+      let verwacht = was;
+      if (ingevuld) {
+        // Een cyclus met minder dan half zoveel ingevulde dagen zegt te weinig; de rest rekent naar verhouding mee.
+        const nu = ingevuld(vakken[i]);
+        const mee = vorige.filter((v) => ingevuld(v) * 2 >= nu);
+        if (mee.length < 2) continue;
+        verwacht = Math.max(was, ...mee.map((v) => (telling(v) * nu) / ingevuld(v)));
+      }
+      if (n >= genoeg && n - verwacht >= verschilNodig) return { n, was, start: vakken[i].start, bezig: i === vakken.length - 1 };
     }
     return null;
   };
+  // Menstruatie vult de app soms zelf in; al het andere heeft ze zelf gekozen.
+  const ingevuld = (v) => v.dagen.filter((x) => Object.keys(x).some((id) => id !== 'd' && id !== 'menstruatie')).length;
   const wanneer = (r) => `${r.bezig ? 'Deze' : 'Je vorige'} cyclus op ${dagen(r.n)}, daarvoor ${r.was ? `hooguit op ${r.was}` : 'niet'}.`;
 
   const uit = [];
@@ -95,7 +107,8 @@ function overKlachten(g, alle, nu) {
   const hevig = zoek('bloedverlies', (v) => v.dagen.filter((x) => x.bloedverlies?.some((b) => b === 'hevig' || b === 'zeer-hevig')).length, 2, 2);
   if (hevig) uit.push({ id: `hevig-${hevig.start}`, titel: 'Heviger bloedverlies', tekst: `${wanneer(hevig)} ${HUISARTS}` });
   const klachten = zichtbareOpties(g, 'symptomen')
-    .map((x) => ({ naam: x.naam, id: x.id, r: zoek('symptomen', (v) => v.dagen.filter((y) => y.symptomen?.includes(x.id)).length, 3, 3) }))
+    .filter((x) => !x.alleen)
+    .map((x) => ({ naam: x.naam, id: x.id, r: zoek('symptomen', (v) => v.dagen.filter((y) => y.symptomen?.includes(x.id)).length, 3, 3, ingevuld) }))
     .filter((x) => x.r)
     .sort((a, b) => b.r.n - b.r.was - (a.r.n - a.r.was))
     .slice(0, 2);

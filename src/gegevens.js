@@ -29,6 +29,7 @@ export const GROEPEN = [
       {
         id: 'symptomen', naam: 'Symptomen', uitleg: 'Zoals buikkrampen; ook eigen symptomen', eigen: true,
         opties: [
+          { ...o('geen', 'Geen klachten'), alleen: true }, // Gaat niet samen met een klacht. Zonder keuze is een dag onbekend.
           o('buikkrampen', 'Buikkrampen'), o('hoofdpijn', 'Hoofdpijn'), o('rugpijn', 'Rugpijn'), o('vermoeid', 'Vermoeid'),
           o('opgeblazen', 'Opgeblazen'), o('borsten', 'Gevoelige borsten'), o('puistjes', 'Puistjes'), o('trek', 'Veel trek'),
           o('migraine', 'Migraine'), o('misselijk', 'Misselijk'), o('duizelig', 'Duizelig'), o('spierpijn', 'Spierpijn'),
@@ -83,6 +84,7 @@ export const PAKKETTEN = {
   zelf: { naam: 'Zelf kiezen', uitleg: 'Vink hieronder aan wat je wilt', ids: [] },
 };
 const functie = (id) => ALLE_FUNCTIES.find((f) => f.id === id);
+export const isAlleen = (id, keuze) => Boolean(functie(id).opties.find((x) => x.id === keuze)?.alleen);
 
 // In vaste volgorde, zonder dubbele of onbekende, en met wat altijd aan staat.
 const opgeschoond = (ids) => ALLE_FUNCTIES.filter((f) => f.altijd || ids.includes(f.id)).map((f) => f.id);
@@ -146,7 +148,7 @@ export function kies(g, dag, id, keuze, nu) {
   const paar = f.opties.find((x) => x.id === keuze)?.paar;
   const had = g.dagen[dag]?.[id] ?? [];
   if (had.includes(keuze)) return zetWaarde(g, dag, id, had.filter((x) => x !== keuze));
-  const blijft = f.een ? [] : had.filter((x) => !paar || f.opties.find((y) => y.id === x)?.paar !== paar);
+  const blijft = f.een || isAlleen(id, keuze) ? [] : had.filter((x) => !isAlleen(id, x)).filter((x) => !paar || f.opties.find((y) => y.id === x)?.paar !== paar);
   const nieuw = zetWaarde(g, dag, id, [...blijft, keuze]);
   // Bloedverlies kiezen is meteen ook menstruatie; spotting juist niet.
   return id === 'bloedverlies' ? zetMenstruatie(nieuw, dag, keuze !== 'spotting', nu) : nieuw;

@@ -1,5 +1,5 @@
 // Symptomen, stemmingen en bloedverlies uit de export van een andere app: herkennen, vertalen en toevoegen.
-import { kiesFuncties, optiesVan, voegEigenToe } from './gegevens.js';
+import { isAlleen, kiesFuncties, optiesVan, voegEigenToe } from './gegevens.js';
 import { datumSoort, tabellenVan } from './importeren.js';
 
 const KOLOM = /symptom|klacht|mood|stemming/i;
@@ -117,7 +117,8 @@ export function neemSymptomenOver(g, lijst) {
     const keuze = id ?? optiesVan(nieuw, functie).find((x) => x.naam.toLowerCase() === naam.toLowerCase()).id;
     for (const dag of dagen) {
       const had = alles[dag]?.[functie] ?? [];
-      if (!had.includes(keuze)) alles[dag] = { ...alles[dag], [functie]: [...had, keuze] };
+      if (had.includes(keuze) || (had.length && isAlleen(functie, keuze))) continue;
+      alles[dag] = { ...alles[dag], [functie]: [...had.filter((x) => !isAlleen(functie, x)), keuze] };
     }
   }
   return { ...nieuw, dagen: alles };
