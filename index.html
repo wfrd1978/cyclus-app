@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Privacy: de app mag met geen enkel ander adres praten. Nooit versoepelen. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f1f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17121e" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cyclus" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Cyclus</title>
+  </head>
+  <body>
+    <main id="app"></main>
+    <div id="melding" role="status"></div>
+    <div id="nieuw" role="status" hidden><span>Er is een nieuwe versie.</span><button>Vernieuwen</button></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
