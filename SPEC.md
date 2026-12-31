@@ -32,7 +32,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 ## Invullen
 
 - **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik.
-- **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Er is geen knop 'opslaan'. De meest gebruikte symptomen staan vooraan.
+- **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
 - **Bloedverlies kiezen is ook menstruatie**, behalve spotting.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 

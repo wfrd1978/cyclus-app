@@ -2,7 +2,8 @@
 import { periodes, ringVan, schatting, toestand } from '../cyclus.js';
 import { plus, schrijf, verschil, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, kies, optiesVan, staatAan, voegEigenToe, zetMenstruatie, zetWaarde } from '../gegevens.js';
-import { app, esc, naar, staat, toon, ververs, wijzig } from '../scherm.js';
+import * as opslag from '../opslag.js';
+import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
 import { ring, teken } from '../tekens.js';
 
 const EERST = 8; // Zoveel keuzes meteen in beeld; de rest achter 'Meer'.
@@ -150,6 +151,7 @@ function maak() {
       ${held(g)}
       ${backupNodig ? `<button class="tip" data-doe="backup"><b>Maak een back-up</b><span>${g.backup ? 'De laatste is meer dan een maand oud.' : 'Dan raak je niets kwijt als er iets met je telefoon gebeurt.'}</span></button>` : ''}
       ${vragen.map((f) => vraag(g, f)).join('')}
+      ${vragen.length ? '<div class="opslaan"><button class="knop" data-doe="opslaan" data-k="opslaan">Opslaan</button><p>Elke tik wordt ook meteen bewaard.</p></div>' : ''}
     </section>`;
 }
 
@@ -162,7 +164,26 @@ const doen = {
   instellingen: () => naar('instellingen'),
   backup: () => naar('instellingen'),
   vandaag: () => dagscherm(),
+  opslaan,
 };
+
+// Alles is al bewaard; dit controleert het en laat het zien.
+async function opslaan() {
+  const fout = app.querySelector('[aria-invalid="true"]');
+  if (fout) {
+    fout.focus();
+    return meld(`Dit getal bij ${functieVan(fout.dataset.getal).naam.toLowerCase()} kan niet kloppen.`);
+  }
+  const wat = dag === staat.nu ? 'Vandaag' : schrijf(dag);
+  try {
+    await opslag.bewaar(staat.gegevens);
+  } catch {
+    return meld('Bewaren lukte niet. Probeer het nog eens.');
+  }
+  const knop = app.querySelector('[data-doe="opslaan"]');
+  if (knop) knop.textContent = 'Opgeslagen ✓';
+  meld(`${wat} is opgeslagen.`);
+}
 
 app.addEventListener('click', (e) => {
   const knop = e.target.closest('#dagscherm button');
@@ -198,6 +219,7 @@ function tel(f, kant) {
 
 app.addEventListener('input', (e) => {
   const { tekst, getal } = e.target.dataset;
+  if (tekst || getal) app.querySelector('[data-doe="opslaan"]').textContent = 'Opslaan';
   if (tekst) wijzig(zetWaarde(staat.gegevens, dag, tekst, e.target.value));
   if (getal) {
     const f = functieVan(getal);
