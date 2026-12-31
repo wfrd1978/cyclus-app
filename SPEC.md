@@ -42,8 +42,8 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 - Heeft de ZIP een wachtwoord, dan vraagt de app erom en pakt hem zelf uit (klassieke versleuteling en AES). Het wachtwoord wordt niet bewaard.
 - De app zoekt naar menstruaties en symptomen, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
 - Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
-- De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
-- In `dayEntries` staat een `entryList` met per dag `entrydatekey`, `flow` (een cijfer) en `symptoms` (tekst). Namen worden vertaald naar de lijst van Cyclus; wat niet voorkomt, wordt een eigen symptoom. Notities en temperatuur stonden niet in de export. `flow` heeft vier niveaus: 1 is licht, 2 gewoon, 3 hevig, 4 heel hevig. Dat is een aanname van de opdrachtgever; de app vult het alvast in en toont per cijfer een paar dagen, zodat het te controleren en te veranderen is. Bij een andere schaal kiest zij zelf. De menstruaties zelf veranderen er niet door.
+- De app leest onder meer de export van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
+- In `dayEntries` staat een `entryList` met per dag `entrydatekey`, `flow` (een cijfer) en `symptoms` (tekst). Namen worden vertaald naar de lijst van Cyclus; wat niet voorkomt, wordt een eigen symptoom. Notities en temperatuur stonden niet in de export. `flow` heeft vier niveaus: 1 is licht, 2 gewoon, 3 hevig, 4 heel hevig. Dat is een aanname; de app vult het alvast in en toont per cijfer een paar dagen, zodat het te controleren en te veranderen is. Bij een andere schaal kiest zij zelf. De menstruaties zelf veranderen er niet door.
 - `userData` bevat het e-mailadres en wachtwoord van de vorige app leesbaar. De app gebruikt dat niet, toont het niet en raadt aan het exportbestand na afloop te verwijderen.
 - Alleen een bestand dat niet wordt herkend, toont zijn opbouw met alle inhoud onleesbaar gemaakt.
 
@@ -102,9 +102,9 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 | Stap | Resultaat | Status |
 |---|---|---|
 | 1 | Inrichten, invullen, kalender, schattingen, terugblik, back-up, Face ID | online, te testen op een echte iPhone |
-| 2 | Gegevens overnemen uit de vorige app | menstruaties, symptomen en bloedverlies online; ZIP met wachtwoord werkt met het echte bestand |
-| 3 | Verbeteren na een week gebruik door de eerste gebruikster | |
-| 4 | Klaar voor het gezin | |
+| 2 | Gegevens overnemen uit de vorige app | menstruaties, symptomen en bloedverlies online; ZIP met wachtwoord werkt |
+| 3 | Verbeteren na een week gebruik | |
+| 4 | Klaar voor meer gebruiksters | |
 | 5 | Exporteren (PDF en andere app), keuze middel of uitgebreid, tekstgrootte van de iPhone, smalle telefoons | online, te testen op een echte iPhone |
 | Later | Eigen webadres, los van de andere apps van de eigenaar (bijvoorbeeld via Cloudflare Pages). Eerst een back-up maken: de gegevens verhuizen niet vanzelf mee | wacht op de eigenaar |
 | Later | Code afschermen: opslagplaats op privé. Pas na de verhuizing, anders gaat de app offline | wacht op de eigenaar |
