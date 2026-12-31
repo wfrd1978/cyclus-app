@@ -74,3 +74,4 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 | 3 | Verbeteren na een week gebruik door de eerste gebruikster | |
 | 4 | Klaar voor het gezin | |
 | Later | Exportfunctie: al je gegevens in een leesbaar bestand meenemen, naast de versleutelde back-up | |
+| Later | Eerste keer openen: kiezen uit 'uitgebreid', 'middel' of 'zelf aanpassen' om functies aan te zetten; bij elke keuze blijft handmatig aanpassen mogelijk. Vervangt de knop voor de eenvoudige basis | |
