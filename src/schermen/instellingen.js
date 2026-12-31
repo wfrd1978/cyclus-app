@@ -25,6 +25,9 @@ export async function instellingen() {
       <p class="inleiding">Eén versleuteld bestand, alleen te openen met ${staat.metCode ? 'je code' : 'een code die je erbij kiest'}. Kies ‘Bewaar in Bestanden’. ${g.backup ? `Laatste back-up: ${schrijf(g.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Je hebt nog geen back-up.'}</p>
       <button class="knop" id="backup">Back-up maken</button>
       <button class="knop stil" id="terugzetten">Back-up terugzetten</button>
+      <h2>Exporteren</h2>
+      <p class="inleiding">Een leesbaar overzicht als PDF, of een bestand voor een andere app.</p>
+      <button class="knop stil" id="exporteren">Exporteren</button>
       <h2>Uit een andere app</h2>
       <p class="inleiding">Neem je menstruaties en symptomen over uit het exportbestand van een andere app.</p>
       <button class="knop stil" id="importeren">Gegevens overnemen</button>
@@ -48,6 +51,7 @@ export async function instellingen() {
   bij('#backup', 'click', () => (staat.metCode ? backup().catch(() => meld('De back-up lukte niet. Probeer het nog eens.')) : backupMetCode()));
   bij('#terugzetten', 'click', () => naar('terugzetten', instellingen));
   bij('#importeren', 'click', () => importeren(instellingen));
+  bij('#exporteren', 'click', () => naar('exporteren', instellingen));
   bij('#opslot', 'click', () => naar('slot'));
   bij('#code', 'click', codeWijzigen);
   bij('#wis', 'click', () => naar('wissen', 'Alles wat je hebt ingevuld en gekozen verdwijnt van deze telefoon. Dit kun je niet terugdraaien.', instellingen));

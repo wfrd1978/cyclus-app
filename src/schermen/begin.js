@@ -1,7 +1,7 @@
 // De eerste keer: welkom, kiezen wat je bijhoudt, een code instellen, of een back-up terugzetten.
 import { leesBackup } from '../backup.js';
 import { bezwaarTegenCode, codeFormulier, codeVeld, MIN_CODE, naamVeld, nieuweCodeVelden } from '../code.js';
-import { ALLE_FUNCTIES, GROEPEN, kiesFuncties, nieuweGegevens } from '../gegevens.js';
+import { GROEPEN, kiesFuncties, nieuweGegevens, PAKKETTEN } from '../gegevens.js';
 import { kanGezicht } from '../gezicht.js';
 import * as opslag from '../opslag.js';
 import { app, bij, meld, naar, schakel, staat, terugknop, toon, waarde } from '../scherm.js';
@@ -9,10 +9,12 @@ import { merk } from '../tekens.js';
 import { importeren } from './importeren.js';
 
 let gekozen = [];
+let pakket = 'zelf';
 let overgenomen = null; // Gegevens uit een andere app. Ze worden pas bewaard als de app is ingericht.
 
 export function welkom() {
   gekozen = [];
+  pakket = 'zelf';
   overgenomen = null;
   const opBeginscherm = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const eerstInstalleren = /iPhone|iPad/.test(navigator.userAgent) && !opBeginscherm;
@@ -57,15 +59,30 @@ function kiezen() {
       <p class="stap">${overgenomen ? 'Stap 2 van 3' : 'Stap 1 van 2'}</p>
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
       <p class="inleiding">${overgenomen ? 'Wat in je vorige app stond, is al aangevinkt. ' : ''}Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.</p>
-      <button type="button" class="knop stil" id="basis">Vink een eenvoudige basis aan</button>
+      <div class="lijst" role="radiogroup" aria-label="Hoeveel je wilt bijhouden">${Object.entries(PAKKETTEN).map(([id, p]) => `<label class="keuze"><span><b>${p.naam}</b><small>${p.uitleg}</small></span><input type="radio" name="pakket" value="${id}" ${id === pakket ? 'checked' : ''} /></label>`).join('')}</div>
+      <h2>Dit houd je bij</h2>
       ${keuzelijst(gekozen)}
       <div class="onderaan"><button type="submit" class="knop">Verder</button></div>
     </form>`);
   bij('#terug', 'click', welkom);
-  bij('#basis', 'click', () => {
-    for (const f of ALLE_FUNCTIES.filter((x) => x.basis)) app.querySelector(`input[value="${f.id}"]`).checked = true;
-    meld('Bloedverlies, symptomen en stemming staan aan.');
-  });
+  const vakken = [...app.querySelectorAll('fieldset input:not(:disabled)')];
+  app.querySelectorAll('[name="pakket"]').forEach((knop) =>
+    knop.addEventListener('change', () => {
+      pakket = knop.value;
+      if (pakket === 'zelf') return;
+      // Wat ze uit een andere app meeneemt, blijft altijd aan.
+      const aan = [...PAKKETTEN[pakket].ids, ...(overgenomen?.functies ?? [])];
+      for (const vak of vakken) vak.checked = aan.includes(vak.value);
+      meld(`Er staan ${aangevinkt().length} onderdelen aan.`);
+    })
+  );
+  // Past ze zelf iets aan, dan is het haar eigen keuze.
+  vakken.forEach((vak) =>
+    vak.addEventListener('change', () => {
+      pakket = 'zelf';
+      app.querySelector('[value="zelf"]').checked = true;
+    })
+  );
   bij('form', 'submit', (e) => {
     e.preventDefault();
     gekozen = aangevinkt();

@@ -17,7 +17,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 ## Eerste keer openen
 
 1. **Welkom**: wat de app is, met drie ingangen: beginnen, gegevens uit een andere app, of een back-up van Cyclus zelf. Wie van een andere app komt, kiest eerst het bestand (stap 1), dan wat ze bijhoudt, met wat in het bestand zat al aangevinkt (stap 2), en dan een code (stap 3). Pas na stap 3 wordt alles bewaard, meteen versleuteld. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
-2. **Kiezen**: een aanvinklijst. Menstruatie staat altijd aan, de rest staat uit. Later aan te passen bij Instellingen; uitzetten verbergt, maar wist niets.
+2. **Kiezen**: 'middel', 'uitgebreid' of 'zelf kiezen', met daaronder een aanvinklijst die meeverandert en altijd zelf aan te passen is. Uitgebreid is alles behalve zin in seks en seksuele activiteit. Zonder keuze staat alleen menstruatie aan. Wat uit een andere app komt, blijft aan. Later aan te passen bij Instellingen; uitzetten verbergt, maar wist niets.
 3. **Toegangscode**: minimaal 6 tekens, twee keer invoeren, met de waarschuwing dat niemand de code kan herstellen. Of 'Zonder code verder'. Later aan en uit te zetten bij Instellingen; uitzetten vraagt de huidige code.
 
 | Groep | Functies |
@@ -73,9 +73,17 @@ Onder **Wat je bijhoudt** kiest ze één onderdeel en ziet ze hoe dat samenhangt
 - Bloedverlies: de gebruikelijke sterkte per dag van de menstruatie, en spotting apart. Metingen: een lijn en het gemiddelde per fase. Notities: de laatste, met de cyclusdag.
 - Fasen: tijdens de menstruatie, de laatste zeven dagen voor de volgende, en alles ertussen. Die week is pas bekend als de volgende menstruatie er is; de app raadt dit niet. Cycli die niet meetellen, doen hier alleen mee voor de menstruatie zelf.
 
+## Exporteren
+
+Vanuit Instellingen en Terugblik. Zij kiest per onderdeel wat erin komt; medicijnen, testen, zin in seks, seksuele activiteit en notities staan eerst uit. Wat ze heeft verborgen, gaat niet mee in het overzicht.
+
+- **Om te lezen**: een opgemaakte PDF over de laatste 6 of 12 cycli of alles, met cijfers, menstruaties, wat opvalt en de inzichten uit Terugblik. De app maakt de PDF zelf, op de telefoon. Letters buiten het West-Europese schrift worden een vraagteken, emoji vallen weg; dat staat er dan bij.
+- **Voor een app**: CSV met één regel per dag. Voor **drip** precies in de vorm van gegevensmodel 4 (broncode, december 2026); een onbekende kolom weigert daar het hele bestand. Spotting en afscheiding tellen in drip niet mee voor berekeningen, omdat Cyclus daar niet precies genoeg naar vraagt. Wat drip niet kent, komt in de notitie. Daarnaast een algemene vorm, die Cyclus zelf ook weer kan inlezen.
+- Nog niet getest in de echte app drip.
+
 ## Ontwerp
 
-Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon.
+Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon. De tekstgrootte volgt de iPhone, van 90 tot 200 procent; bij grote letters komen er minder kolommen. Op telefoons smaller dan 360 punten zijn kalenderdagen minstens 44 punten breed.
 
 ## Opslag en beveiliging
 
@@ -86,7 +94,7 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 - Met een code gaat de app op slot bij afsluiten, en na 2 minuten op de achtergrond. Legt de telefoon de app stil, dan gebeurt dat bij terugkomst. Op de achtergrond is de inhoud verborgen.
 - Is Cyclus in twee vensters open, dan overschrijft het ene nooit wat het andere bewaarde; het leest dan eerst opnieuw in.
 - De back-up is hetzelfde versleutelde pakket als bestand, te openen met de code van dat moment. Terugzetten vervangt pas iets als de code klopt en alle datums en waarden van de juiste soort zijn.
-- 'Overzicht delen' voor de huisarts is de enige manier waarop leesbare gegevens de app verlaten, en alleen als zij dat zelf doet.
+- Exporteren is de enige manier waarop leesbare gegevens de app verlaten, en alleen als zij dat zelf doet. Het scherm zegt dat er geen slot op zit.
 - **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database of back-up heeft. Een paar woorden is veel sterker; de app zegt dat ook. De code beschermt niet tegen kwaadaardige software op het toestel of op hetzelfde webadres. Alle apps van de eigenaar staan op één adres: een lek in een andere app zou Cyclus kunnen aanpassen, ook als die dicht is, en zo de code opvangen. Alleen een eigen webadres neemt dat weg.
 
 ## Stappenplan
@@ -97,5 +105,6 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 | 2 | Gegevens overnemen uit de vorige app | menstruaties, symptomen en bloedverlies online; ZIP met wachtwoord werkt met het echte bestand |
 | 3 | Verbeteren na een week gebruik door de eerste gebruikster | |
 | 4 | Klaar voor het gezin | |
-| Later | Exportfunctie: al je gegevens in een leesbaar bestand meenemen, naast de versleutelde back-up | |
-| Later | Eerste keer openen: kiezen uit 'uitgebreid', 'middel' of 'zelf aanpassen' om functies aan te zetten; bij elke keuze blijft handmatig aanpassen mogelijk. Vervangt de knop voor de eenvoudige basis | |
+| 5 | Exporteren (PDF en andere app), keuze middel of uitgebreid, tekstgrootte van de iPhone, smalle telefoons | online, te testen op een echte iPhone |
+| Later | Eigen webadres, los van de andere apps van de eigenaar (bijvoorbeeld via Cloudflare Pages). Eerst een back-up maken: de gegevens verhuizen niet vanzelf mee | wacht op de eigenaar |
+| Later | Code afschermen: opslagplaats op privé. Pas na de verhuizing, anders gaat de app offline | wacht op de eigenaar |

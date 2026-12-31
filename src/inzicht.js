@@ -3,14 +3,22 @@ import { cycli, midden } from './cyclus.js';
 import { plus, verschil } from './datum.js';
 
 export const FASEN = { tijdens: 'Tijdens je menstruatie', tussen: 'Tussen je menstruaties', ervoor: 'In de week ervoor' };
+export const DEEL = { tijdens: 'tijdens je menstruatie', tussen: 'tussen je menstruaties in', ervoor: 'in de week voor je menstruatie' };
+const ZINNEN = {
+  energie: (deel, hoger) => `Je energie is ${deel} gemiddeld ${hoger ? 'hoger' : 'lager'} dan op andere dagen.`,
+  slaap: (deel, hoger) => `Je slaapt ${deel} gemiddeld ${hoger ? 'beter' : 'slechter'} dan op andere dagen.`,
+  zin: (deel, hoger) => `Je hebt ${deel} gemiddeld ${hoger ? 'meer' : 'minder'} zin in seks dan op andere dagen.`,
+};
+export const isSchaal = (id) => id in ZINNEN;
+export const zinOver = (id, { fase, hoger }) => ZINNEN[id](DEEL[fase], hoger);
 const CYCLI = 12; // Ongeveer een jaar: ouder zegt minder over hoe het nu gaat.
 const WEEK = 7;
 
 // De dagen die meetellen, elk met de cyclusdag en de fase. De week vóór een menstruatie is pas bekend als die er
 // is; tot dan, en bij een cyclus die niet meetelt, heeft een dag buiten de menstruatie geen fase.
-export function dagenInBeeld(g) {
-  const alle = cycli(g).slice(-CYCLI);
-  const vanaf = alle.length === CYCLI ? alle[0].start : ''; // Met minder cycli telt alles mee, ook van vóór de eerste.
+export function dagenInBeeld(g, aantal = CYCLI) {
+  const alle = cycli(g).slice(-aantal);
+  const vanaf = alle.length === aantal ? alle[0].start : ''; // Met minder cycli telt alles mee, ook van vóór de eerste.
   return Object.keys(g.dagen)
     .filter((d) => d >= vanaf)
     .sort()

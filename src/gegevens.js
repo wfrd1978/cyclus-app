@@ -12,7 +12,7 @@ export const GROEPEN = [
     functies: [
       { id: 'menstruatie', naam: 'Menstruatie', uitleg: 'Kalender en schatting van de volgende', altijd: true },
       {
-        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van spotting tot heel hevig', basis: true, een: true, vorm: 'maat',
+        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van spotting tot heel hevig', een: true, vorm: 'maat',
         hulp: 'Spotting is een paar druppels of vlekjes buiten je menstruatie. Het telt niet als menstruatie.',
         opties: [o('spotting', 'Spotting'), o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
       },
@@ -27,7 +27,7 @@ export const GROEPEN = [
     naam: 'Hoe je je voelt',
     functies: [
       {
-        id: 'symptomen', naam: 'Symptomen', uitleg: 'Zoals buikkrampen; ook eigen symptomen', basis: true, eigen: true,
+        id: 'symptomen', naam: 'Symptomen', uitleg: 'Zoals buikkrampen; ook eigen symptomen', eigen: true,
         opties: [
           o('buikkrampen', 'Buikkrampen'), o('hoofdpijn', 'Hoofdpijn'), o('rugpijn', 'Rugpijn'), o('vermoeid', 'Vermoeid'),
           o('opgeblazen', 'Opgeblazen'), o('borsten', 'Gevoelige borsten'), o('puistjes', 'Puistjes'), o('trek', 'Veel trek'),
@@ -37,7 +37,7 @@ export const GROEPEN = [
         ],
       },
       {
-        id: 'stemming', naam: 'Stemming', uitleg: 'Meer dan één mag', basis: true, vorm: 'gezicht',
+        id: 'stemming', naam: 'Stemming', uitleg: 'Meer dan één mag', vorm: 'gezicht',
         opties: [
           o('blij', 'Blij'), o('rustig', 'Rustig'), o('gevoelig', 'Gevoelig'), o('onzeker', 'Onzeker'),
           o('prikkelbaar', 'Prikkelbaar'), o('gespannen', 'Gespannen'), o('somber', 'Somber'), o('verdrietig', 'Verdrietig'),
@@ -74,6 +74,14 @@ export const GROEPEN = [
 ];
 
 export const ALLE_FUNCTIES = GROEPEN.flatMap((g) => g.functies);
+// Gaat niet vanzelf mee in een bestand om te delen.
+export const PERSOONLIJK = ['medicijnen', 'testen', 'zin', 'seks', 'notities'];
+// Een snelle start bij de eerste keer. Daarna is alles nog aan te passen.
+export const PAKKETTEN = {
+  middel: { naam: 'Middel', uitleg: 'Bloedverlies, symptomen, stemming, energie en notities', ids: ['bloedverlies', 'symptomen', 'stemming', 'energie', 'notities'] },
+  uitgebreid: { naam: 'Uitgebreid', uitleg: 'Alles, behalve zin in seks en seksuele activiteit', ids: ALLE_FUNCTIES.map((f) => f.id).filter((id) => !['zin', 'seks'].includes(id)) },
+  zelf: { naam: 'Zelf kiezen', uitleg: 'Vink hieronder aan wat je wilt', ids: [] },
+};
 const functie = (id) => ALLE_FUNCTIES.find((f) => f.id === id);
 
 // In vaste volgorde, zonder dubbele of onbekende, en met wat altijd aan staat.

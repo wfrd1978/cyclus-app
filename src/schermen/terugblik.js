@@ -2,9 +2,10 @@
 import { cycli, leer, samenvatting } from '../cyclus.js';
 import { dagenInMaand, kort, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN, zichtbareOpties } from '../gegevens.js';
-import { dagenInBeeld, FASEN, gemiddeldPerFase, patroon, perFase, verloop, wijktAf } from '../inzicht.js';
+import { dagenInBeeld, FASEN, gemiddeldPerFase, isSchaal, patroon, perFase, verloop, wijktAf, zinOver } from '../inzicht.js';
 import { markeerGezien, opvallend } from '../opvallend.js';
-import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
+import { wanneer } from '../overzicht.js';
+import { app, esc, naar, staat, toon, ververs, wijzig } from '../scherm.js';
 import { lijn, staven, stippenrij, teken, verdeling } from '../tekens.js';
 
 const PATRONEN = ['symptomen', 'stemming'];
@@ -57,7 +58,8 @@ const lijstweergave = (af) => `
   ${!alleCycli && af.length > CYCLI ? '<button class="tekstknop" data-doe="ouder" data-k="ouder">Oudere cycli</button>' : ''}`;
 
 function grafiekweergave(af, s) {
-  const mee = af.slice(0, 12).reverse();
+  // Op een smalle telefoon en met grote letters minder staven, zodat elke staaf goed te raken blijft.
+  const mee = af.slice(0, innerWidth < 360 || document.documentElement.dataset.tekst ? 8 : 12).reverse();
   const c = mee.find((x) => x.start === staaf) ?? mee.at(-1);
   const punten = mee.map((x) => ({ ...x, maand: schrijf(x.start, { month: 'short' }).replace('.', '') }));
   return `
@@ -112,12 +114,6 @@ function jeCycli(g, af, s) {
 
 // ---------- Wat ze bijhoudt, en hoe dat samenhangt met haar cyclus ----------
 
-const DEEL = { tijdens: 'tijdens je menstruatie', tussen: 'tussen je menstruaties in', ervoor: 'in de week voor je menstruatie' };
-const ANDERS = {
-  energie: (deel, hoger) => `Je energie is ${deel} gemiddeld ${hoger ? 'hoger' : 'lager'} dan op andere dagen.`,
-  slaap: (deel, hoger) => `Je slaapt ${deel} gemiddeld ${hoger ? 'beter' : 'slechter'} dan op andere dagen.`,
-  zin: (deel, hoger) => `Je hebt ${deel} gemiddeld ${hoger ? 'meer' : 'minder'} zin in seks dan op andere dagen.`,
-};
 const NOTITIES = 5;
 const dagen = (n) => `${n} ${n === 1 ? 'dag' : 'dagen'}`;
 const metJaar = (d) => schrijf(d, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -130,9 +126,8 @@ function keuzes(g, f, beeld, lengte) {
   const rijen = alle.map((p) => {
     const nrs = Object.keys(p.perDag);
     const hoogste = Math.max(...Object.values(p.perDag));
-    const wanneer = p.vooral ? `vooral ${DEEL[p.vooral]}` : p.piek ? `het vaakst op dag ${p.piek}` : `laatst op ${metJaar(p.laatst)}`;
     const stralen = Array.from({ length: lang }, (_, i) => (p.perDag[i + 1] ? 2.4 + (p.perDag[i + 1] / hoogste) * 2.4 : 1.1));
-    return `<li><b>${esc(p.naam)}</b><span>${dagen(p.totaal)}, ${wanneer}</span>${nrs.length ? stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust')) : ''}</li>`;
+    return `<li><b>${esc(p.naam)}</b><span>${dagen(p.totaal)}, ${wanneer(p)}</span>${nrs.length ? stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust')) : ''}</li>`;
   });
   const uitleg = alle.some((p) => Object.keys(p.perDag).length) ? '<p class="inleiding">Links dag 1 van je cyclus, rechts de laatste dag. Hoe groter de stip, hoe vaker.</p>' : '';
   if (!alle.length) return '<p class="inleiding">Wat hier stond, heb je verborgen.</p>';
@@ -150,7 +145,7 @@ function schaal(g, f, beeld) {
   const trap = ids.length === 3 ? [1, 3, 4] : [1, 2, 3, 4];
   const wat = (r) => r.aantallen.map((n, i) => (n ? `${n} ${niveaus[i].naam.toLowerCase()}` : '')).filter(Boolean).join(', ');
   return `
-    ${anders ? `<p class="vondst">${ANDERS[f.id](DEEL[anders.fase], anders.hoger)}</p>` : ''}
+    ${anders ? `<p class="vondst">${zinOver(f.id, anders)}</p>` : ''}
     <figure>
       <ul class="legenda vast">${niveaus.map((x, i) => `<li class="trap${trap[i]}">${x.naam}</li>`).join('')}</ul>
       <ul class="schaal">${rijen.filter((r) => r.n).map((r) => `<li><b>${r.fase ? FASEN[r.fase] : 'Alle dagen'}</b>${verdeling(plek(r.aantallen))}<span>${dagen(r.n)}: ${wat(r)}</span></li>`).join('')}</ul>
@@ -195,7 +190,7 @@ function watJeBijhoudt(g, s) {
   if (!met.length) return '';
   const zonder = aan.filter((f) => !met.includes(f));
   const f = met.find((x) => x.id === bekijk) ?? met.find((x) => x.id === 'symptomen') ?? met[0];
-  const inhoud = f.id === 'bloedverlies' ? bloedverlies(g, f, beeld) : f.tekst ? notities(f, beeld) : f.getal ? meting(g, f, beeld) : ANDERS[f.id] ? schaal(g, f, beeld) : keuzes(g, f, beeld, s.lengte);
+  const inhoud = f.id === 'bloedverlies' ? bloedverlies(g, f, beeld) : f.tekst ? notities(f, beeld) : f.getal ? meting(g, f, beeld) : isSchaal(f.id) ? schaal(g, f, beeld) : keuzes(g, f, beeld, s.lengte);
   return `
     <h2>Wat je bijhoudt</h2>
     <p class="inleiding">Kies wat je wilt bekijken. Je ziet hooguit je laatste twaalf cycli.</p>
@@ -231,48 +226,16 @@ function maak() {
       ${watJeBijhoudt(g, s)}
       ${hoeGoed(g)}
       <h2>Naar de huisarts?</h2>
-      <p class="inleiding">Deel een kort overzicht van je menstruaties en symptomen. Dit is gewone, leesbare tekst: jij kiest wie het krijgt.</p>
-      <button class="knop stil" data-doe="delen">Overzicht delen</button>
+      <p class="inleiding">Maak een verzorgd overzicht van je cyclus als PDF. Jij kiest wat erin komt, en wie het krijgt.</p>
+      <button class="knop stil" data-doe="delen">Overzicht maken</button>
     </section>`;
-}
-
-function overzicht(g) {
-  const alle = cycli(g).slice(-12);
-  const s = samenvatting(g);
-  const vanaf = alle[0]?.start ?? '';
-  const telling = zichtbareOpties(g, 'symptomen')
-    .map((x) => [x.naam, Object.keys(g.dagen).filter((d) => d >= vanaf && g.dagen[d].symptomen?.includes(x.id)).length])
-    .filter(([, n]) => n)
-    .sort((a, b) => b[1] - a[1]);
-  const datum = (d) => schrijf(d, { day: 'numeric', month: 'long', year: 'numeric' });
-  return [
-    'Overzicht van mijn cyclus',
-    '',
-    ...(s.aantal ? [`Gebruikelijke cyclus: ${s.lengte} dagen (kortste ${s.kortste}, langste ${s.langste})`] : []),
-    `Gebruikelijke menstruatie: ${s.duur} dagen`,
-    '',
-    'Menstruaties:',
-    ...alle.map((c) => `- ${datum(c.start)} tot en met ${datum(plus(c.start, c.duur - 1))}${c.lengte ? `, cyclus van ${c.lengte} dagen` : ''}`),
-    ...(staatAan(g, 'symptomen') && telling.length ? ['', 'Symptomen in deze periode:', ...telling.map(([naam, n]) => `- ${naam}: ${n} ${n === 1 ? 'dag' : 'dagen'}`)] : []),
-  ].join('\n');
-}
-
-async function delen() {
-  const text = overzicht(staat.gegevens);
-  try {
-    if (navigator.share) return await navigator.share({ text });
-    await navigator.clipboard.writeText(text);
-    meld('Het overzicht staat op je klembord.');
-  } catch (fout) {
-    if (fout.name !== 'AbortError') meld('Delen lukte niet.');
-  }
 }
 
 app.addEventListener('click', (e) => {
   const knop = e.target.closest('#terugblikscherm button');
   if (!knop) return;
   const { doe, cyclus, weergave, naardag } = knop.dataset;
-  if (doe === 'delen') return delen();
+  if (doe === 'delen') return naar('exporteren', terugblik);
   if (doe === 'aanvullen') return naar('kalender', true);
   if (naardag) return naar('dag', naardag);
   const g = staat.gegevens;

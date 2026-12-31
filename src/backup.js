@@ -22,8 +22,8 @@ export function leesBackup(tekst) {
 }
 
 // Via het deelmenu (iPhone: 'Bewaar in Bestanden'), anders als download. Geeft false als ze annuleert.
-export async function deelBestand(tekst, naam) {
-  const bestand = new File([tekst], naam, { type: 'application/json' });
+export async function deelBestand(inhoud, naam, type = 'application/json') {
+  const bestand = new File([inhoud], naam, { type });
   if (navigator.canShare?.({ files: [bestand] })) {
     try {
       await navigator.share({ files: [bestand] });
