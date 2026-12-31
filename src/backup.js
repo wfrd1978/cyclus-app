@@ -17,7 +17,7 @@ export function leesBackup(tekst) {
     const bytes = (deel) => elk(deel, (w) => (typeof w === 'string' ? naarBytes(w) : w));
     return { kluis: bytes(kluis), gegevens: bytes(gegevens) };
   } catch {
-    throw new Error('Dit is geen back-up van Cyclus.');
+    throw new Error('Dit is geen back-up van Cyclus. Komt het bestand uit een andere app? Ga dan terug en kies ‘Uit een andere app’ of ‘Gegevens overnemen’.');
   }
 }
 

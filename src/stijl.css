@@ -82,6 +82,7 @@ h2::first-letter { text-transform: uppercase; }
   border: 0; border-radius: 1.75rem; background: var(--knop); color: var(--op-knop); font-weight: 600;
   transition: transform .12s;
 }
+.knop small { display: block; font-size: .9375rem; font-weight: 400; color: var(--zacht); }
 .knop + .knop, textarea + .knop { margin-top: .75rem; }
 .knop:active, .chip:active, .plaatje:active { transform: scale(.97); }
 .knop:disabled { opacity: .45; cursor: default; }

@@ -25,7 +25,7 @@ export async function instellingen() {
       <p class="inleiding">Eén versleuteld bestand, alleen te openen met ${staat.metCode ? 'je code' : 'een code die je erbij kiest'}. Kies ‘Bewaar in Bestanden’. ${g.backup ? `Laatste back-up: ${schrijf(g.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Je hebt nog geen back-up.'}</p>
       <button class="knop" id="backup">Back-up maken</button>
       <button class="knop stil" id="terugzetten">Back-up terugzetten</button>
-      <h2>Vorige app</h2>
+      <h2>Uit een andere app</h2>
       <p class="inleiding">Neem je menstruaties en symptomen over uit het exportbestand van een andere app.</p>
       <button class="knop stil" id="importeren">Gegevens overnemen</button>
       <h2>Beveiliging</h2>

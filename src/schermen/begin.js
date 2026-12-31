@@ -6,11 +6,14 @@ import { kanGezicht } from '../gezicht.js';
 import * as opslag from '../opslag.js';
 import { app, bij, meld, naar, schakel, staat, terugknop, toon, waarde } from '../scherm.js';
 import { merk } from '../tekens.js';
+import { importeren } from './importeren.js';
 
 let gekozen = [];
+let vanAndereApp = false; // Dan opent na het inrichten meteen het scherm om gegevens over te nemen.
 
 export function welkom() {
   gekozen = [];
+  vanAndereApp = false;
   const opBeginscherm = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const eerstInstalleren = /iPhone|iPad/.test(navigator.userAgent) && !opBeginscherm;
   toon(`
@@ -27,9 +30,15 @@ export function welkom() {
           : ''
       }
       <button class="knop ${eerstInstalleren ? 'stil' : ''}" id="verder">${eerstInstalleren ? 'Toch hier verdergaan' : 'Beginnen'}</button>
-      <button class="tekstknop" id="terugzetten">Ik heb een back-up</button>
+      <h2>Heb je al gegevens?</h2>
+      <button class="knop stil" id="overnemen">Uit een andere app<small>Neem het exportbestand over</small></button>
+      <button class="knop stil" id="terugzetten">Uit Cyclus zelf<small>Zet een eerdere back-up terug</small></button>
     </section>`);
   bij('#verder', 'click', kiezen);
+  bij('#overnemen', 'click', () => {
+    vanAndereApp = true;
+    kiezen();
+  });
   bij('#terugzetten', 'click', () => terugzetten(welkom));
 }
 
@@ -43,7 +52,7 @@ function kiezen() {
     <form class="scherm">
       <p class="stap">Stap 1 van 2</p>
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
-      <p class="inleiding">Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.</p>
+      <p class="inleiding">Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.${vanAndereApp ? ' Daarna kies je het bestand van je vorige app.' : ''}</p>
       <button type="button" class="knop stil" id="basis">Vink een eenvoudige basis aan</button>
       ${keuzelijst(gekozen)}
       <div class="onderaan"><button type="submit" class="knop">Verder</button></div>
@@ -96,12 +105,17 @@ async function inrichten(code) {
   await ingericht(nieuw, code !== null);
 }
 
+function klaar() {
+  naar('start');
+  if (vanAndereApp) importeren(() => naar('dag'));
+}
+
 async function ingericht(gegevens, metCode) {
   staat.gegevens = gegevens;
   staat.metCode = metCode;
   // Vraagt de telefoon om de gegevens niet op te ruimen bij weinig ruimte.
   navigator.storage?.persist?.().catch(() => {});
-  if (!metCode || !(await kanGezicht())) return naar('start');
+  if (!metCode || !(await kanGezicht())) return klaar();
   toon(`
     <section class="scherm welkom">
       ${merk()}
@@ -110,9 +124,9 @@ async function ingericht(gegevens, metCode) {
       <button class="knop" id="gezicht">Face ID of vingerafdruk gebruiken</button>
       <button class="tekstknop" id="over">Nu niet</button>
     </section>`);
-  bij('#over', 'click', () => naar('start'));
+  bij('#over', 'click', klaar);
   bij('#gezicht', 'click', async () => {
-    if (await naar('gezichtAanzetten')) naar('start');
+    if (await naar('gezichtAanzetten')) klaar();
   });
 }
 
@@ -120,8 +134,8 @@ export function terugzetten(terug) {
   toon(`
     <form class="scherm">
       ${terugknop}
-      <h1 tabindex="-1">Back-up terugzetten</h1>
-      <p class="inleiding">Kies het bestand en vul de code van de back-up in. Met die code opent de app daarna ook.</p>
+      <h1 tabindex="-1">Back-up van Cyclus terugzetten</h1>
+      <p class="inleiding">Dit is een bestand dat je eerder met Cyclus maakte; de naam begint met ‘cyclus-backup’. Kies het en vul de code van de back-up in. Met die code opent de app daarna ook.</p>
       ${staat.gegevens ? '<div class="kader"><h2>Dit vervangt wat er nu in staat</h2><p>Alles wat je na deze back-up hebt ingevuld, verdwijnt.</p></div>' : ''}
       <label class="veld" for="bestand">Back-upbestand</label>
       <input id="bestand" type="file" accept="application/json,.json" required />
@@ -131,6 +145,16 @@ export function terugzetten(terug) {
       <button type="submit" class="knop">Terugzetten</button>
     </form>`);
   bij('#terug', 'click', terug);
+  // Een verkeerd bestand meteen melden, niet pas na het typen van de code.
+  bij('#bestand', 'change', async (e) => {
+    const fout = app.querySelector('.fout');
+    fout.textContent = '';
+    try {
+      if (e.target.files[0]) leesBackup(await e.target.files[0].text());
+    } catch (probleem) {
+      fout.textContent = probleem.message;
+    }
+  });
   codeFormulier(async () => {
     const bestand = app.querySelector('#bestand').files[0];
     if (!bestand) return 'Kies eerst een bestand.';

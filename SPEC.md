@@ -16,7 +16,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 ## Eerste keer openen
 
-1. **Welkom**: wat de app is. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
+1. **Welkom**: wat de app is, met drie ingangen: beginnen, gegevens uit een andere app, of een back-up van Cyclus zelf. Wie van een andere app komt, richt eerst in en ziet daarna meteen het scherm om het bestand te kiezen. In gewone Safari op de iPhone: eerst uitleg om hem op het beginscherm te zetten, omdat de app daar een eigen opslag heeft.
 2. **Kiezen**: een aanvinklijst. Menstruatie staat altijd aan, de rest staat uit. Later aan te passen bij Instellingen; uitzetten verbergt, maar wist niets.
 3. **Toegangscode**: minimaal 6 tekens, twee keer invoeren, met de waarschuwing dat niemand de code kan herstellen. Of 'Zonder code verder'. Later aan en uit te zetten bij Instellingen; uitzetten vraagt de huidige code.
 
@@ -38,7 +38,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 ## Overnemen uit een andere app
 
-- Bij Instellingen: kies het exportbestand (ZIP, CSV, TXT of JSON). Het wordt op de telefoon gelezen en nergens heen gestuurd.
+- Vanaf het welkomstscherm of bij Instellingen: kies het exportbestand (ZIP, CSV, TXT of JSON). Het wordt op de telefoon gelezen en nergens heen gestuurd.
 - De app zoekt naar menstruaties en symptomen, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
 - Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
 - De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
