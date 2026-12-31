@@ -46,10 +46,18 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 ## Schattingen
 
-- Cycluslengte is de middelste waarde van de laatste zes cycli; zonder gegevens 28 dagen, en dat staat erbij. Cycli korter dan 15 of langer dan 60 dagen en uitgesloten cycli tellen niet mee.
-- De app toont een periode, geen exacte dag. De marge volgt uit het verschil tussen de kortste en langste cyclus.
+- Cycluslengte is in het begin de middelste waarde van de laatste zes cycli; zonder gegevens 28 dagen, en dat staat erbij. Cycli korter dan 15 of langer dan 60 dagen en uitgesloten cycli tellen niet mee.
+- De app toont een periode, geen exacte dag. De marge volgt uit hoe ver eerdere schattingen ernaast zaten (vier van de vijf keer viel het daarbinnen); met weinig cycli uit het verschil tussen de kortste en langste.
+- **Leren:** na elke menstruatie rekent de app vier rekenwijzen na op haar eigen cycli en kiest de best passende, als die duidelijk beter is. Terugblik laat zien hoe goed de schattingen waren. Dit helpt vooral bij een cyclus die verschuift; bij een wisselende cyclus wordt vooral de marge eerlijker. Alles gebeurt op de telefoon.
 - Eisprong: 14 dagen voor de geschatte menstruatie. Vruchtbaar: van 5 dagen ervoor tot en met 1 dag erna. Alleen zichtbaar als die functie aan staat, altijd met 'geen anticonceptie'.
 - De huisarts wordt genoemd als minstens drie van de laatste zes cycli buiten de 21 tot 35 dagen vallen, of als ze meer dan 10 dagen verschillen.
+
+## Opvallende veranderingen
+
+- De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, bloedverlies tussendoor of heviger, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
+- Een nieuw signaal staat op Vandaag tot ze Terugblik opent. Daar blijft het staan zolang het geldt.
+- Er zijn minstens drie eerdere cycli nodig, en bij klachten twee waarin ze die ook bijhield. Zijn schattingen verborgen, dan zwijgen ook de signalen.
+- De toon is rustig: geen diagnose, hooguit een verwijzing naar de huisarts.
 
 ## Ontwerp
 

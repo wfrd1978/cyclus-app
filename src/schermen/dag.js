@@ -2,6 +2,7 @@
 import { periodes, ringVan, schatting, toestand } from '../cyclus.js';
 import { plus, schrijf, verschil, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, kies, optiesVan, staatAan, voegEigenToe, zetMenstruatie, zetWaarde } from '../gegevens.js';
+import { opvallend } from '../opvallend.js';
 import * as opslag from '../opslag.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
 import { ring, teken } from '../tekens.js';
@@ -139,6 +140,7 @@ function maak() {
   const g = staat.gegevens;
   const vragen = ALLE_FUNCTIES.filter((f) => staatAan(g, f.id) && (f.opties || f.getal || f.tekst));
   const aantal = Object.keys(g.dagen).length;
+  const nieuws = dag === staat.nu ? opvallend(g, staat.nu).filter((x) => !g.gezien.includes(x.id)) : [];
   const backupNodig = aantal > 6 && dag === staat.nu && (!g.backup || verschil(g.backup, staat.nu) > BACKUP_NA);
   return `
     <section class="scherm dag" id="dagscherm">
@@ -149,6 +151,7 @@ function maak() {
       </header>
       ${week(g)}
       ${held(g)}
+      ${nieuws.length ? `<button class="tip" data-doe="terugblik"><b>${esc(nieuws[0].titel)}</b><span>${esc(nieuws[0].tekst)}${nieuws.length > 1 ? ` En nog ${nieuws.length - 1}.` : ''}</span><u>Bekijk in je terugblik</u></button>` : ''}
       ${backupNodig ? `<button class="tip" data-doe="backup"><b>Maak een back-up</b><span>${g.backup ? 'De laatste is meer dan een maand oud.' : 'Dan raak je niets kwijt als er iets met je telefoon gebeurt.'}</span></button>` : ''}
       ${vragen.map((f) => vraag(g, f)).join('')}
       ${vragen.length ? '<div class="opslaan"><button class="knop" data-doe="opslaan" data-k="opslaan">Opslaan</button><p>Elke tik wordt ook meteen bewaard.</p></div>' : ''}
@@ -163,6 +166,7 @@ const doen = {
   kalender: () => naar('kalender', true),
   instellingen: () => naar('instellingen'),
   backup: () => naar('instellingen'),
+  terugblik: () => naar('terugblik'),
   vandaag: () => dagscherm(),
   opslaan,
 };

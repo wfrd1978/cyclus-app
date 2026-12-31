@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycli, periodes, patroon, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
+import { cycli, leer, periodes, patroon, ringVan, schatting, toestand, valtOp } from '../src/cyclus.js';
 import { nieuweGegevens, zetMenstruatie } from '../src/gegevens.js';
 import { plus } from '../src/datum.js';
 
@@ -47,6 +47,30 @@ describe('schatting', () => {
     expect(schatting(g, V)).toMatchObject({ aantal: 2, lengte: 29 });
     g.uitgesloten = ['2020-05-08'];
     expect(schatting(g, V)).toMatchObject({ aantal: 1, lengte: 28 });
+  });
+
+  const reeks = (lengtes) => {
+    const starts = ['2018-01-01'];
+    for (const l of lengtes) starts.push(plus(starts.at(-1), l));
+    return met(starts);
+  };
+
+  it('leert: volgt een cyclus die verschuift sneller dan de gewone rekenwijze', () => {
+    const g = reeks([32, 32, 31, 31, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26]);
+    expect(leer(g).uitleg).not.toContain('zes');
+    expect(leer(g).lengte).toBeLessThanOrEqual(27);
+  });
+
+  it('wisselt niet van rekenwijze door toeval of bij weinig gegevens', () => {
+    expect(leer(reeks([28, 28, 28, 28, 28, 28, 28, 28])).uitleg).toContain('zes');
+    expect(leer(reeks([28, 32, 26])).uitleg).toContain('zes');
+  });
+
+  it('maakt de marge zo groot als eerdere schattingen ernaast zaten', () => {
+    expect(schatting(reeks([28, 28, 28, 28, 28, 28, 28, 28]), '2018-08-20').marge).toBe(1);
+    expect(schatting(reeks([26, 31, 28, 24, 32, 27, 33, 25]), '2018-08-20').marge).toBeGreaterThanOrEqual(4);
+    // Eén uitschieter maakt de marge niet meteen groot.
+    expect(schatting(reeks([28, 28, 28, 28, 28, 40, 28, 28, 28, 28]), '2018-10-20').marge).toBe(1);
   });
 
   it('schat de eisprong 14 dagen voor de volgende menstruatie', () => {

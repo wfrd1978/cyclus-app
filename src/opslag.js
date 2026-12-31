@@ -1,6 +1,6 @@
 // De enige plek die de database aanraakt. Daarin staan alleen sloten en één versleuteld pakket.
 import Dexie from 'dexie';
-import { controleer } from './gegevens.js';
+import { controleer, omzetten } from './gegevens.js';
 import { kluisVoor, maakKluis, ontsleutel, openKluis, openMetGeheim, slotMetGeheim, versleutel, wijzigCode } from './kluis.js';
 
 const db = new Dexie('cyclus-app');
@@ -27,7 +27,7 @@ export async function richtIn(code, gegevens) {
 }
 
 async function openMet(nieuweSleutel) {
-  const gegevens = await ontsleutel(nieuweSleutel, await db.kast.get('gegevens'));
+  const gegevens = omzetten(await ontsleutel(nieuweSleutel, await db.kast.get('gegevens')));
   sleutel = nieuweSleutel;
   return gegevens;
 }

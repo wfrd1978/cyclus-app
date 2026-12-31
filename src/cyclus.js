@@ -7,7 +7,7 @@ const TERUG = 6; // De laatste zes cycli tellen mee.
 const KORTST = 15;
 const LANGST = 60; // Langer is waarschijnlijk een vergeten maand.
 
-const midden = (getallen) => {
+export const midden = (getallen) => {
   const rij = [...getallen].sort((a, b) => a - b);
   const half = rij.length / 2;
   return Math.round(rij.length % 2 ? rij[Math.floor(half)] : (rij[half - 1] + rij[half]) / 2);
@@ -54,6 +54,49 @@ export function samenvatting(g) {
   };
 }
 
+// ---------- Leren van de eigen cycli ----------
+
+// De gewone rekenwijze staat vooraan. De andere passen beter bij een cyclus die verschuift of juist heel vast is.
+const gewogen = (rij) => {
+  let [som, gewicht] = [0, 0];
+  rij.forEach((l, i) => {
+    const w = 0.7 ** (rij.length - 1 - i);
+    som += l * w;
+    gewicht += w;
+  });
+  return Math.round(som / gewicht);
+};
+const REKENWIJZEN = [
+  { uitleg: 'je laatste zes cycli', reken: (rij) => midden(rij.slice(-TERUG)) },
+  { uitleg: 'je laatste drie cycli', reken: (rij) => midden(rij.slice(-3)) },
+  { uitleg: 'je laatste twaalf cycli', reken: (rij) => midden(rij.slice(-12)) },
+  { uitleg: 'al je cycli, waarbij de nieuwste het zwaarst tellen', reken: gewogen },
+];
+const EERST = 3; // Vanaf de vierde cyclus is er genoeg om een schatting na te rekenen.
+const GENOEG = 4; // Zoveel nagerekende schattingen voordat de app van rekenwijze wisselt.
+const gemiddeld = (rij) => rij.reduce((a, b) => a + b, 0) / rij.length;
+
+// Rekent terug: wat had elke rekenwijze voorspeld, met alleen wat toen bekend was, en hoeveel dagen zat dat ernaast?
+export function leer(g) {
+  const lengtes = cycli(g).filter((c) => c.telt).map((c) => c.lengte);
+  if (!lengtes.length) return { lengte: STANDAARD_LENGTE, fouten: [], uitleg: '' };
+  const toetsen = lengtes.map((_, i) => i).slice(EERST).slice(-12);
+  const met = REKENWIJZEN.map((r) => ({ ...r, fouten: toetsen.map((i) => Math.abs(r.reken(lengtes.slice(0, i)) - lengtes[i])) }));
+  let beste = met[0];
+  if (toetsen.length >= GENOEG) {
+    // Alleen wisselen als het duidelijk beter is, anders springt de schatting heen en weer door toeval.
+    for (const m of met.slice(1)) if (gemiddeld(m.fouten) < gemiddeld(met[0].fouten) * 0.85 && gemiddeld(m.fouten) < gemiddeld(beste.fouten)) beste = m;
+  }
+  return { lengte: beste.reken(lengtes), fouten: beste.fouten, uitleg: beste.uitleg, ernaast: beste.fouten.length ? gemiddeld(beste.fouten) : null };
+}
+
+// De marge volgt uit hoe ver eerdere schattingen ernaast zaten: vier van de vijf keer viel het daarbinnen.
+function margeVan(s, fouten) {
+  if (s.aantal < 2) return 3;
+  if (fouten.length < EERST) return Math.max(1, Math.ceil((s.langste - s.kortste) / 2));
+  return Math.max(1, [...fouten].sort((a, b) => a - b)[Math.ceil(fouten.length * 0.8) - 1]);
+}
+
 const venster = (start, duur) => ({
   van: start,
   tot: plus(start, duur - 1),
@@ -65,14 +108,15 @@ const venster = (start, duur) => ({
 export function schatting(g, nu) {
   const laatste = periodes(g).at(-1);
   if (!laatste || g.pauze) return null;
-  const s = samenvatting(g);
+  const geleerd = leer(g);
+  const s = { ...samenvatting(g), lengte: geleerd.lengte };
   const volgende = plus(laatste.start, s.lengte);
   // Is ze over de schatting heen, dan schuiven de maanden daarna mee op.
   const eerste = volgende < nu ? nu : volgende;
   return {
     ...s,
     volgende,
-    marge: s.aantal < 2 ? 3 : Math.max(1, Math.ceil((s.langste - s.kortste) / 2)),
+    marge: margeVan(s, geleerd.fouten),
     vensters: [venster(volgende, s.duur), venster(plus(eerste, s.lengte), s.duur), venster(plus(eerste, 2 * s.lengte), s.duur)],
   };
 }

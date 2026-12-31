@@ -1,13 +1,31 @@
 // Terugblik: hoe lang je cycli zijn, wat wanneer terugkomt, en een overzicht om te delen.
-import { cycli, patroon, samenvatting, valtOp } from '../cyclus.js';
+import { cycli, leer, patroon, samenvatting } from '../cyclus.js';
 import { kort, plus, schrijf } from '../datum.js';
 import { ALLE_FUNCTIES, optiesVan, staatAan } from '../gegevens.js';
+import { markeerGezien, opvallend } from '../opvallend.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
 import { lijn, stippenrij } from '../tekens.js';
 
 const PATRONEN = ['symptomen', 'stemming'];
 
-export const terugblik = () => toon(maak(), 'terugblik');
+export function terugblik() {
+  toon(maak(), 'terugblik');
+  wijzig(markeerGezien(staat.gegevens, opvallend(staat.gegevens, staat.nu)));
+}
+
+function watOpvalt(g) {
+  const lijst = opvallend(g, staat.nu);
+  return lijst.length ? `<h2>Wat opvalt</h2>${lijst.map((x) => `<div class="kader"><h3>${esc(x.titel)}</h3><p>${esc(x.tekst)}</p></div>`).join('')}` : '';
+}
+
+// Laat zien dat de app leert, en hoe goed dat gaat.
+function hoeGoed(g) {
+  const { fouten, ernaast, uitleg } = leer(g);
+  if (g.pauze || fouten.length < 3) return '';
+  const raak = fouten.filter((f) => f <= 1).length;
+  const gemiddeld = ernaast.toFixed(1).replace('.', ',').replace(',0', '');
+  return `<h2>Hoe goed de schatting past</h2><p class="inleiding">Nagerekend over je laatste ${fouten.length} cycli: ${raak} keer goed of hooguit één dag ernaast, gemiddeld ${gemiddeld} ${gemiddeld === '1' ? 'dag' : 'dagen'} verschil. De app rekent nu met ${uitleg}, en kijkt na elke menstruatie opnieuw wat het best bij je past.</p>`;
+}
 
 const cijfer = (waarde, wat) => `<div><b>${waarde}</b><span>${wat}</span></div>`;
 
@@ -58,6 +76,7 @@ function maak() {
         <h1 tabindex="-1">Terugblik</h1>
         <p class="inleiding">Na twee menstruaties zie je hier hoe lang je cyclus duurt en wat er terugkomt. Weet je nog wanneer eerdere begonnen? Vul ze dan nu aan.</p>
         <button class="knop" data-doe="aanvullen">Eerdere menstruaties aanvullen</button>
+        ${watOpvalt(g)}
         ${metingen(g)}
       </section>`;
   }
@@ -69,7 +88,8 @@ function maak() {
         ${cijfer(s.duur, 'dagen menstruatie')}
         ${s.aantal > 1 ? cijfer(`${s.kortste}–${s.langste}`, 'kortste en langste') : ''}
       </div>
-      ${valtOp(g) ? '<p class="kader">Je cycli wisselen sterk, of vallen vaker buiten de 21 tot 35 dagen. Dat kan onschuldig zijn, bijvoorbeeld in de eerste jaren of rond de overgang. Maak je je zorgen, overleg dan met je huisarts.</p>' : ''}
+      ${watOpvalt(g)}
+      ${hoeGoed(g)}
       <h2>Je cycli</h2>
       <p class="inleiding">Was een cyclus anders door ziekte of stress? Tik erop, dan telt hij niet mee.</p>
       <div class="cycli">${af.slice(0, 24).map(cyclusrij).join('')}</div>

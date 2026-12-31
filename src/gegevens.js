@@ -79,7 +79,7 @@ const functie = (id) => ALLE_FUNCTIES.find((f) => f.id === id);
 const opgeschoond = (ids) => ALLE_FUNCTIES.filter((f) => f.altijd || ids.includes(f.id)).map((f) => f.id);
 
 export const nieuweGegevens = (ids = []) => ({
-  versie: 1,
+  versie: 2,
   functies: opgeschoond(ids),
   dagen: {},
   eigen: {}, // eigen symptomen, medicijnen en beweging, per functie
@@ -87,7 +87,12 @@ export const nieuweGegevens = (ids = []) => ({
   lopend: null, // begindag van een menstruatie die vanzelf per dag wordt aangevuld
   pauze: false, // geen schattingen tonen
   backup: null, // dag van de laatste back-up
+  gezien: [], // opvallende veranderingen die al onder de aandacht zijn gebracht
 });
+
+// Zet gegevens van een oudere versie van de app om. Versie 2: 'gezien' erbij.
+export const omzetten = (g) => (g?.versie === 1 ? { ...g, versie: 2, gezien: [] } : g);
+
 export const kiesFuncties = (g, ids) => ({ ...g, functies: opgeschoond(ids) });
 export const staatAan = (g, id) => g.functies.includes(id);
 
@@ -154,10 +159,11 @@ function vul(g, nu) {
 export const bijwerken = (g, nu) => (g.lopend && g.lopend <= nu ? vul(g, nu) : g);
 
 // Een teruggezette back-up moet de juiste vorm hebben voordat hij iets vervangt.
-export function controleer(g) {
+export function controleer(oud) {
+  const g = omzetten(oud);
   const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   const goed =
-    object(g) && g.versie === 1 && Array.isArray(g.functies) && Array.isArray(g.uitgesloten) && object(g.eigen) && object(g.dagen) &&
+    object(g) && g.versie === 2 && Array.isArray(g.gezien) && Array.isArray(g.functies) && Array.isArray(g.uitgesloten) && object(g.eigen) && object(g.dagen) &&
     Object.values(g.eigen).every(Array.isArray) &&
     Object.entries(g.dagen).every(([dag, inhoud]) => /^\d{4}-\d\d-\d\d$/.test(dag) && object(inhoud));
   if (!goed) throw new Error('Onbekende vorm van de gegevens.');
