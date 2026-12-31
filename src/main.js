@@ -3,7 +3,7 @@ import './stijl.css';
 import { vandaag } from './datum.js';
 import { bijwerken } from './gegevens.js';
 import * as opslag from './opslag.js';
-import { naar, registreer, staat, toon, wijzig } from './scherm.js';
+import { meld, naar, registreer, staat, toon, wijzig } from './scherm.js';
 import { terugzetten, welkom } from './schermen/begin.js';
 import { dagscherm } from './schermen/dag.js';
 import { instellingen } from './schermen/instellingen.js';
@@ -21,19 +21,49 @@ function start() {
   dagscherm();
 }
 
-registreer({ start, welkom, terugzetten, slot, wissen, gezichtAanzetten, dag: dagscherm, kalender, terugblik, instellingen });
+// Opnieuw inlezen wat er nu echt staat, bijvoorbeeld als een ander venster iets heeft veranderd of gewist.
+async function opnieuw() {
+  if (await opslag.isIngericht()) return slot();
+  staat.gegevens = null;
+  opslag.vergrendel();
+  welkom();
+}
+
+registreer({ start, opnieuw, welkom, terugzetten, slot, wissen, gezichtAanzetten, dag: dagscherm, kalender, terugblik, instellingen });
 
 document.getElementById('balk').addEventListener('click', (e) => {
   const tab = e.target.closest('button')?.dataset.tab;
   if (tab) naar(tab);
 });
 
+// Op de achtergrond is er niets te zien, en na een tijdje gaat de app op slot. Zet de telefoon de app intussen stil,
+// dan gebeurt dat meteen bij terugkomst.
 let verborgenSinds = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) verborgenSinds = Date.now();
-  else if (staat.gegevens && staat.metCode && Date.now() - verborgenSinds > OP_SLOT_NA) slot();
+let klok;
+document.addEventListener('visibilitychange', async () => {
+  document.body.classList.toggle('bedekt', document.hidden);
+  clearTimeout(klok);
+  const opSlot = () => staat.gegevens && staat.metCode && slot();
+  if (document.hidden) {
+    verborgenSinds = Date.now();
+    klok = setTimeout(opSlot, OP_SLOT_NA);
+  } else if (Date.now() - verborgenSinds > OP_SLOT_NA && opSlot()) return;
+  else if (staat.gegevens && !(await opslag.isActueel())) opnieuw();
   else if (staat.gegevens && staat.nu !== vandaag()) start();
 });
+
+// Middernacht terwijl de app open is: eerst de nieuwe dag laten zien, anders komt haar tik bij gisteren terecht.
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!staat.gegevens || staat.nu === vandaag() || document.getElementById('balk').hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    start();
+    meld('Er is een nieuwe dag begonnen. Dit is vandaag.');
+  },
+  true
+);
 
 versiesVolgen().catch(() => {});
 

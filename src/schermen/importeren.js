@@ -91,13 +91,16 @@ const vloedregel = (g) => (x, i) => `
     <select id="vloed-${i}" data-vloed="${esc(x.waarde)}"><option value="">Kies</option>${optiesVan(g, 'bloedverlies').map((o) => `<option value="${o.id}" ${o.id === x.voorstel ? 'selected' : ''}>${o.naam}</option>`).join('')}</select>
   </label>`;
 
+// Overnemen voegt alleen toe; er komt dus iets bij, of er verandert niets.
+const omvang = (g) => Object.values(g.dagen).flatMap(Object.values).flat().length + g.functies.length;
+
 function nakijken(bestanden, terug, verder) {
   const g = staat.gegevens ?? nieuweGegevens();
   const { periodes } = vindMenstruaties(bestanden, staat.nu);
   const symptomen = vindSymptomen(bestanden, g, staat.nu);
   const vloed = vindBloedverlies(bestanden, staat.nu);
   const samen = (p, s, v) => neemBloedverliesOver(neemSymptomenOver(neemOver(g, p, staat.nu), s), vloed, v);
-  const erbij = vloed.some((x) => x.dagen.some((d) => !g.dagen[d]?.bloedverlies)) || JSON.stringify(samen(periodes, symptomen, {})) !== JSON.stringify(g);
+  const erbij = vloed.some((x) => x.dagen.some((d) => !g.dagen[d]?.bloedverlies)) || omvang(samen(periodes, symptomen, {})) > omvang(g);
   const [n, k] = [periodes.length, symptomen.length];
   const wat = [n && hoeveel(n, 'menstruatie', 'menstruaties'), k && hoeveel(k, 'symptoom', 'symptomen')].filter(Boolean).join(' en ') || (vloed.length ? 'Bloedverlies' : '');
   toon(`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FouteCode, maakKluis, ontsleutel, openKluis, versleutel, wijzigCode } from '../src/kluis.js';
+import { FouteCode, maakKluis, ontsleutel, openKluis, versleutel } from '../src/kluis.js';
 
 const GEHEIM = { functies: ['stemming'], dagen: { '2020-01-02': { notitie: 'verzonnen' } } };
 
@@ -28,13 +28,15 @@ describe('kluis', () => {
     expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(false);
   });
 
-  it('houdt de gegevens leesbaar na het wijzigen van de code', async () => {
-    const { kluis, sleutel } = await maakKluis('zomer-regen');
-    const pakket = await versleutel(sleutel, GEHEIM);
-    const nieuw = await wijzigCode(kluis, 'zomer-regen', 'winter-zon');
-    expect(await ontsleutel(await openKluis(nieuw, 'winter-zon'), pakket)).toEqual(GEHEIM);
-    await expect(openKluis(nieuw, 'zomer-regen')).rejects.toBeInstanceOf(FouteCode);
-    await expect(wijzigCode(kluis, 'fout-fout', 'x')).rejects.toBeInstanceOf(FouteCode);
+  it('verraadt met de lengte niet dat er een dag bij kwam', async () => {
+    const { sleutel } = await maakKluis('zomer-regen');
+    const meer = { ...GEHEIM, dagen: { ...GEHEIM.dagen, '2020-01-03': { menstruatie: true } } };
+    expect((await versleutel(sleutel, meer)).data.length).toBe((await versleutel(sleutel, GEHEIM)).data.length);
+  });
+
+  it('weigert een slot dat te makkelijk te kraken is', async () => {
+    const { kluis } = await maakKluis('zomer-regen');
+    await expect(openKluis({ ...kluis, rondes: 1 }, 'zomer-regen')).rejects.toThrow('Onbekend slot');
   });
 
   it('ziet é als hetzelfde teken, hoe het toetsenbord het ook opslaat', async () => {

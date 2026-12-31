@@ -39,7 +39,7 @@ describe('fasen', () => {
     expect(dagenInBeeld(g)[0].dag).toBe(plus('2020-01-01', 56));
     const leeg = { ...nieuweGegevens(), dagen: { '2020-01-01': { stemming: ['blij'] } } };
     expect(dagenInBeeld(leeg)).toMatchObject([{ nr: null, fase: null }]);
-    expect(patroon(dagenInBeeld(leeg), 'stemming', 'blij')).toEqual({ totaal: 1, perDag: {}, vooral: null, laatst: '2020-01-01' });
+    expect(patroon(dagenInBeeld(leeg), 'stemming', 'blij')).toEqual({ totaal: 1, perDag: {}, vooral: null, piek: null, laatst: '2020-01-01' });
   });
 });
 
@@ -49,6 +49,13 @@ describe('inzicht', () => {
     for (const c of [0, 1, 2]) zet(c, 25, { symptomen: ['hoofdpijn'] });
     zet(1, 12, { symptomen: ['hoofdpijn'] });
     expect(patroon(dagenInBeeld(g), 'symptomen', 'hoofdpijn')).toMatchObject({ totaal: 4, vooral: 'ervoor', perDag: { 12: 1, 25: 3 } });
+    // De lopende menstruatie bewijst niets, maar spreekt de uitspraak wel tegen.
+    for (const nr of [1, 2, 3, 4, 5]) zet(3, nr, { symptomen: ['hoofdpijn'] });
+    expect(patroon(dagenInBeeld(g), 'symptomen', 'hoofdpijn').vooral).toBeNull();
+    expect(patroon(dagenInBeeld(g), 'symptomen', 'hoofdpijn').piek).toBe(25);
+    zet(0, 1, { symptomen: ['hoofdpijn'] });
+    zet(1, 1, { symptomen: ['hoofdpijn'] });
+    expect(patroon(dagenInBeeld(g), 'symptomen', 'hoofdpijn').piek).toBeNull();
     for (const nr of [1, 2, 3]) zet(3, nr, { stemming: ['blij'] });
     expect(patroon(dagenInBeeld(g), 'stemming', 'blij').vooral).toBeNull();
   });
@@ -81,6 +88,7 @@ describe('inzicht', () => {
   it('toont het verloop van het bloedverlies, zonder spotting', () => {
     const { g, zet } = maak();
     for (const c of [0, 1]) [['licht'], ['zeer-hevig'], ['gemiddeld'], ['spotting']].forEach((b, i) => zet(c, i + 1, { bloedverlies: b }));
+    expect(verloop(dagenInBeeld(g), STERKTE).hevigst).toBe(2);
     zet(2, 1, { bloedverlies: ['hevig'] });
     expect(verloop(dagenInBeeld(g), STERKTE)).toEqual({
       rij: [{ nr: 1, niveau: 'licht' }, { nr: 2, niveau: 'zeer-hevig' }, { nr: 3, niveau: 'gemiddeld' }],

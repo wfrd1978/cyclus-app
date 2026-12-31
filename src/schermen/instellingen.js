@@ -45,7 +45,7 @@ export async function instellingen() {
     if (!e.target.checked) await opslag.gezichtUit();
     else if (!(await naar('gezichtAanzetten'))) e.target.checked = false;
   });
-  bij('#backup', 'click', () => (staat.metCode ? backup() : backupMetCode()));
+  bij('#backup', 'click', () => (staat.metCode ? backup().catch(() => meld('De back-up lukte niet. Probeer het nog eens.')) : backupMetCode()));
   bij('#terugzetten', 'click', () => naar('terugzetten', instellingen));
   bij('#importeren', 'click', () => importeren(instellingen));
   bij('#opslot', 'click', () => naar('slot'));
@@ -62,7 +62,7 @@ function keuzes() {
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
       <p class="inleiding">Zet je iets uit, dan verdwijnt het uit beeld. Wat je al invulde, blijft bewaard.</p>
       ${keuzelijst(g.functies)}
-      ${eigen.length ? `<h2>Zelf toegevoegd</h2><div class="lijst">${eigen.map((e) => `<div class="keuze"><span><b>${esc(e.naam)}</b><small>${e.functie.naam}</small></span><button class="tekstknop" data-weg="${esc(e.id)}" data-functie="${e.functie.id}" aria-label="${esc(e.naam)} verwijderen">Verwijder</button></div>`).join('')}</div>` : ''}
+      ${eigen.length ? `<h2>Zelf toegevoegd</h2><div class="lijst">${eigen.map((e) => `<div class="keuze"><span><b>${esc(e.naam)}</b><small>${e.functie.naam}</small></span><button class="tekstknop" data-weg="${esc(e.id)}" data-functie="${e.functie.id}" aria-label="${esc(e.naam)} verbergen">Verberg</button></div>`).join('')}</div>` : ''}
     </section>`);
   bij('#terug', 'click', instellingen);
   app.querySelectorAll('fieldset input').forEach((vak) => vak.addEventListener('change', () => wijzig(kiesFuncties(staat.gegevens, aangevinkt()))));
@@ -70,6 +70,8 @@ function keuzes() {
     knop.addEventListener('click', () => {
       wijzig(verbergEigen(staat.gegevens, knop.dataset.functie, knop.dataset.weg));
       knop.closest('.keuze').remove();
+      app.querySelector('h1').focus({ preventScroll: true });
+      meld('Verborgen. Voeg je het later weer toe, dan staat alles er nog.');
     })
   );
 }
@@ -77,8 +79,12 @@ function keuzes() {
 async function backup(eigenCode) {
   const vorige = staat.gegevens;
   // De datum gaat mee in het bestand, zodat ook een teruggezette back-up weet hoe oud hij is.
-  wijzig({ ...vorige, backup: staat.nu });
+  const metDatum = { ...vorige, backup: staat.nu };
+  wijzig(metDatum);
+  // Lukt bewaren niet, dan zou er een oude versie in het bestand komen.
+  await opslag.bewaar(metDatum);
   const gelukt = await deelBestand(await maakBackup(eigenCode), `cyclus-backup-${staat.nu}.json`).catch(() => false);
+  if (!staat.gegevens) return; // Intussen op slot gegaan.
   if (!gelukt) return wijzig({ ...staat.gegevens, backup: vorige.backup });
   await instellingen();
   meld('Je back-up is gemaakt.');
@@ -129,7 +135,7 @@ const codeUitzetten = () =>
 const codeWijzigen = () =>
   codeScherm({
     titel: 'Code wijzigen',
-    uitleg: 'Eerder gemaakte back-ups houden de oude code.',
+    uitleg: 'Je gegevens krijgen ook een nieuw slot. Face ID of vingerafdruk zet je daarna opnieuw aan. Eerder gemaakte back-ups houden de oude code; verwijder ze als iemand die code kent.',
     knop: 'Code wijzigen',
     oud: true,
     nieuw: 'Nieuwe code',

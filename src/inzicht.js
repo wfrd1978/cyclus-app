@@ -10,7 +10,7 @@ const WEEK = 7;
 // is; tot dan, en bij een cyclus die niet meetelt, heeft een dag buiten de menstruatie geen fase.
 export function dagenInBeeld(g) {
   const alle = cycli(g).slice(-CYCLI);
-  const vanaf = alle[0]?.start ?? '';
+  const vanaf = alle.length === CYCLI ? alle[0].start : ''; // Met minder cycli telt alles mee, ook van vóór de eerste.
   return Object.keys(g.dagen)
     .filter((d) => d >= vanaf)
     .sort()
@@ -31,9 +31,14 @@ export function patroon(dagen, functie, keuze) {
   const perDag = {};
   for (const { nr } of mee) if (nr) perDag[nr] = (perDag[nr] ?? 0) + 1;
   // Alleen hele cycli: van een lopende cyclus is tot nu toe alleen de menstruatie bekend, en dat zou scheef trekken.
-  const metFase = mee.filter((x) => x.heel);
-  const vooral = Object.keys(VOORAL).find((f) => metFase.length >= 3 && metFase.filter((x) => x.fase === f).length / metFase.length >= VOORAL[f]) ?? null;
-  return { totaal: mee.length, perDag, vooral, laatst: mee.at(-1)?.dag ?? null };
+  // Maar wat er in de lopende menstruatie gebeurt, mag de uitspraak niet tegenspreken.
+  const [metFase, bekend] = [mee.filter((x) => x.heel), mee.filter((x) => x.fase)];
+  const deel = (rij, f) => rij.filter((x) => x.fase === f).length / rij.length;
+  const vooral = Object.keys(VOORAL).find((f) => metFase.length >= 3 && deel(metFase, f) >= VOORAL[f] && deel(bekend, f) >= VOORAL[f]) ?? null;
+  // Een dag noemen we alleen als hij er echt uitspringt.
+  const [een, twee] = Object.entries(perDag).sort((a, b) => b[1] - a[1]);
+  const piek = een && een[1] >= 3 && een[1] >= 1.5 * (twee?.[1] ?? 0) ? Number(een[0]) : null;
+  return { totaal: mee.length, perDag, vooral, piek, laatst: mee.at(-1)?.dag ?? null };
 }
 
 // Een schaal, zoals energie: per fase hoe vaak elk niveau is gekozen.
@@ -76,7 +81,9 @@ export function verloop(dagen, niveaus) {
   const perDag = new Map();
   for (const x of mee) perDag.set(x.nr, [...(perDag.get(x.nr) ?? []), niveaus.indexOf(x.inhoud.bloedverlies[0])]);
   const rij = [...perDag].sort(([a], [b]) => a - b).map(([nr, w]) => ({ nr, niveau: niveaus[midden(w)], som: w.reduce((a, b) => a + b, 0) / w.length }));
-  const top = Math.max(...rij.map((x) => x.som));
-  const hevigst = rij.filter((x) => x.som === top);
-  return { rij: rij.map(({ nr, niveau }) => ({ nr, niveau })), hevigst: menstruaties > 1 && rij.length > 1 && hevigst.length === 1 ? hevigst[0].nr : null, menstruaties };
+  // Eén keer een zware dag 6 zegt niets over hoe het meestal gaat.
+  const vaker = rij.filter((x) => perDag.get(x.nr).length > 1);
+  const top = Math.max(...vaker.map((x) => x.som));
+  const hevigst = vaker.filter((x) => x.som === top);
+  return { rij: rij.map(({ nr, niveau }) => ({ nr, niveau })), hevigst: vaker.length > 1 && hevigst.length === 1 ? hevigst[0].nr : null, menstruaties };
 }

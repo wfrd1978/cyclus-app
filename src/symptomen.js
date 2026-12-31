@@ -1,5 +1,5 @@
 // Symptomen, stemmingen en bloedverlies uit de export van een andere app: herkennen, vertalen en toevoegen.
-import { kiesFuncties, optiesVan, voegEigenToe, zetWaarde } from './gegevens.js';
+import { kiesFuncties, optiesVan, voegEigenToe } from './gegevens.js';
 import { datumSoort, tabellenVan } from './importeren.js';
 
 const KOLOM = /symptom|klacht|mood|stemming/i;
@@ -12,7 +12,7 @@ const WOORDEN = [
   ['symptomen', 'hoofdpijn', /headache/],
   ['symptomen', 'rugpijn', /back(ache|pain)/],
   ['symptomen', 'borsten', /breast/],
-  ['symptomen', 'spierpijn', /muscle|bodyache/],
+  ['symptomen', 'spierpijn', /muscle|bodyache|legcramp/],
   ['symptomen', 'buikkrampen', /cramp|abdominalpain|stomachache|buikpijn/],
   ['symptomen', 'vermoeid', /fatigue|tired|exhaust/],
   ['symptomen', 'opgeblazen', /bloat/],
@@ -40,7 +40,7 @@ const VERTALING = {
   jointpain: 'Gewrichtspijn', hairloss: 'Haaruitval', dryskin: 'Droge huid', angry: 'Boos', pelvicpain: 'Bekkenpijn', vomiting: 'Overgeven',
 };
 
-const kaal = (t) => t.normalize('NFD').toLowerCase().replace(/[^\p{Ll}]/gu, '');
+const kaal = (t) => t.normalize('NFD').toLowerCase().replace(/[^\p{L}]/gu, '');
 // 'lowerBackPain' en 'lower_back_pain' worden 'Lower back pain'.
 const leesbaar = (t) => {
   const w = t.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
@@ -71,7 +71,7 @@ function plaats(g, bron) {
   }
   const [functie, id] = WOORDEN.find(([, , past]) => past.test(k)) ?? [];
   if (id) return { functie, id, naam: optiesVan(g, functie).find((x) => x.id === id).naam };
-  return { functie: 'symptomen', id: null, naam: (VERTALING[k] ?? leesbaar(bron)).slice(0, 40) };
+  return { functie: 'symptomen', id: null, naam: (VERTALING[k] ?? leesbaar(bron)).slice(0, 40).trim() };
 }
 
 // De tabel met per dag een waarde in een passende kolom; van dubbele tabellen die met de meeste dagen.
@@ -109,16 +109,18 @@ export function vindSymptomen(bestanden, g, nu) {
 // Zet de functie aan, maakt eigen symptomen aan en vult de dagen aan. Wat er al staat, blijft staan.
 export function neemSymptomenOver(g, lijst) {
   let nieuw = g;
+  // Eén kopie vooraf: per waarde alles kopiëren duurt bij jaren aan gegevens te lang.
+  const alles = { ...g.dagen };
   for (const { functie, id, naam, dagen } of lijst) {
     if (!nieuw.functies.includes(functie)) nieuw = kiesFuncties(nieuw, [...nieuw.functies, functie]);
     if (!id) nieuw = voegEigenToe(nieuw, functie, naam);
     const keuze = id ?? optiesVan(nieuw, functie).find((x) => x.naam.toLowerCase() === naam.toLowerCase()).id;
     for (const dag of dagen) {
-      const had = nieuw.dagen[dag]?.[functie] ?? [];
-      if (!had.includes(keuze)) nieuw = zetWaarde(nieuw, dag, functie, [...had, keuze]);
+      const had = alles[dag]?.[functie] ?? [];
+      if (!had.includes(keuze)) alles[dag] = { ...alles[dag], [functie]: [...had, keuze] };
     }
   }
-  return nieuw;
+  return { ...nieuw, dagen: alles };
 }
 
 // ---------- Bloedverlies ----------
@@ -152,10 +154,11 @@ export function vindBloedverlies(bestanden, nu) {
 // 'keuzes': per niveau de sterkte in Cyclus. Verandert niets aan de menstruaties zelf: die komen uit de vorige app.
 export function neemBloedverliesOver(g, niveaus, keuzes) {
   let nieuw = g;
+  const alles = { ...g.dagen };
   for (const { waarde, dagen } of niveaus) {
     if (!keuzes[waarde]) continue;
     if (!nieuw.functies.includes('bloedverlies')) nieuw = kiesFuncties(nieuw, [...nieuw.functies, 'bloedverlies']);
-    for (const dag of dagen) if (!nieuw.dagen[dag]?.bloedverlies) nieuw = zetWaarde(nieuw, dag, 'bloedverlies', [keuzes[waarde]]);
+    for (const dag of dagen) if (!alles[dag]?.bloedverlies) alles[dag] = { ...alles[dag], bloedverlies: [keuzes[waarde]] };
   }
-  return nieuw;
+  return nieuw === g && Object.keys(alles).every((d) => alles[d] === g.dagen[d]) ? g : { ...nieuw, dagen: alles };
 }

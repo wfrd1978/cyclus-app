@@ -52,13 +52,14 @@ describe('Face ID', () => {
   const geheim = new Uint8Array(32).fill(7);
   const pasje = { id: new Uint8Array(4), zout: new Uint8Array(32).fill(1), geheim };
 
-  it('opent met het geheim van de telefoon, ook na een nieuwe code, en niet met een ander', async () => {
+  it('opent met het geheim van de telefoon, niet met een ander, en niet meer na een nieuwe code', async () => {
     await opslag.richtIn('zomer-regen', G);
     await opslag.gezichtAan(pasje);
-    await opslag.nieuweCode('zomer-regen', 'winter-zon');
     opslag.vergrendel();
     expect(await opslag.ontgrendelMetGeheim(geheim)).toEqual(G);
     await expect(opslag.ontgrendelMetGeheim(new Uint8Array(32))).rejects.toBeInstanceOf(FouteCode);
+    await opslag.nieuweCode('zomer-regen', 'winter-zon');
+    expect(await opslag.gezichtSlot()).toBeUndefined();
   });
 
   it('bewaart het geheim niet, en verdwijnt bij het terugzetten van een back-up', async () => {

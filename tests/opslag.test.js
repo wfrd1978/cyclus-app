@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as opslag from '../src/opslag.js';
 import { nieuweGegevens } from '../src/gegevens.js';
-import { FouteCode } from '../src/kluis.js';
+import { FouteCode, ontsleutel, openKluis } from '../src/kluis.js';
 
 beforeEach(() => opslag.wisAlles());
 
@@ -73,6 +73,44 @@ describe('opslag', () => {
     expect(await opslag.ontgrendel('zomer-regen')).toEqual(nieuweGegevens(['slaap']));
     await opslag.bewaar({ ...oud, versie: 2, gezien: ['x'] });
     expect(await opslag.ontgrendel('zomer-regen')).toEqual({ ...nieuweGegevens(['slaap']), gezien: ['x'] });
+  });
+
+  it('sluit de oude code echt buiten: een oude back-up opent niets van na de wijziging', async () => {
+    await opslag.richtIn('zomer-regen', nieuweGegevens());
+    const oud = await opslag.haalPakket();
+    await opslag.gezichtAan({ id: new Uint8Array(4), zout: new Uint8Array(32), geheim: new Uint8Array(32) });
+    const wijziging = opslag.nieuweCode('zomer-regen', 'winter-zon');
+    await opslag.bewaar(nieuweGegevens(['slaap'])); // een tik tijdens het wijzigen
+    await wijziging;
+    const nieuw = await opslag.haalPakket();
+    await expect(ontsleutel(await openKluis(oud.kluis, 'zomer-regen'), nieuw.gegevens)).rejects.toThrow();
+    expect(await opslag.gezichtSlot()).toBeUndefined();
+    opslag.vergrendel();
+    expect((await opslag.ontgrendel('winter-zon')).functies).toContain('slaap');
+  });
+
+  it('geeft een back-up met eigen code ook een eigen sleutel', async () => {
+    await opslag.richtIn(null, nieuweGegevens(['slaap']));
+    const pakket = await opslag.haalPakket('zomer-regen');
+    const sleutel = await openKluis(pakket.kluis, 'zomer-regen');
+    expect((await ontsleutel(sleutel, pakket.gegevens)).functies).toContain('slaap');
+    await expect(ontsleutel(sleutel, (await opslag.haalPakket()).gegevens)).rejects.toThrow();
+  });
+
+  it('overschrijft niets als een ander venster intussen iets heeft bewaard of gewist', async () => {
+    vi.resetModules();
+    const ander = await import('../src/opslag.js');
+    await opslag.richtIn(null, nieuweGegevens());
+    await ander.ontgrendel();
+    await opslag.bewaar(nieuweGegevens(['slaap']));
+    expect(await ander.isActueel()).toBe(false);
+    await expect(ander.bewaar(nieuweGegevens())).rejects.toBeInstanceOf(ander.AnderVenster);
+    expect((await ander.ontgrendel()).functies).toContain('slaap');
+    await ander.bewaar(nieuweGegevens(['stemming']));
+    await opslag.wisAlles();
+    await expect(ander.bewaar(nieuweGegevens())).rejects.toBeInstanceOf(ander.AnderVenster);
+    expect(await opslag.isIngericht()).toBe(false);
+    await opslag.richtIn('zomer-regen', nieuweGegevens());
   });
 
   it('wist echt alles', async () => {

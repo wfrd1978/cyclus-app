@@ -12,17 +12,24 @@ export const esc = (tekst) => String(tekst).replace(/[&<>"']/g, (t) => `&#${t.ch
 export const bij = (plek, soort, doe) => app.querySelector(plek)?.addEventListener(soort, doe);
 export const waarde = (id) => app.querySelector(`#${id}`).value;
 
+// Een ongeldig getal is niet bewaard. Dat zeggen we zodra het scherm verandert, want dan verdwijnt wat ze typte.
+function verlies() {
+  if (staat.gegevens && app.querySelector('[data-getal][aria-invalid="true"]')) meld('Dat getal kon niet kloppen en is niet bewaard.');
+}
+
 // Een nieuw scherm: bovenaan beginnen, en voorleessoftware laten weten dat er iets anders staat.
 export function toon(html, tab = null) {
+  verlies();
   app.innerHTML = html;
   balk.hidden = !tab;
-  balk.querySelectorAll('button').forEach((k) => k.toggleAttribute('aria-current', k.dataset.tab === tab));
+  balk.querySelectorAll('button').forEach((k) => (k.dataset.tab === tab ? k.setAttribute('aria-current', 'page') : k.removeAttribute('aria-current')));
   scrollTo(0, 0);
   app.querySelector('h1')?.focus({ preventScroll: true });
 }
 
 // Hetzelfde scherm bijwerken na een tik: plek en focus blijven waar ze waren.
 export function ververs(html) {
+  verlies();
   const plek = scrollY;
   const sleutel = document.activeElement?.dataset.k;
   app.innerHTML = html;
@@ -44,7 +51,11 @@ export function meld(tekst) {
 export function wijzig(nieuw) {
   if (nieuw === staat.gegevens) return;
   staat.gegevens = nieuw;
-  opslag.bewaar(nieuw).catch(() => meld('Bewaren lukte niet. Probeer het nog eens.'));
+  opslag.bewaar(nieuw).catch(async (fout) => {
+    if (!(fout instanceof opslag.AnderVenster)) return meld('Bewaren lukte niet. Probeer het nog eens.');
+    await naar('opnieuw');
+    meld('Cyclus is ook in een ander venster gebruikt. Je ziet nu het nieuwste; je laatste tik is niet bewaard.');
+  });
 }
 
 export const terugknop = '<button type="button" class="terug" id="terug">Terug</button>';

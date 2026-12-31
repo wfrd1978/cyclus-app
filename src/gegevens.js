@@ -1,7 +1,7 @@
 // Wat de app kan bijhouden, en alle regels voor het wijzigen van de gegevens. Elke functie geeft
 // nieuwe gegevens terug en laat de oude ongemoeid. Eén lijst stuurt het keuzescherm én het invulscherm.
 // Verander nooit een bestaand id: dat staat in de gegevens van gebruiksters.
-import { gebruikelijkeDuur } from './cyclus.js';
+import { gebruikelijkeDuur, periodes } from './cyclus.js';
 import { plus, verschil } from './datum.js';
 
 const o = (id, naam, paar) => ({ id, naam, paar });
@@ -106,6 +106,11 @@ export const staatAan = (g, id) => g.functies.includes(id);
 
 export const optiesVan = (g, id) => [...functie(id).opties, ...(g.eigen[id] ?? []).map((e) => ({ ...e, eigen: true }))];
 
+// Wat ze zelf heeft verborgen, hoort nergens meer in beeld.
+export const zichtbareOpties = (g, id) => optiesVan(g, id).filter((x) => !x.weg);
+// Is er op deze dag meer ingevuld dan menstruatie? Wat uit staat telt niet, want dat ziet ze nergens terug.
+export const meerIngevuld = (g, dag) => Object.keys(g.dagen[dag] ?? {}).some((id) => id !== 'menstruatie' && staatAan(g, id));
+
 export function voegEigenToe(g, id, tekst) {
   const naam = tekst.trim().slice(0, 40);
   const zelfde = optiesVan(g, id).find((x) => x.naam.toLowerCase() === naam.toLowerCase());
@@ -146,35 +151,57 @@ export function zetMenstruatie(g, dag, aan, nu) {
   if (!aan) {
     let uit = zetWaarde(g, dag, 'menstruatie', null);
     if (!uit.dagen[dag]?.bloedverlies?.includes('spotting')) uit = zetWaarde(uit, dag, 'bloedverlies', null);
-    return g.lopend && dag >= g.lopend ? { ...uit, lopend: null } : uit;
+    if (!g.lopend || dag < g.lopend) return uit;
+    // Begon ze toch een dag later, dan loopt de menstruatie vanaf die dag gewoon door.
+    return { ...uit, lopend: dag === g.lopend && heeft(uit, plus(dag, 1)) ? plus(dag, 1) : null };
   }
   // Dichtbij een menstruatie hoort deze dag daarbij; één dag ertussen mag, net als in 'periodes'.
-  if ([-2, -1, 1, 2].some((n) => heeft(g, plus(dag, n)))) return zetWaarde(g, dag, 'menstruatie', true);
+  if ([-2, -1, 1, 2].some((n) => heeft(g, plus(dag, n)))) return hervat(zetWaarde(g, dag, 'menstruatie', true), nu);
   // Een nieuw begin: vul de gebruikelijke duur in, zodat één tik genoeg is.
   // Vult ze een oudere maand aan, dan blijft een menstruatie van nu gewoon meelopen.
-  const nieuw = vul({ ...g, lopend: dag }, nu);
+  const nieuw = vul(zetWaarde({ ...g, lopend: dag }, dag, 'menstruatie', true), dag, nu);
   return { ...nieuw, lopend: nieuw.lopend ?? g.lopend };
 }
 
-function vul(g, nu) {
+// Zet ze vandaag weer aan na een vergissing, dan loopt de menstruatie door tot de gebruikelijke duur.
+function hervat(g, nu) {
+  const { start, eind } = periodes(g).at(-1);
+  return !g.lopend && eind === nu && verschil(start, nu) + 1 < gebruikelijkeDuur(g) ? { ...g, lopend: start } : g;
+}
+
+// Vult aan na de laatste dag die al aan staat, zodat een dag die ze uitzette uit blijft.
+function vul(g, vanaf, nu) {
   const duur = gebruikelijkeDuur(g);
   let nieuw = g;
-  let dag = g.lopend;
-  for (let i = 0; i < duur && dag <= nu; i++, dag = plus(dag, 1)) nieuw = zetWaarde(nieuw, dag, 'menstruatie', true);
+  for (let dag = plus(vanaf, 1); dag <= nu && verschil(g.lopend, dag) < duur; dag = plus(dag, 1)) {
+    if (!g.dagen[dag]?.bloedverlies?.includes('spotting')) nieuw = zetWaarde(nieuw, dag, 'menstruatie', true);
+  }
   return { ...nieuw, lopend: verschil(g.lopend, nu) + 1 < duur ? g.lopend : null };
 }
 
 // Bij het openen op een nieuwe dag: een lopende menstruatie schuift vanzelf mee.
-export const bijwerken = (g, nu) => (g.lopend && g.lopend <= nu ? vul(g, nu) : g);
+export const bijwerken = (g, nu) => (g.lopend && g.lopend <= nu ? vul(g, periodes(g).findLast((p) => p.eind >= g.lopend)?.eind ?? g.lopend, nu) : g);
 
-// Een teruggezette back-up moet de juiste vorm hebben voordat hij iets vervangt.
+// Een teruggezette back-up moet helemaal kloppen voordat hij iets vervangt: ook de datums, en de soort van elke waarde.
 export function controleer(oud) {
   const g = omzetten(oud);
   const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const tekst = (x) => typeof x === 'string';
+  const teksten = (x) => Array.isArray(x) && x.every(tekst);
+  const datum = (x) => tekst(x) && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x)) && plus(x, 0) === x;
+  const past = (id, w) => {
+    const f = ALLE_FUNCTIES.find((x) => x.id === id);
+    if (id === 'menstruatie') return w === true;
+    if (f?.getal) return Number.isFinite(w) && w >= f.getal.van && w <= f.getal.tot;
+    if (f?.tekst) return tekst(w);
+    return Boolean(f?.opties) && teksten(w);
+  };
   const goed =
-    object(g) && g.versie === 3 && Object.hasOwn(WEERGAVEN, g.weergave) && Array.isArray(g.gezien) && Array.isArray(g.functies) && Array.isArray(g.uitgesloten) && object(g.eigen) && object(g.dagen) &&
-    Object.values(g.eigen).every(Array.isArray) &&
-    Object.entries(g.dagen).every(([dag, inhoud]) => /^\d{4}-\d\d-\d\d$/.test(dag) && object(inhoud));
+    object(g) && g.versie === 3 && tekst(g.weergave) && Object.hasOwn(WEERGAVEN, g.weergave) && typeof g.pauze === 'boolean' &&
+    teksten(g.gezien) && teksten(g.functies) && Array.isArray(g.uitgesloten) && g.uitgesloten.every(datum) &&
+    [g.lopend, g.backup].every((d) => d === null || datum(d)) && object(g.eigen) && object(g.dagen) &&
+    Object.entries(g.eigen).every(([id, lijst]) => ALLE_FUNCTIES.find((f) => f.id === id)?.eigen && Array.isArray(lijst) && lijst.every((e) => object(e) && tekst(e.id) && tekst(e.naam))) &&
+    Object.entries(g.dagen).every(([dag, inhoud]) => datum(dag) && object(inhoud) && Object.entries(inhoud).every(([id, w]) => past(id, w)));
   if (!goed) throw new Error('Onbekende vorm van de gegevens.');
   return kiesFuncties(g, g.functies);
 }

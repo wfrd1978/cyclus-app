@@ -1,9 +1,10 @@
 // De versleuteling. Een willekeurige sleutel versleutelt de gegevens. Die sleutel zit achter een slot
 // dat opengaat met de toegangscode, en als ze dat wil ook achter een tweede slot voor Face ID.
 // Zonder toegangscode gaat het slot open met een sleutel die de browser op dit toestel bewaart en niet als tekst afgeeft.
-// Bij een nieuwe code hoeft zo alleen het slot te veranderen, niet alle gegevens.
+// Bij een andere code komt er ook een nieuwe sleutel: een oude back-up met de oude code opent dan niets nieuws.
 const RONDES = 600_000;
 const MAX_RONDES = 5_000_000;
+const BLOK = 16_384; // De lengte van het pakket verraadt zo hooguit ongeveer hoeveel er is ingevuld.
 
 export class FouteCode extends Error {}
 
@@ -44,7 +45,7 @@ async function kluisZonderCode(sleutel) {
 }
 
 // Zonder code (null) blijft het slot op dit toestel vanzelf open gaan.
-export async function kluisVoor(sleutel, code) {
+async function kluisVoor(sleutel, code) {
   if (code === null) return kluisZonderCode(sleutel);
   const zout = willekeurig(16);
   return { versie: 1, rondes: RONDES, zout, ...(await opSlot(sleutel, await uitCode(code, zout, RONDES))) };
@@ -57,11 +58,9 @@ export async function maakKluis(code) {
 
 export async function openKluis(kluis, code) {
   if (kluis.toestel) return vanSlot(kluis, kluis.toestel);
-  if (!(kluis.rondes > 0 && kluis.rondes <= MAX_RONDES)) throw new Error('Onbekend slot.');
+  if (!(kluis.rondes >= RONDES && kluis.rondes <= MAX_RONDES)) throw new Error('Onbekend slot.');
   return vanSlot(kluis, await uitCode(code, kluis.zout, kluis.rondes));
 }
-
-export const wijzigCode = async (kluis, oud, nieuw) => kluisVoor(await openKluis(kluis, oud), nieuw);
 
 export async function slotMetGeheim(sleutel, geheim, zout) {
   return opSlot(sleutel, await uitGeheim(geheim, zout));
@@ -72,7 +71,10 @@ export async function openMetGeheim(slot, geheim) {
 
 export async function versleutel(sleutel, inhoud) {
   const iv = willekeurig(12);
-  const tekst = new TextEncoder().encode(JSON.stringify(inhoud));
+  const kaal = new TextEncoder().encode(JSON.stringify(inhoud));
+  // Aangevuld met spaties; die slaat het lezen vanzelf over.
+  const tekst = new Uint8Array(Math.ceil(kaal.length / BLOK) * BLOK).fill(0x20);
+  tekst.set(kaal);
   return { iv, data: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, sleutel, tekst)) };
 }
 

@@ -1,11 +1,12 @@
 // Het hoofdscherm: waar je in je cyclus zit, en alles van één dag invullen. Elke tik wordt meteen bewaard.
-import { menstruatieknop, periodes, ringVan, schatting, toestand } from '../cyclus.js';
+import { cycli, gebruikelijkeDuur, menstruatieknop, periodes, ringVan, schatting, toestand } from '../cyclus.js';
 import { plus, schrijf, verschil, weekdag } from '../datum.js';
-import { ALLE_FUNCTIES, kies, optiesVan, staatAan, voegEigenToe, zetMenstruatie, zetWaarde } from '../gegevens.js';
+import { ALLE_FUNCTIES, kies, meerIngevuld, optiesVan, staatAan, voegEigenToe, zetWaarde } from '../gegevens.js';
 import { opvallend } from '../opvallend.js';
 import * as opslag from '../opslag.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
 import { ring, teken } from '../tekens.js';
+import { wisselMenstruatie } from './menstruatie.js';
 
 const EERST = 8; // Zoveel keuzes meteen in beeld; de rest achter 'Meer'.
 const BACKUP_NA = 30;
@@ -52,16 +53,19 @@ function held(g) {
   if (isNu && s && t.nog >= 0) {
     const [van, tot] = [plus(s.volgende, -s.marge), plus(s.volgende, s.marge)];
     regels.push(`Volgende menstruatie tussen ${schrijf(van, { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
-    if (!s.aantal) regels.push('Uitgaand van 28 dagen. Na een volle cyclus volgt de app die van jou.');
+    if (!s.aantal) regels.push(`Uitgaand van 28 dagen. ${cycli(g).length > 1 ? 'Je cycli zijn te kort, te lang of uitgezet om mee te rekenen.' : 'Na een volle cyclus volgt de app die van jou.'}`);
   }
   if (soort === 'vruchtbaar') regels.unshift('Naar schatting vruchtbaar. Geen anticonceptie.');
 
   const bloedt = soort === 'menstruatie';
+  if (bloedt && isNu && g.lopend) regels.push(`De app vult je gebruikelijke ${gebruikelijkeDuur(g)} dagen vanzelf in.`);
+  const { stippen } = ringVan(g, dag, nu);
+  if (soort !== 'vruchtbaar' && stippen.some((x) => x.soort === 'vrucht')) regels.push('Groen: geschat vruchtbaar. Geen anticonceptie.');
   const knop = menstruatieknop(g, dag, nu);
 
   return `
     <div class="held" data-soort="${soort}">
-      ${ring(ringVan(g, dag, nu).stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p><p class="ring-onder">${onder}</p>`)}
+      ${ring(stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p><p class="ring-onder">${onder}</p>`)}
       ${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}
       <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${knop.doe}" data-k="begin">${knop.tekst}</button>
     </div>`;
@@ -74,8 +78,8 @@ function week(g) {
   return `<div class="week">${Array.from({ length: 7 }, (_, i) => plus(eind, i - 6))
     .map((d) => {
       const inhoud = g.dagen[d];
-      return `<button data-dag="${d}" data-k="${d}" ${d === dag ? 'aria-current="date"' : ''} aria-label="${schrijf(d)}">
-        <small>${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'][weekdag(d)]}</small><b>${Number(d.slice(8))}</b><i class="${inhoud?.menstruatie ? 'rood' : inhoud ? 'iets' : ''}"></i>
+      return `<button data-dag="${d}" data-k="${d}" ${d === dag ? 'aria-current="date"' : ''} aria-label="${schrijf(d)}${inhoud?.menstruatie ? ', menstruatie' : meerIngevuld(g, d) ? ', ingevuld' : ''}">
+        <small>${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'][weekdag(d)]}</small><b>${Number(d.slice(8))}</b><i class="${inhoud?.menstruatie ? 'rood' : meerIngevuld(g, d) ? 'iets' : ''}"></i>
       </button>`;
     })
     .join('')}</div>`;
@@ -105,7 +109,7 @@ function vraag(g, f) {
   if (f.eigen && !meer) meer = `<button class="chip rand" data-eigen="${f.id}">Zelf toevoegen</button>`;
   const knoppen = opties.map((x, i) => {
     const vast = `data-functie="${f.id}" data-keuze="${esc(x.id)}" data-k="${f.id}-${esc(x.id)}" aria-pressed="${aan.includes(x.id)}"`;
-    return f.vorm ? `<button class="plaatje" ${vast}>${teken(f.vorm, x, i)}<span>${x.naam}</span></button>` : `<button class="chip" ${vast}>${esc(x.naam)}</button>`;
+    return f.vorm ? `<button class="plaatje" ${vast}>${teken(f.vorm, x, i)}<span>${esc(x.naam)}</span></button>` : `<button class="chip" ${vast}>${esc(x.naam)}</button>`;
   });
   return `<div class="vraag" role="group" aria-labelledby="k-${f.id}"${f.hulp ? ` aria-describedby="u-${f.id}"` : ''}><h2 id="k-${f.id}">${f.naam}</h2><div class="${f.vorm ? `plaatjes n${opties.length}` : 'chips'}">${knoppen.join('')}${meer}</div>${f.hulp ? `<p class="hulp" id="u-${f.id}">${f.hulp}</p>` : ''}</div>`;
 }
@@ -157,8 +161,8 @@ function maak() {
 // ---------- Tikken en typen: één luisteraar voor het hele scherm ----------
 
 const doen = {
-  begin: () => wijzig(zetMenstruatie(staat.gegevens, dag, true, staat.nu)),
-  stop: () => wijzig(zetMenstruatie(staat.gegevens, dag, false, staat.nu)),
+  begin: () => wisselMenstruatie(dag, true),
+  stop: () => wisselMenstruatie(dag, false),
   kalender: () => naar('kalender', true),
   instellingen: () => naar('instellingen'),
   backup: () => naar('instellingen'),
@@ -196,7 +200,9 @@ app.addEventListener('click', (e) => {
     dag = knop.dataset.dag;
     nogeens();
   } else if (keuze) {
+    const was = staat.gegevens.dagen[dag]?.menstruatie;
     wijzig(kies(staat.gegevens, dag, functie, keuze, staat.nu));
+    if (was && !staat.gegevens.dagen[dag]?.menstruatie) meld('Deze dag telt nu niet meer als menstruatie.');
     nogeens();
   } else if (stap) tel(functieVan(functie), Number(stap));
   else if (meer) {
@@ -227,8 +233,8 @@ app.addEventListener('input', (e) => {
     const w = Number(ruw);
     const goed = ruw === '' || (w >= f.getal.van && w <= f.getal.tot);
     e.target.setAttribute('aria-invalid', String(!goed));
-    // Halverwege het typen is een getal vaak nog ongeldig: dan staat er even niets.
-    wijzig(zetWaarde(staat.gegevens, dag, getal, goed && ruw !== '' ? Number(w.toFixed(f.getal.cijfers)) : null));
+    // Halverwege het typen is een getal vaak nog ongeldig: dan blijft staan wat er stond.
+    if (goed) wijzig(zetWaarde(staat.gegevens, dag, getal, ruw === '' ? null : Number(w.toFixed(f.getal.cijfers))));
   }
 });
 
@@ -245,5 +251,6 @@ function eigenInvoeren(knop, id) {
     // Meteen aanzetten: daarvoor voegde ze het toe.
     wijzig(g.dagen[dag]?.[id]?.includes(optie.id) ? g : kies(g, dag, id, optie.id, staat.nu));
     nogeens();
+    app.querySelector(`[data-k="${CSS.escape(`${id}-${optie.id}`)}"]`)?.focus({ preventScroll: true });
   });
 }

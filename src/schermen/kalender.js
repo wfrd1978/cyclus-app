@@ -1,8 +1,9 @@
 // De kalender: terugkijken, vooruitkijken, en in één keer eerdere menstruaties aanvullen.
 import { schatting } from '../cyclus.js';
 import { dagenInMaand, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
-import { staatAan, zetMenstruatie } from '../gegevens.js';
-import { app, naar, staat, toon, ververs, wijzig } from '../scherm.js';
+import { meerIngevuld, staatAan } from '../gegevens.js';
+import { app, naar, staat, toon, ververs } from '../scherm.js';
+import { wisselMenstruatie } from './menstruatie.js';
 
 let aanvullen = false;
 let maandenTerug = 12;
@@ -36,9 +37,9 @@ function maak() {
       const soort = soortVan(d);
       const groep = groepVan(soort);
       const klassen = [soort, groep && groepVan(soortVan(plus(d, -1))) !== groep ? 'begin' : '', groep && groepVan(soortVan(plus(d, 1))) !== groep ? 'eind' : '', d === staat.nu ? 'vandaag' : ''];
-      const meer = Object.keys(g.dagen[d] ?? {}).some((x) => x !== 'menstruatie');
+      const meer = meerIngevuld(g, d);
       const plek = i === 0 ? ` data-plek="${weekdag(d)}"` : '';
-      return `<button class="${klassen.filter(Boolean).join(' ')}" data-kalenderdag="${d}" data-k="${d}"${plek} ${d > staat.nu ? 'disabled' : ''} aria-label="${schrijf(d)}${naamVan[soort]}">${i + 1}${meer ? '<i></i>' : ''}</button>`;
+      return `<button class="${klassen.filter(Boolean).join(' ')}" data-kalenderdag="${d}" data-k="${d}"${plek} ${d > staat.nu ? 'disabled' : ''} aria-label="${schrijf(d)}${naamVan[soort]}${meer ? ', meer ingevuld' : ''}">${i + 1}${meer ? '<i></i>' : ''}</button>`;
     });
     return `<section class="maand ${m === nu ? 'nu' : ''}"><h2>${schrijf(eerste, { month: 'long', year: 'numeric' })}</h2><div class="rooster">${vakjes.join('')}</div></section>`;
   };
@@ -53,7 +54,7 @@ function maak() {
       </header>
       <button class="tekstknop" data-eerder data-k="eerder">Eerdere maanden</button>
       ${Array.from({ length: maandenTerug + 4 }, (_, i) => eenMaand(plusMaand(nu, i - maandenTerug))).join('')}
-      ${aanvullen ? '' : `<ul class="legenda"><li class="men">Menstruatie</li><li class="straks">Verwacht</li>${vruchtbaar ? '<li class="vrucht">Vruchtbaar, geschat</li><li class="eisprong">Eisprong, geschat</li>' : ''}<li class="ingevuld">Meer ingevuld</li></ul>`}
+      ${aanvullen ? '' : `<ul class="legenda"><li class="men">Menstruatie</li><li class="straks">Verwacht</li>${vruchtbaar ? '<li class="vrucht">Vruchtbaar, geschat</li><li class="eisprong">Eisprong, geschat</li><li class="let">Geen anticonceptie</li>' : ''}<li class="ingevuld">Meer ingevuld</li></ul>`}
     </section>`;
 }
 
@@ -62,7 +63,7 @@ app.addEventListener('click', (e) => {
   if (!knop) return;
   const d = knop.dataset.kalenderdag;
   if (d && !aanvullen) return naar('dag', d);
-  if (d) wijzig(zetMenstruatie(staat.gegevens, d, !staat.gegevens.dagen[d]?.menstruatie, staat.nu));
+  if (d) wisselMenstruatie(d, !staat.gegevens.dagen[d]?.menstruatie);
   else if ('aanvullen' in knop.dataset) aanvullen = !aanvullen;
   else {
     // Nieuwe maanden komen erboven; de maand waar ze was blijft in beeld.

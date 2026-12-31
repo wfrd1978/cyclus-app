@@ -1,5 +1,6 @@
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { plus } from '../src/datum.js';
 import { nieuweGegevens, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
 import { beschrijving, neemOver, vindMenstruaties } from '../src/importeren.js';
 import { neemBloedverliesOver, neemSymptomenOver, vindBloedverlies, vindSymptomen } from '../src/symptomen.js';
@@ -199,6 +200,24 @@ describe('symptomen vinden', () => {
     expect(met(1, 5)).toEqual(['', '']);
   });
 
+  it('kan een lange naam met een spatie op de grens aan, en houdt andere schriften uit elkaar', () => {
+    const lang = 'Pijn in mijn linkerbeen na een hele dag werken op kantoor';
+    const lijst = vindSymptomen([bestand([dag(20200428, `${lang},疲れ,頭痛,Leg cramps`)])], nieuweGegevens(), V);
+    expect(lijst).toHaveLength(4);
+    expect(lijst.find((x) => x.id)).toMatchObject({ id: 'spierpijn' });
+    expect(neemSymptomenOver(nieuweGegevens(), lijst).dagen['2020-04-28'].symptomen).toHaveLength(4);
+  });
+
+  it('neemt vijftien jaar aan dagen vlot over, zonder de oude gegevens te veranderen', () => {
+    const g = nieuweGegevens();
+    const dagen = Array.from({ length: 5500 }, (_, i) => plus('2005-01-01', i));
+    const begin = performance.now();
+    const na = neemSymptomenOver(g, [{ functie: 'symptomen', id: 'hoofdpijn', naam: 'Hoofdpijn', dagen }, { functie: 'symptomen', id: 'trek', naam: 'Veel trek', dagen }]);
+    expect(performance.now() - begin).toBeLessThan(1000);
+    expect(na.dagen['2005-01-01']).toEqual({ symptomen: ['hoofdpijn', 'trek'] });
+    expect(g.dagen).toEqual({});
+  });
+
   it('gebruikt de lijst met begin en einde, niet de losse dagen met bloedverlies', () => {
     const cycli = { naam: 'cyclesData_device.json', tekst: '{"cycleList":[{"cycleStartDate":20200428,"cycleEndDate":20200502}]}' };
     const los = bestand([dag(20200428, '', { flow: 2 }), dag(20200430, '', { flow: 1 }), dag(20200502, '', { flow: 1 })]);
@@ -241,6 +260,13 @@ describe('anonieme beschrijving', () => {
     const geheim = beschrijving([{ naam: 'u.json', tekst: '{"backupPassword":"zon123!","backupEmail":"a@b.nl","userPassword":""}' }]);
     expect(geheim).not.toMatch(/[!@]|999/);
     expect(beschrijving([{ naam: 'x.json', tekst: '[{"a":1,"b":[]},{"b":[{"c":"Geheim"}]}]' }])).toContain('{ a: 9, b: [{ c: "aaa" }] }');
+    const namen = beschrijving([
+      { naam: 'Jansen miskraam.csv', tekst: 'Miskraam mei,jane@voorbeeld.nl\n2020-04-28,x' },
+      { naam: 'x.json', tekst: '{"Jansen":1,"zwanger geweest":2,"cycleStartDate":20200428,"pStartedToday":1}' },
+    ]);
+    expect(namen).not.toMatch(/Jansen|miskraam|mei|jane|voorbeeld|zwanger|geweest/i);
+    expect(namen).toContain('cycleStartDate: 99999999');
+    expect(namen).toContain('pStartedToday');
     expect(tekst).not.toMatch(/Geheim|Jansen|Verdrietig|2020|04-28|: 7/i);
   });
 });

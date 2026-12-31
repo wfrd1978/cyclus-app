@@ -1,7 +1,7 @@
 // Terugblik: hoe lang je cycli zijn, wat wanneer terugkomt, en een overzicht om te delen.
 import { cycli, leer, samenvatting } from '../cyclus.js';
 import { dagenInMaand, kort, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
-import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN } from '../gegevens.js';
+import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN, zichtbareOpties } from '../gegevens.js';
 import { dagenInBeeld, FASEN, gemiddeldPerFase, patroon, perFase, verloop, wijktAf } from '../inzicht.js';
 import { markeerGezien, opvallend } from '../opvallend.js';
 import { app, esc, meld, naar, staat, toon, ververs, wijzig } from '../scherm.js';
@@ -43,8 +43,8 @@ const cijfer = (waarde, wat) => `<div><b>${waarde}</b><span>${wat}</span></div>`
 function cyclusrij(c) {
   const stralen = Array.from({ length: Math.min(c.lengte, 60) }, (_, i) => (i < c.duur ? 4.2 : 2.6));
   return `
-    <button class="cyclus" data-cyclus="${c.start}" data-k="${c.start}" aria-pressed="${!c.uitgesloten}" aria-label="Cyclus vanaf ${schrijf(c.start)}: ${c.lengte} dagen, waarvan ${c.duur} dagen menstruatie">
-      <span>${kort(c.start)}</span><b>${c.lengte} dagen</b>
+    <button class="cyclus" data-cyclus="${c.start}" data-k="${c.start}" aria-pressed="${!c.uitgesloten}" aria-label="Cyclus vanaf ${schrijf(c.start)}: ${c.lengte} dagen, waarvan ${c.duur} dagen menstruatie${c.uitgesloten ? ', telt niet mee' : ''}">
+      <span>${kort(c.start)}${c.uitgesloten ? ', telt niet mee' : ''}</span><b>${c.lengte} dagen</b>
       ${stippenrij(stralen, (i) => (i < c.duur ? 'rood' : 'rust'))}
     </button>`;
 }
@@ -81,7 +81,7 @@ function kalenderweergave(g) {
   // Alleen wat in deze maanden is ingevuld, het meeste vooraan.
   const dagen = Object.keys(g.dagen).filter((d) => maand(d) >= eerste);
   const keuzes = PATRONEN.filter((id) => staatAan(g, id))
-    .flatMap((id) => optiesVan(g, id).map((x) => ({ sleutel: `${id}:${x.id}`, naam: x.naam, op: new Set(dagen.filter((d) => g.dagen[d][id]?.includes(x.id))) })))
+    .flatMap((id) => zichtbareOpties(g, id).map((x) => ({ sleutel: `${id}:${x.id}`, naam: x.naam, op: new Set(dagen.filter((d) => g.dagen[d][id]?.includes(x.id))) })))
     .filter((x) => x.op.size)
     .sort((a, b) => b.op.size - a.op.size)
     .slice(0, 12);
@@ -114,9 +114,9 @@ function jeCycli(g, af, s) {
 
 const DEEL = { tijdens: 'tijdens je menstruatie', tussen: 'tussen je menstruaties in', ervoor: 'in de week voor je menstruatie' };
 const ANDERS = {
-  energie: (deel, hoger) => `Je energie is ${deel} meestal ${hoger ? 'hoger' : 'lager'} dan op andere dagen.`,
-  slaap: (deel, hoger) => `Je slaapt ${deel} meestal ${hoger ? 'beter' : 'slechter'} dan op andere dagen.`,
-  zin: (deel, hoger) => `Je hebt ${deel} meestal ${hoger ? 'meer' : 'minder'} zin in seks dan op andere dagen.`,
+  energie: (deel, hoger) => `Je energie is ${deel} gemiddeld ${hoger ? 'hoger' : 'lager'} dan op andere dagen.`,
+  slaap: (deel, hoger) => `Je slaapt ${deel} gemiddeld ${hoger ? 'beter' : 'slechter'} dan op andere dagen.`,
+  zin: (deel, hoger) => `Je hebt ${deel} gemiddeld ${hoger ? 'meer' : 'minder'} zin in seks dan op andere dagen.`,
 };
 const NOTITIES = 5;
 const dagen = (n) => `${n} ${n === 1 ? 'dag' : 'dagen'}`;
@@ -124,16 +124,18 @@ const metJaar = (d) => schrijf(d, { day: 'numeric', month: 'short', year: 'numer
 
 // Per keuze een rij stippen: van dag 1 van de cyclus tot de laatste.
 function keuzes(g, f, beeld, lengte) {
-  const alle = optiesVan(g, f.id).map((x) => ({ naam: x.naam, ...patroon(beeld, f.id, x.id) })).filter((p) => p.totaal).sort((a, b) => b.totaal - a.totaal);
+  const alle = zichtbareOpties(g, f.id).map((x) => ({ naam: x.naam, ...patroon(beeld, f.id, x.id) })).filter((p) => p.totaal).sort((a, b) => b.totaal - a.totaal);
+  // Komt iets ook na de gebruikelijke lengte voor, dan loopt de rij door.
+  const lang = Math.max(28, lengte, ...alle.flatMap((p) => Object.keys(p.perDag).map(Number)).filter((nr) => nr <= 60));
   const rijen = alle.map((p) => {
     const nrs = Object.keys(p.perDag);
     const hoogste = Math.max(...Object.values(p.perDag));
-    const piek = hoogste > 1 && nrs.filter((d) => p.perDag[d] === hoogste).length === 1 ? nrs.find((d) => p.perDag[d] === hoogste) : null;
-    const wanneer = p.vooral ? `vooral ${DEEL[p.vooral]}` : piek ? `het vaakst op dag ${piek}` : `laatst op ${metJaar(p.laatst)}`;
-    const stralen = Array.from({ length: Math.max(lengte, 28) }, (_, i) => (p.perDag[i + 1] ? 2.4 + (p.perDag[i + 1] / hoogste) * 2.4 : 1.1));
+    const wanneer = p.vooral ? `vooral ${DEEL[p.vooral]}` : p.piek ? `het vaakst op dag ${p.piek}` : `laatst op ${metJaar(p.laatst)}`;
+    const stralen = Array.from({ length: lang }, (_, i) => (p.perDag[i + 1] ? 2.4 + (p.perDag[i + 1] / hoogste) * 2.4 : 1.1));
     return `<li><b>${esc(p.naam)}</b><span>${dagen(p.totaal)}, ${wanneer}</span>${nrs.length ? stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust')) : ''}</li>`;
   });
   const uitleg = alle.some((p) => Object.keys(p.perDag).length) ? '<p class="inleiding">Links dag 1 van je cyclus, rechts de laatste dag. Hoe groter de stip, hoe vaker.</p>' : '';
+  if (!alle.length) return '<p class="inleiding">Wat hier stond, heb je verborgen.</p>';
   return `${uitleg}<ul class="patronen">${rijen.join('')}</ul>`;
 }
 
@@ -234,11 +236,11 @@ function maak() {
     </section>`;
 }
 
-export function overzicht(g) {
+function overzicht(g) {
   const alle = cycli(g).slice(-12);
   const s = samenvatting(g);
   const vanaf = alle[0]?.start ?? '';
-  const telling = optiesVan(g, 'symptomen')
+  const telling = zichtbareOpties(g, 'symptomen')
     .map((x) => [x.naam, Object.keys(g.dagen).filter((d) => d >= vanaf && g.dagen[d].symptomen?.includes(x.id)).length])
     .filter(([, n]) => n)
     .sort((a, b) => b[1] - a[1]);

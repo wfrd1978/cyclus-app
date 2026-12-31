@@ -2,7 +2,7 @@
 // grenzen (volgens FIGO is een menstruatie van meer dan 8 dagen lang). Het blijft een signaal, geen oordeel.
 import { cycli, midden, schatting, valtOp } from './cyclus.js';
 import { plus, verschil } from './datum.js';
-import { optiesVan, staatAan } from './gegevens.js';
+import { zichtbareOpties, staatAan } from './gegevens.js';
 
 const HUISARTS = 'Maak je je zorgen, overleg dan met je huisarts.';
 const VERGELIJK = 6;
@@ -94,7 +94,7 @@ function overKlachten(g, alle, nu) {
   if (tussen) uit.push({ id: `tussen-${tussen.start}`, titel: 'Bloedverlies tussendoor', tekst: `${wanneer(tussen)} Komt dit vaker terug, overleg dan met je huisarts.` });
   const hevig = zoek('bloedverlies', (v) => v.dagen.filter((x) => x.bloedverlies?.some((b) => b === 'hevig' || b === 'zeer-hevig')).length, 2, 2);
   if (hevig) uit.push({ id: `hevig-${hevig.start}`, titel: 'Heviger bloedverlies', tekst: `${wanneer(hevig)} ${HUISARTS}` });
-  const klachten = optiesVan(g, 'symptomen')
+  const klachten = zichtbareOpties(g, 'symptomen')
     .map((x) => ({ naam: x.naam, id: x.id, r: zoek('symptomen', (v) => v.dagen.filter((y) => y.symptomen?.includes(x.id)).length, 3, 3) }))
     .filter((x) => x.r)
     .sort((a, b) => b.r.n - b.r.was - (a.r.n - a.r.was))

@@ -77,3 +77,33 @@ describe('controle van teruggezette gegevens', () => {
     for (const fout of [null, {}, { ...g, versie: 99 }, { ...g, dagen: { '<b>': {} } }, { ...g, functies: 'x' }]) expect(() => controleer(fout)).toThrow();
   });
 });
+
+describe('een back-up controleren', () => {
+  const met = (extra) => () => controleer({ ...nieuweGegevens(), ...extra });
+  it('weigert onmogelijke datums, verkeerde waarden en eigen keuzes op een vreemde plek', () => {
+    expect(met({ dagen: { '2020-02-29': { menstruatie: true, temperatuur: 36.5, symptomen: ['hoofdpijn'], notities: 'x' } } })).not.toThrow();
+    for (const dagen of [{ '2020-13-45': {} }, { '2019-02-29': {} }, { [D]: { temperatuur: '36' } }, { [D]: { symptomen: 'x' } }, { [D]: { vreemd: 1 } }]) expect(met({ dagen })).toThrow();
+    for (const eigen of [{ stemming: [{ id: 'a', naam: '<b>' }] }, { symptomen: [{ id: 'a', naam: 3 }] }]) expect(met({ eigen })).toThrow();
+    for (const extra of [{ lopend: 'x' }, { uitgesloten: ['2020-99-01'] }, { pauze: 'ja' }]) expect(met(extra)).toThrow();
+  });
+});
+
+describe('een lopende menstruatie verbeteren', () => {
+  const D3 = '2020-01-04';
+  const aan = (g) => Object.keys(g.dagen).filter((d) => g.dagen[d].menstruatie);
+  it('loopt door als ze een dag later begon', () => {
+    let g = zetMenstruatie(nieuweGegevens(), D, true, '2020-01-03');
+    g = bijwerken(zetMenstruatie(g, D, false, '2020-01-03'), D3);
+    expect(aan(g)).toEqual(['2020-01-03', D3]);
+  });
+  it('loopt weer door na stoppen en terugzetten', () => {
+    let g = zetMenstruatie(nieuweGegevens(), D, true, '2020-01-03');
+    g = zetMenstruatie(zetMenstruatie(g, '2020-01-03', false, '2020-01-03'), '2020-01-03', true, '2020-01-03');
+    expect(aan(bijwerken(g, D3))).toEqual([D, '2020-01-03', D3]);
+  });
+  it('laat een dag die ze uitzette uit, en vult geen spotting over', () => {
+    let g = zetMenstruatie(nieuweGegevens(), D, true, D);
+    g = { ...g, dagen: { ...g.dagen, '2020-01-03': { bloedverlies: ['spotting'] } } };
+    expect(aan(bijwerken(g, D3))).toEqual([D, D3]);
+  });
+});

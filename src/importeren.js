@@ -2,7 +2,6 @@
 // beschreven. Daarom: zoeken naar herkenbare kolommen, bij twijfel niets doen, en altijd eerst laten zien.
 import { gebruikelijkeDuur } from './cyclus.js';
 import { plus, vandaag, verschil } from './datum.js';
-import { zetWaarde } from './gegevens.js';
 
 // My Calendar levert alles dubbel: van het toestel en uit de laatste back-up. Bij gelijke stand telt het toestel.
 const toestelEerst = (bestanden) => [...bestanden].sort((a, b) => /_device\./.test(b.naam) - /_device\./.test(a.naam));
@@ -166,10 +165,10 @@ export function vindMenstruaties(bestanden, nu) {
 
 export function neemOver(g, periodes, nu) {
   const duur = gebruikelijkeDuur(g);
-  let nieuw = g;
+  let nieuw = { ...g, dagen: { ...g.dagen } };
   for (const { start, eind } of periodes) {
     const tot = eind ?? plus(start, duur - 1);
-    for (let d = start; d <= tot && d <= nu; d = plus(d, 1)) nieuw = zetWaarde(nieuw, d, 'menstruatie', true);
+    for (let d = start; d <= tot && d <= nu; d = plus(d, 1)) nieuw.dagen[d] = { ...nieuw.dagen[d], menstruatie: true };
     if (tot > nu) nieuw = { ...nieuw, lopend: start };
   }
   return nieuw;
@@ -180,8 +179,17 @@ export function neemOver(g, periodes, nu) {
 // Elk woord wordt 'aaa': ook de lengte van een woord kan iets verraden.
 const maskeer = (w) => String(w).slice(0, 30).replace(/\p{L}+/gu, 'aaa').replace(/\d/g, '9');
 const GEHEIM = /passw|wachtw|pincode|secret|token|mail|phone|telefoon|(user|first|last|nick)name/i;
-// Een lange 'kolomnaam' is waarschijnlijk een notitie: ook onleesbaar maken.
-const naamZonderCijfers = (n) => (n.length > 40 || n.split(' ').length > 3 ? maskeer(n) : n.replace(/\d/g, '9'));
+// Ook een veldnaam of bestandsnaam kan iets persoonlijks zijn. Alleen woorden die bij de bouw van een bestand horen, blijven leesbaar.
+const BOUW = new Set(
+  ('a an and app at average avg backup basal bbt begin bleeding body bool boolean calendar category code color colour comment confirmed count created csv current custom cycle cycles data date dates datetime day days device default deleted description duration email enabled end ended entries entry event export fertile field file flag flow format from history id ids import index info intensity is item items json key kind label last length level list log logs luteal measurement medication mood moods month mucus name no note notes number of on order ovulation pain password period periods phase phone pill position predicted prediction profile record records reminder s seq settings severity sex start started state status string symptom symptoms sync system table tag tags temp temperature test tests text time timestamp title to today total txt type unit units updated user uuid value values version week weight xml year zone ' +
+    'aantal begin bloedverlies cyclus dag dagen datum duur eind einde gewicht jaar klacht klachten lengte maand menstruatie naam notitie notities stemming symptoom symptomen temperatuur tijd tot van waarde').split(' ')
+);
+const bouwnaam = (n) =>
+  n
+    .slice(0, 60)
+    .replace(/\p{Lu}?\p{Ll}+|\p{L}+/gu, (w) => (w.length === 1 || BOUW.has(w.toLowerCase()) ? w : 'aaa'))
+    .replace(/\d/g, '9');
+const bestandsnaam = (n) => bouwnaam(n.replace(/\.\w{1,5}$/, '')) + (n.match(/\.\w{1,5}$/)?.[0] ?? '');
 
 function vorm(w, diepte = 0) {
   if (w === null || typeof w !== 'object') return typeof w === 'string' ? `"${maskeer(w)}"` : maskeer(w);
@@ -193,13 +201,13 @@ function vorm(w, diepte = 0) {
     for (const [k, x] of objecten.flatMap(Object.entries)) if (samen[k] == null || samen[k].length === 0) samen[k] = x;
     return w.length ? `[${vorm(objecten.length ? samen : w[0], diepte + 1)}]` : '[]';
   }
-  return `{ ${Object.entries(w).slice(0, 40).map(([k, x]) => `${naamZonderCijfers(k)}: ${GEHEIM.test(k) ? '(verborgen)' : vorm(x, diepte + 1)}`).join(', ')} }`;
+  return `{ ${Object.entries(w).slice(0, 40).map(([k, x]) => `${bouwnaam(k)}: ${GEHEIM.test(k) ? '(verborgen)' : vorm(x, diepte + 1)}`).join(', ')} }`;
 }
 
 export function beschrijving(bestanden) {
   return bestanden
     .map((b) => {
-      const kop = `## ${b.naam.replace(/\d/g, '9')}`;
+      const kop = `## ${bestandsnaam(b.naam)}`;
       try {
         return `${kop}\n${vorm(JSON.parse(b.tekst.replace(/^\ufeff/, '')))}`;
       } catch {

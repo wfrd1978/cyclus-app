@@ -69,7 +69,7 @@ Haar cycli zijn op drie manieren te bekijken, en de app onthoudt haar keuze: een
 Onder **Wat je bijhoudt** kiest ze één onderdeel en ziet ze hoe dat samenhangt met haar cyclus, over de laatste twaalf cycli. Alleen wat aan staat en is ingevuld, is te kiezen.
 
 - Keuzes zoals symptomen, stemming, afscheiding, beweging, medicijnen, testen en seks: op welke cyclusdagen, en of het vooral in één fase valt.
-- Schalen (energie, slaap, zin in seks): de verdeling per fase. Verschilt een fase minstens een half niveau, met genoeg dagen uit meer dan één cyclus, dan staat dat er in één zin boven.
+- Schalen (energie, slaap, zin in seks): de verdeling per fase. Verschilt een fase minstens een half niveau, met genoeg dagen uit meer dan één cyclus, dan staat dat er in één zin boven. Het gaat om een gemiddelde, en zo staat het er ook.
 - Bloedverlies: de gebruikelijke sterkte per dag van de menstruatie, en spotting apart. Metingen: een lijn en het gemiddelde per fase. Notities: de laatste, met de cyclusdag.
 - Fasen: tijdens de menstruatie, de laatste zeven dagen voor de volgende, en alles ertussen. Die week is pas bekend als de volgende menstruatie er is; de app raadt dit niet. Cycli die niet meetellen, doen hier alleen mee voor de menstruatie zelf.
 
@@ -79,14 +79,15 @@ Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezi
 
 ## Opslag en beveiliging
 
-- Alle gegevens zijn één pakket, versleuteld met AES-GCM (256 bits) en een willekeurige sleutel. Zo verraadt de database ook geen datums of aantallen.
-- Die sleutel zit op slot met de toegangscode (PBKDF2-SHA-256, 600.000 rondes). De code zelf wordt nergens bewaard.
-- Zonder toegangscode zit de sleutel op slot met een tweede sleutel die de browser op het toestel bewaart en niet als tekst afgeeft. De database blijft onleesbaar, maar de app opent meteen: alleen het slot van de telefoon beschermt dan. Ook een andere app op hetzelfde webadres zou de gegevens technisch kunnen openen. Face ID vervalt; een back-up krijgt een eigen code.
+- Alle gegevens zijn één pakket, versleuteld met AES-GCM (256 bits) en een willekeurige sleutel. De lengte wordt in blokken aangevuld. Zo verraadt de database geen datums, en hooguit ongeveer hoeveel er is ingevuld.
+- Die sleutel zit op slot met de toegangscode (PBKDF2-SHA-256, 600.000 rondes). De code zelf wordt nergens bewaard. Bij een andere code krijgen de gegevens ook een nieuwe sleutel, zodat een oude back-up met de oude code niets nieuws opent. Face ID moet daarna opnieuw aan.
+- Zonder toegangscode zit de sleutel op slot met een tweede sleutel die de browser op het toestel bewaart en niet als tekst afgeeft. De database blijft onleesbaar, maar de app opent meteen: alleen het slot van de telefoon beschermt dan. Ook een andere app op hetzelfde webadres zou de gegevens technisch kunnen openen. Face ID vervalt; een back-up krijgt een eigen code en een eigen sleutel.
 - Optioneel een tweede slot voor Face ID of vingerafdruk (WebAuthn PRF). De telefoon bewaart daarvoor een passkey met de naam 'Cyclus', zonder gegevens; bij Apple kan die via iCloud-sleutelhanger meegaan naar andere eigen apparaten.
-- Met een code gaat de app op slot bij afsluiten, en na 2 minuten op de achtergrond.
-- De back-up is hetzelfde versleutelde pakket als bestand, te openen met de code van dat moment. Terugzetten vervangt pas iets als de code klopt en de inhoud goed is.
+- Met een code gaat de app op slot bij afsluiten, en na 2 minuten op de achtergrond. Legt de telefoon de app stil, dan gebeurt dat bij terugkomst. Op de achtergrond is de inhoud verborgen.
+- Is Cyclus in twee vensters open, dan overschrijft het ene nooit wat het andere bewaarde; het leest dan eerst opnieuw in.
+- De back-up is hetzelfde versleutelde pakket als bestand, te openen met de code van dat moment. Terugzetten vervangt pas iets als de code klopt en alle datums en waarden van de juiste soort zijn.
 - 'Overzicht delen' voor de huisarts is de enige manier waarop leesbare gegevens de app verlaten, en alleen als zij dat zelf doet.
-- **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database of back-up heeft. Een paar woorden is veel sterker; de app zegt dat ook. Terwijl de app open is, beschermt de code niet tegen kwaadaardige software op hetzelfde webadres of toestel.
+- **Grens:** een code van 6 cijfers is te raden door iemand die een kopie van de versleutelde database of back-up heeft. Een paar woorden is veel sterker; de app zegt dat ook. De code beschermt niet tegen kwaadaardige software op het toestel of op hetzelfde webadres. Alle apps van de eigenaar staan op één adres: een lek in een andere app zou Cyclus kunnen aanpassen, ook als die dicht is, en zo de code opvangen. Alleen een eigen webadres neemt dat weg.
 
 ## Stappenplan
 
