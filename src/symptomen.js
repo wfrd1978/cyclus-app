@@ -125,23 +125,26 @@ export function neemSymptomenOver(g, lijst) {
 
 const VLOED = /^(flow|bleeding|vloed|bloedverlies)/i;
 const STERKTE = [
-  ['spotting', /spot/],
   ['zeer-hevig', /veryheavy|heelhevig/],
   ['hevig', /heavy|hevig/],
   ['gemiddeld', /medium|moderate|normal|gewoon|gemiddeld/],
   ['licht', /light|licht/],
 ];
+// Vier niveaus in cijfers, zoals in My Calendar: 1 is het lichtst, 4 het hevigst.
+const CIJFERS = { 1: 'licht', 2: 'gemiddeld', 3: 'hevig', 4: 'zeer-hevig' };
 const leesVloed = (w) => (w == null || typeof w === 'object' || /^\s*(0|false|no|none|geen|null)?\s*$/i.test(String(w)) ? [] : [String(w).trim().slice(0, 40)]);
 
-// Per niveau de dagen. Bij een woord is er een voorstel; wat een cijfer betekent, weet alleen de vorige app.
+// Per niveau de dagen. Met een voorstel als het woord bekend is, of als alle niveaus cijfers van 1 tot en met 4 zijn.
 export function vindBloedverlies(bestanden, nu) {
   const niveaus = new Map();
   for (const { dag, waarden } of perDag(bestanden, VLOED, leesVloed, nu)) {
     const w = waarden[0];
     niveaus.set(w, [...(niveaus.get(w) ?? []), dag]);
   }
+  const cijfers = [...niveaus.keys()].every((w) => CIJFERS[w]);
+  const voorstel = (w) => (cijfers ? CIJFERS[w] : (STERKTE.find(([, past]) => past.test(kaal(w)))?.[0] ?? ''));
   return [...niveaus]
-    .map(([waarde, dagen]) => ({ waarde, dagen: dagen.sort(), voorstel: STERKTE.find(([, past]) => past.test(kaal(waarde)))?.[0] ?? '' }))
+    .map(([waarde, dagen]) => ({ waarde, dagen: dagen.sort(), voorstel: voorstel(waarde) }))
     .sort((a, b) => a.waarde.localeCompare(b.waarde, 'nl', { numeric: true }));
 }
 

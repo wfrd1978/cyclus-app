@@ -181,8 +181,8 @@ describe('symptomen vinden', () => {
     const b = bestand([dag(20200428, '', { flow: 2 }), dag(20200429, '', { flow: 1 }), dag(20200430, '', { flow: 2 }), dag(20200501, 'cramps'), dag(20210101, '', { flow: 3 })]);
     const niveaus = vindBloedverlies([b], V);
     expect(niveaus).toEqual([
-      { waarde: '1', dagen: ['2020-04-29'], voorstel: '' },
-      { waarde: '2', dagen: ['2020-04-28', '2020-04-30'], voorstel: '' },
+      { waarde: '1', dagen: ['2020-04-29'], voorstel: 'licht' },
+      { waarde: '2', dagen: ['2020-04-28', '2020-04-30'], voorstel: 'gemiddeld' },
     ]);
     expect(neemBloedverliesOver(g, niveaus, {})).toBe(g);
     const vol = zetWaarde(g, '2020-04-28', 'bloedverlies', ['licht']);
@@ -190,6 +190,13 @@ describe('symptomen vinden', () => {
     expect(na.dagen).toEqual({ '2020-04-28': { bloedverlies: ['licht'] }, '2020-04-30': { bloedverlies: ['hevig'] } });
     expect(na.functies).toContain('bloedverlies');
     expect(vindBloedverlies([{ naam: 'x.csv', tekst: 'date,flow\n2020-04-28,Very Heavy\n2020-04-29,light\n2020-04-30,none' }], V).map((x) => x.voorstel)).toEqual(['licht', 'zeer-hevig']);
+  });
+
+  it('leest vier niveaus van licht naar hevig, maar raadt niet bij een andere schaal', () => {
+    const met = (...n) => vindBloedverlies([bestand(n.map((flow, i) => dag(20200428 + i, '', { flow })))], V).map((x) => x.voorstel);
+    expect(met(4)).toEqual(['zeer-hevig']);
+    expect(met(3, 0, 4)).toEqual(['hevig', 'zeer-hevig']);
+    expect(met(1, 5)).toEqual(['', '']);
   });
 
   it('gebruikt de lijst met begin en einde, niet de losse dagen met bloedverlies', () => {

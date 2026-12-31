@@ -12,8 +12,9 @@ export const GROEPEN = [
     functies: [
       { id: 'menstruatie', naam: 'Menstruatie', uitleg: 'Kalender en schatting van de volgende', altijd: true },
       {
-        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van spotting tot heel hevig', basis: true, een: true, vorm: 'maat',
-        opties: [o('spotting', 'Spotting'), o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
+        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van licht tot heel hevig', basis: true, een: true, vorm: 'maat',
+        // Spotting is niet meer te kiezen, maar blijft leesbaar op dagen waar het al stond.
+        opties: [{ ...o('spotting', 'Spotting'), weg: true }, o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
       },
       {
         id: 'afscheiding', naam: 'Afscheiding', uitleg: 'Verandert mee met je cyclus', een: true,
@@ -134,7 +135,7 @@ export function kies(g, dag, id, keuze, nu) {
   if (had.includes(keuze)) return zetWaarde(g, dag, id, had.filter((x) => x !== keuze));
   const blijft = f.een ? [] : had.filter((x) => !paar || f.opties.find((y) => y.id === x)?.paar !== paar);
   const nieuw = zetWaarde(g, dag, id, [...blijft, keuze]);
-  // Bloedverlies kiezen is meteen ook menstruatie; spotting niet.
+  // Bloedverlies kiezen is meteen ook menstruatie; het oude spotting niet.
   return id === 'bloedverlies' && keuze !== 'spotting' ? zetMenstruatie(nieuw, dag, true, nu) : nieuw;
 }
 

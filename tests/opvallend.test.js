@@ -65,14 +65,14 @@ describe('opvallende veranderingen', () => {
     expect(ids({ ...g, functies: ['menstruatie'] }, plus(laatste, 12))).toEqual([]);
   });
 
-  it('ziet bloedverlies tussendoor en heviger bloedverlies; spotting rond de menstruatie telt niet', () => {
+  it('ziet heviger bloedverlies en bloedverlies kort na een menstruatie', () => {
     const { g, starts, laatste } = maak([28, 28, 28]);
     for (const s of starts) zet(g, s, { bloedverlies: ['licht'] });
-    for (const n of [5, 6]) zet(g, plus(laatste, n), { bloedverlies: ['spotting'] });
     expect(ids(g, plus(laatste, 16))).toEqual([]);
-    for (const n of [13, 14]) zet(g, plus(laatste, n), { bloedverlies: ['spotting'] });
     for (const n of [1, 2]) zet(g, plus(laatste, n), { bloedverlies: ['zeer-hevig'] });
-    expect(ids(g, plus(laatste, 16))).toEqual(['tussen', 'hevig']);
+    expect(ids(g, plus(laatste, 16))).toEqual(['hevig']);
+    const { g: kort, laatste: l } = maak([28, 28, 28, 14]);
+    expect(ids(kort, plus(l, 1))).toEqual(['tussen']);
   });
 
   it('onthoudt wat ze al heeft gezien, ook in gegevens van de vorige versie', () => {

@@ -49,6 +49,8 @@ function overLengte(g, alle) {
   if (!vorige || vorige.uitgesloten) return uit;
   const id = `lengte-${vorige.start}`;
   if (vorige.lengte > 60) return [...uit, { id, titel: 'Een heel lange cyclus', tekst: `Er zaten ${vorige.lengte} dagen tussen je laatste twee menstruaties. Ben je er een vergeten in te vullen? Vul hem dan aan in de kalender, dan kloppen de schattingen beter.` }];
+  // Elk bloedverlies telt als menstruatie, dus zo kort erna kan het ook bloedverlies tussendoor zijn.
+  if (vorige.lengte < 15) return [...uit, { id: `tussen-${vorige.start}`, titel: 'Snel weer bloedverlies', tekst: `Er zaten ${vorige.lengte} dagen tussen het begin van je laatste twee menstruaties. Het kan ook bloedverlies tussendoor zijn. Komt dit vaker terug, overleg dan met je huisarts.` }];
   if (!vorige.telt) return uit;
   const lengtes = alle.filter((c) => c.telt).map((c) => c.lengte);
   const eerder = lengtes.slice(0, -1).slice(-VERGELIJK);
@@ -86,10 +88,6 @@ function overKlachten(g, alle, nu) {
   const wanneer = (r) => `${r.bezig ? 'Deze' : 'Je vorige'} cyclus op ${dagen(r.n)}, daarvoor ${r.was ? `hooguit op ${r.was}` : 'niet'}.`;
 
   const uit = [];
-  // Spotting vlak voor of na een menstruatie hoort er vaak bij en telt dus niet.
-  const vlakbij = (d) => [-2, -1, 0, 1, 2].some((n) => g.dagen[plus(d, n)]?.menstruatie);
-  const tussen = zoek('bloedverlies', (v) => v.dagen.filter((x) => x.bloedverlies?.includes('spotting') && !vlakbij(x.d)).length, 2, 2);
-  if (tussen) uit.push({ id: `tussen-${tussen.start}`, titel: 'Bloedverlies tussendoor', tekst: `${wanneer(tussen)} Komt dit vaker terug, overleg dan met je huisarts.` });
   const hevig = zoek('bloedverlies', (v) => v.dagen.filter((x) => x.bloedverlies?.some((b) => b === 'hevig' || b === 'zeer-hevig')).length, 2, 2);
   if (hevig) uit.push({ id: `hevig-${hevig.start}`, titel: 'Heviger bloedverlies', tekst: `${wanneer(hevig)} ${HUISARTS}` });
   const klachten = optiesVan(g, 'symptomen')

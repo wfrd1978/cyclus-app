@@ -22,7 +22,7 @@ Met een paar tikken per dag bijhouden wat zij zelf belangrijk vindt, en zien waa
 
 | Groep | Functies |
 |---|---|
-| Cyclus | Menstruatie (altijd aan), bloedverlies met spotting, afscheiding, vruchtbare dagen |
+| Cyclus | Menstruatie (altijd aan), bloedverlies in vier sterktes, afscheiding, vruchtbare dagen |
 | Hoe je je voelt | Symptomen (ook eigen), stemming, energie, slaap |
 | Lichaam | Temperatuur, gewicht, beweging, pil en medicijnen, testen |
 | Persoonlijk | Zin in seks, seksuele activiteit, notities |
@@ -33,7 +33,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 - **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik.
 - **De rest: één tik per antwoord**, op hetzelfde scherm, meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
-- **Bloedverlies kiezen is ook menstruatie**, behalve spotting.
+- **Bloedverlies kiezen is ook menstruatie**. Spotting is als keuze vervallen; op dagen waar het al stond, blijft het leesbaar en telt het niet als menstruatie.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 
 ## Overnemen uit een andere app
@@ -43,7 +43,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 - De app zoekt naar menstruaties en symptomen, laat ze zien en voegt ze pas toe na een tik. Wat al is ingevuld, blijft staan; twee keer overnemen kan geen kwaad.
 - Bij twijfel, zoals 03/04/2020 (maart of april?), neemt de app niets over. Voorspellingen tellen niet mee.
 - De eerste gebruikster komt van 'My Calendar' van SimpleInnovation. Die ZIP bevat `cyclesData`, `dayEntries`, `settings` en `userData`, meestal dubbel: `_device` (toestel) en `_backup`. In `cyclesData` staat een `cycleList` met `cycleStartDate` en `cycleEndDate` (begin en einde van de menstruatie, als 20200428) en `isUserConfirmed`. De app gebruikt de versie met de meeste menstruaties, bij gelijke stand die van het toestel. Onbevestigde menstruaties krijgen een label en zijn uit te zetten.
-- In `dayEntries` staat een `entryList` met per dag `entrydatekey`, `flow` (een cijfer) en `symptoms` (tekst). Namen worden vertaald naar de lijst van Cyclus; wat niet voorkomt, wordt een eigen symptoom. Notities en temperatuur stonden niet in de export. Wat elk cijfer van `flow` betekent, is niet bekend. De app toont per cijfer een paar dagen, zodat zij het in de vorige app kan opzoeken en zelf de sterkte kiest. Zonder keuze wordt het niet overgenomen, en de menstruaties zelf veranderen er niet door.
+- In `dayEntries` staat een `entryList` met per dag `entrydatekey`, `flow` (een cijfer) en `symptoms` (tekst). Namen worden vertaald naar de lijst van Cyclus; wat niet voorkomt, wordt een eigen symptoom. Notities en temperatuur stonden niet in de export. `flow` heeft vier niveaus: 1 is licht, 2 gewoon, 3 hevig, 4 heel hevig. Dat is een aanname van de opdrachtgever; de app vult het alvast in en toont per cijfer een paar dagen, zodat het te controleren en te veranderen is. Bij een andere schaal kiest zij zelf. De menstruaties zelf veranderen er niet door.
 - `userData` bevat het e-mailadres en wachtwoord van de vorige app leesbaar. De app gebruikt dat niet, toont het niet en raadt aan het exportbestand na afloop te verwijderen.
 - Alleen een bestand dat niet wordt herkend, toont zijn opbouw met alle inhoud onleesbaar gemaakt.
 
@@ -57,7 +57,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 
 ## Opvallende veranderingen
 
-- De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, bloedverlies tussendoor of heviger, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
+- De app vergelijkt met haar eigen eerdere cycli: langere of kortere cyclus of menstruatie, een langzame verschuiving, uitblijven, heviger bloedverlies, bloedverlies binnen 15 dagen na het begin van de vorige menstruatie, en symptomen die vaker voorkomen. Meer dan 8 dagen menstruatie (grens van FIGO) en 90 dagen uitblijven worden altijd genoemd.
 - Een nieuw signaal staat op Vandaag tot ze Terugblik opent. Daar blijft het staan zolang het geldt.
 - Er zijn minstens drie eerdere cycli nodig, en bij klachten twee waarin ze die ook bijhield. Zijn schattingen verborgen, dan zwijgen ook de signalen.
 - De toon is rustig: geen diagnose, hooguit een verwijzing naar de huisarts.

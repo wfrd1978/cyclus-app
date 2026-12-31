@@ -31,7 +31,8 @@ const GEZICHTEN = {
 const gezicht = (id) => svg(`<circle cx="24" cy="24" r="22" class="vlak" /><g class="lijn">${GEZICHTEN[id]}</g>`);
 
 // Bloedverlies: een stip die groeit.
-const maat = (i) => svg(`<circle cx="24" cy="24" r="22" class="vlak" /><circle cx="24" cy="24" r="${[3, 6.5, 10, 13.5, 17][i]}" class="bloed" />`);
+const MATEN = { spotting: 3, licht: 6.5, gemiddeld: 10, hevig: 13.5, 'zeer-hevig': 17 };
+const maat = (id) => svg(`<circle cx="24" cy="24" r="22" class="vlak" /><circle cx="24" cy="24" r="${MATEN[id]}" class="bloed" />`);
 // Energie: een cirkel die volloopt.
 const vulling = (i) => {
   const y = [40, 31, 21, 4][i];
@@ -42,7 +43,7 @@ const vulling = (i) => {
 // Slaap: van smalle sikkel tot volle maan.
 const maan = (i) => svg(`<circle cx="24" cy="24" r="22" class="vlak" />${i === 3 ? '<circle cx="24" cy="24" r="16" class="vol" />' : `<path d="M24 8A16 16 0 0 1 24 40A${[18, 60, 24][i]} ${[18, 60, 24][i]} 0 0 ${i === 2 ? 1 : 0} 24 8Z" class="vol" />`}`);
 
-export const teken = (vorm, optie, i) => ({ gezicht: () => gezicht(optie.id), maat: () => maat(i), vulling: () => vulling(i), maan: () => maan(i) })[vorm]();
+export const teken = (vorm, optie, i) => ({ gezicht: () => gezicht(optie.id), maat: () => maat(optie.id), vulling: () => vulling(i), maan: () => maan(i) })[vorm]();
 
 // Eén rij stippen: een cyclus, of hoe vaak iets op elke cyclusdag voorkwam.
 export function stippenrij(stralen, klasseVan) {
