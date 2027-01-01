@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALLE_FUNCTIES, bijwerken, controleer, kies, kiesFuncties, nieuweGegevens, optiesVan, staatAan, voegEigenToe, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
+import { ALLE_FUNCTIES, bijwerken, controleer, kies, kiesFuncties, nieuweGegevens, optiesVan, snelleKeuzes, staatAan, verbergEigen, voegEigenToe, zetMenstruatie, zetWaarde } from '../src/gegevens.js';
 
 const D = '2020-01-02';
 
@@ -67,6 +67,30 @@ describe('een dag invullen', () => {
     g = voegEigenToe(voegEigenToe(g, 'symptomen', 'oorsuizen'), 'symptomen', '   ');
     expect(optiesVan(g, 'symptomen').filter((o) => o.eigen).map((o) => o.naam)).toEqual(['Oorsuizen']);
     expect(voegEigenToe(g, 'symptomen', 'Hoofdpijn')).toEqual(g);
+  });
+});
+
+describe('snel invullen', () => {
+  const ids = (g, n = 3) => snelleKeuzes(g, D, 'symptomen', n).map((x) => x.id);
+
+  it('toont geen klachten en wat ze het meest kiest, in vaste volgorde', () => {
+    expect(ids(nieuweGegevens())).toEqual(['geen', 'buikkrampen', 'hoofdpijn', 'rugpijn']);
+    let g = nieuweGegevens();
+    for (const d of ['2019-12-01', '2019-12-02']) g = zetWaarde(g, d, 'symptomen', ['migraine', 'trek']);
+    expect(ids(g)).toEqual(['geen', 'buikkrampen', 'trek', 'migraine']);
+  });
+
+  it('verspringt niet door een tik, en laat zien wat vandaag is gekozen', () => {
+    const g = zetWaarde(nieuweGegevens(), D, 'symptomen', ['vocht']);
+    expect(ids(g)).toEqual(['geen', 'buikkrampen', 'hoofdpijn', 'rugpijn', 'vocht']);
+  });
+
+  it('laat weg wat ze heeft verborgen', () => {
+    let g = voegEigenToe(nieuweGegevens(), 'symptomen', 'Oorsuizen');
+    const { id } = g.eigen.symptomen[0];
+    g = zetWaarde(g, '2019-12-01', 'symptomen', [id]);
+    expect(ids(g)).toContain(id);
+    expect(ids(verbergEigen(g, 'symptomen', id))).not.toContain(id);
   });
 });
 

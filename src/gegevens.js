@@ -121,6 +121,16 @@ export const zichtbareOpties = (g, id) => optiesVan(g, id).filter((x) => !x.weg)
 // Is er op deze dag meer ingevuld dan menstruatie? Wat uit staat telt niet, want dat ziet ze nergens terug.
 export const meerIngevuld = (g, dag) => Object.keys(g.dagen[dag] ?? {}).some((id) => id !== 'menstruatie' && staatAan(g, id));
 
+// Voor snel invullen: wat ze op andere dagen het meest koos, plus wat deze dag al aan staat. De dag zelf telt niet mee
+// en de volgorde is vast, zodat er niets verspringt terwijl ze tikt.
+export function snelleKeuzes(g, dag, id, n) {
+  const telling = {};
+  for (const [d, inhoud] of Object.entries(g.dagen)) if (d !== dag) for (const x of inhoud[id] ?? []) telling[x] = (telling[x] ?? 0) + 1;
+  const vaakst = zichtbareOpties(g, id).filter((x) => !x.alleen).sort((a, b) => (telling[b.id] ?? 0) - (telling[a.id] ?? 0)).slice(0, n).map((x) => x.id);
+  const aan = g.dagen[dag]?.[id] ?? [];
+  return optiesVan(g, id).filter((x) => x.alleen || vaakst.includes(x.id) || aan.includes(x.id));
+}
+
 export function voegEigenToe(g, id, tekst) {
   const naam = tekst.trim().slice(0, 40);
   const zelfde = optiesVan(g, id).find((x) => x.naam.toLowerCase() === naam.toLowerCase());
