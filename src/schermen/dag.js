@@ -151,21 +151,24 @@ function vraag(g, f) {
 
 const alsGetal = (w, f) => w.toFixed(f.getal.cijfers).replace('.', ',');
 
-function vorigeWaarde(g, id) {
+function vorigeMeting(g, id) {
   const eerder = Object.keys(g.dagen).filter((d) => d < dag && g.dagen[d][id]).sort().at(-1);
-  return eerder ? g.dagen[eerder][id] : null;
+  return eerder ? { dag: eerder, waarde: g.dagen[eerder][id] } : null;
 }
 
+// De vorige meting staat vast ingevuld, maar telt pas voor deze dag na een tik: anders lijkt het of er elke dag is gemeten.
 function getalVraag(g, f, inhoud) {
-  const hint = vorigeWaarde(g, f.id) ?? f.getal.begin;
+  const vorige = inhoud ? null : vorigeMeting(g, f.id);
+  const getal = inhoud ?? vorige?.waarde;
   return `
-    <div class="vraag getal">
+    <div class="vraag getal${vorige ? ' voorstel' : ''}">
       <h2><label for="v-${f.id}">${f.naam}</label></h2>
       <div class="teller">
         <button data-stap="-1" data-functie="${f.id}" data-k="${f.id}-min" aria-label="${f.naam} lager">−</button>
-        <span><input id="v-${f.id}" data-getal="${f.id}" data-k="${f.id}" inputmode="decimal" autocomplete="off" value="${inhoud ? alsGetal(inhoud, f) : ''}" placeholder="${hint ? alsGetal(hint, f) : '–'}" /> ${f.getal.eenheid}</span>
+        <span><input id="v-${f.id}" data-getal="${f.id}" data-k="${f.id}" inputmode="decimal" autocomplete="off" value="${getal ? alsGetal(getal, f) : ''}" placeholder="${f.getal.begin ? alsGetal(f.getal.begin, f) : '–'}"${vorige ? ` aria-describedby="s-${f.id}"` : ''} /> ${f.getal.eenheid}</span>
         <button data-stap="1" data-functie="${f.id}" data-k="${f.id}-plus" aria-label="${f.naam} hoger">+</button>
       </div>
+      ${vorige ? `<div class="vorige"><p id="s-${f.id}">Van ${schrijf(vorige.dag, { day: 'numeric', month: 'long' })}, nog niet bewaard voor deze dag.</p><button class="chip" data-neem="${f.id}" aria-label="${f.naam} klopt">Klopt</button></div>` : ''}
     </div>`;
 }
 
@@ -230,13 +233,14 @@ async function opslaan() {
   }
   const knop = app.querySelector('[data-doe="opslaan"]');
   if (knop) knop.textContent = 'Opgeslagen ✓';
-  meld(`${wat} is opgeslagen.`);
+  const niet = [...app.querySelectorAll('.voorstel [data-getal]')].map((x) => functieVan(x.dataset.getal).naam.toLowerCase());
+  meld(`${wat} is opgeslagen${niet.length ? `, zonder ${niet.join(' en ')}` : ''}.`);
 }
 
 app.addEventListener('click', (e) => {
   const knop = e.target.closest('#dagscherm button');
   if (!knop) return;
-  const { doe, functie, keuze, stap, meer, eigen } = knop.dataset;
+  const { doe, functie, keuze, stap, meer, eigen, neem } = knop.dataset;
   if (doe) {
     doen[doe]();
     if (doe === 'begin' || doe === 'stop') nogeens();
@@ -251,6 +255,12 @@ app.addEventListener('click', (e) => {
     if (isAlleen(functie, keuze) && had.some((x) => x !== keuze)) meld('De klachten van deze dag zijn weggehaald.');
     nogeens();
   } else if (stap) tel(functieVan(functie), Number(stap));
+  else if (neem) {
+    wijzig(zetWaarde(staat.gegevens, dag, neem, vorigeMeting(staat.gegevens, neem).waarde));
+    nogeens();
+    app.querySelector(`[data-k="${neem}-plus"]`).focus({ preventScroll: true });
+    meld(`${functieVan(neem).naam} is bewaard.`);
+  }
   else if (meer) {
     open.add(meer);
     nogeens();
@@ -260,10 +270,10 @@ app.addEventListener('click', (e) => {
 function tel(f, kant) {
   const g = staat.gegevens;
   const nu = g.dagen[dag]?.[f.id];
-  const basis = vorigeWaarde(g, f.id) ?? f.getal.begin;
-  if (!nu && !basis) return app.querySelector(`[data-getal="${f.id}"]`).focus();
-  // De eerste tik neemt de vorige meting over; daarna telt hij omhoog of omlaag.
-  const nieuw = nu ? Number((nu + kant * f.getal.stap).toFixed(f.getal.cijfers)) : basis;
+  const vanaf = nu ?? vorigeMeting(g, f.id)?.waarde;
+  if (!vanaf && !f.getal.begin) return app.querySelector(`[data-getal="${f.id}"]`).focus();
+  // Zonder eerdere meting begint de eerste tik bij een gangbare waarde.
+  const nieuw = vanaf ? Number((vanaf + kant * f.getal.stap).toFixed(f.getal.cijfers)) : f.getal.begin;
   if (nieuw < f.getal.van || nieuw > f.getal.tot) return;
   wijzig(zetWaarde(g, dag, f.id, nieuw));
   nogeens();
@@ -275,6 +285,9 @@ app.addEventListener('input', (e) => {
   if (tekst) wijzig(zetWaarde(staat.gegevens, dag, tekst, e.target.value));
   if (getal) {
     const f = functieVan(getal);
+    const vak = e.target.closest('.voorstel');
+    vak?.classList.remove('voorstel');
+    vak?.querySelector('.vorige').remove();
     const ruw = e.target.value.trim().replace(',', '.');
     const w = Number(ruw);
     const goed = ruw === '' || (w >= f.getal.van && w <= f.getal.tot);
@@ -283,6 +296,9 @@ app.addEventListener('input', (e) => {
     if (goed) wijzig(zetWaarde(staat.gegevens, dag, getal, ruw === '' ? null : Number(w.toFixed(f.getal.cijfers))));
   }
 });
+
+// Tikt ze in een vooraf ingevuld getal, dan vervangt typen het hele getal.
+app.addEventListener('focusin', (e) => e.target.matches('.voorstel input') && e.target.select());
 
 function eigenInvoeren(knop, id) {
   knop.outerHTML = `<form class="eigen"><input aria-label="Naam" maxlength="40" autocomplete="off" required /><button type="submit">Voeg toe</button></form>`;

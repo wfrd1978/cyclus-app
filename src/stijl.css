@@ -234,13 +234,16 @@ select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border
 .plaatje[aria-pressed='true'] .vol { fill: var(--op-knop); }
 .plaatje[aria-pressed='true'] .bloed { fill: var(--op-knop); }
 
-.getal { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.getal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .getal h2 { margin: 0; }
 .teller { display: flex; align-items: center; border-radius: 1.625rem; background: var(--vlak); }
 .teller button { width: 3rem; height: 3.25rem; border: 0; border-radius: 1.625rem; background: none; font-size: 1.5rem; line-height: 1; }
 .teller input { width: 3.75rem; min-height: 2.75rem; padding: .5rem 0; border: 0; background: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .teller input::placeholder { font-weight: 400; }
 .teller input[aria-invalid='true'] { color: var(--rood); }
+.voorstel .teller input { color: var(--zacht); font-weight: 500; }
+.vorige { display: flex; flex: 1 0 100%; align-items: center; justify-content: space-between; gap: 1rem; margin-top: -.5rem; }
+.vorige p { flex: 1; margin: 0; color: var(--zacht); font-size: .9375rem; line-height: 1.35; }
 .eigen { display: flex; width: 100%; gap: .5rem; }
 .eigen input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--rust); border-radius: 1.375rem; background: var(--vlak); }
 .eigen button { min-height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: 1.375rem; background: var(--knop); color: var(--op-knop); font-weight: 600; }
@@ -382,7 +385,8 @@ figcaption span { display: block; }
 [data-tekst='reuze'] .legenda:not(.vast) { position: static; }
 @media (max-width: 359px) {
   .plaatje { font-size: .8125rem; }
-  .getal { flex-wrap: wrap; gap: .5rem; }
+  .getal { gap: .5rem; }
+  .vorige { margin-top: 0; }
   #kalenderscherm { padding-inline: .375rem; }
   #kalenderscherm :is(.kalenderkop, .maand h2, .tekstknop) { padding-inline: .625rem; }
   #kalenderscherm .weekdagen { width: calc(100% + 1.25rem); margin-inline: -.625rem; }

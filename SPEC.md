@@ -35,6 +35,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 - **Snel invullen** staat bovenaan, onder een kleine ring met de uitleg eronder: 'Geen klachten' en haar drie meest gekozen klachten, vier stemmingen, energie, en tijdens de menstruatie bloedverlies. Alleen wat aan staat. Op een gewone iPhone past dit zonder scrollen. Wat verder is ingevuld, staat er in één regel onder. 'Meer invullen' toont alle vragen. Staat alleen menstruatie aan, dan staat daar een ingang om te kiezen wat ze nog meer bijhoudt.
 - **De rest: één tik per antwoord**, na 'Meer invullen', meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
 - **Geen klachten** staat vooraan bij de symptomen en gaat nooit samen met een klacht. Een dag zonder keuze blijft onbekend: de app maakt daar nooit 'geen klachten' van.
+- **Gewicht en temperatuur** staan na de eerste keer vast ingevuld met de vorige meting. Die telt pas voor een dag na 'Klopt', plus, min of typen: anders lijkt het of er elke dag is gemeten.
 - **Bloedverlies kiezen is ook menstruatie**, behalve spotting: een paar druppels buiten de menstruatie. Dat staat als uitleg onder de keuzes.
 - **Eerdere maanden**: in de kalender één tik per menstruatie.
 
