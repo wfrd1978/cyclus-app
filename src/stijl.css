@@ -180,10 +180,12 @@ select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border
 .held .ring .vrucht.later { fill: #86e3d199; }
 .held .ring .nu { fill: none; stroke: #fff; stroke-width: 2.5; }
 .held[data-soort='menstruatie'] .ring .rood { fill: #ffc9c2; }
-.held.smal { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .875rem; align-items: center; padding: .75rem .875rem; border-radius: 1.75rem; text-align: left; }
+.held.smal { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .5rem .875rem; align-items: center; padding: .75rem .875rem; border-radius: 1.75rem; text-align: left; }
 .smal .ring-dag { font-size: .8125rem; line-height: 1; }
 .held-titel { margin: 0; font-size: 1.0625rem; line-height: 1.25; font-weight: 650; text-wrap: balance; }
-.smal .held-regel { margin: .25rem 0 0; font-size: .875rem; line-height: 1.35; }
+.held-uitleg { grid-column: 1 / -1; padding: 0 .375rem .125rem; }
+.smal .held-regel { max-width: none; margin: 0; font-size: .875rem; line-height: 1.4; }
+.smal .held-regel + .held-regel { margin-top: .25rem; }
 .smal .knop { min-height: 2.75rem; margin-top: .5rem; padding: .375rem .625rem; font-size: 1rem; }
 .snel { margin-top: .75rem; padding: .75rem .875rem; border-radius: 1.75rem; background: var(--vlak); }
 .snel h2 { margin: 0 0 .5rem; }

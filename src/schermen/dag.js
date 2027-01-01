@@ -56,7 +56,8 @@ function held(g, krap) {
   // Met bloedverlies erbij is er geen plek voor de volgende; die staat in de kalender.
   if (isNu && s && t.nog >= 0 && !(krap && soort === 'menstruatie')) {
     const [van, tot] = [plus(s.volgende, -s.marge), plus(s.volgende, s.marge)];
-    regels.push(`Volgende menstruatie tussen ${schrijf(van, { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
+    const zelfde = van.slice(0, 7) === tot.slice(0, 7); // 23 en 29 januari, in plaats van twee keer de maand.
+    regels.push(`Volgende menstruatie tussen ${schrijf(van, zelfde ? { day: 'numeric' } : { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
     if (!s.aantal) regels.push(`Uitgaand van 28 dagen. ${cycli(g).length > 1 ? 'Je cycli zijn te kort, te lang of uitgezet om mee te rekenen.' : 'Na een volle cyclus volgt de app die van jou.'}`);
   }
   if (soort === 'vruchtbaar') regels.unshift('Naar schatting vruchtbaar. Geen anticonceptie.');
@@ -73,9 +74,9 @@ function held(g, krap) {
       ${ring(stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p>`)}
       <div>
         <p class="held-titel">${titel}</p>
-        ${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}
         <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${knop.doe}" data-k="begin">${knop.tekst}</button>
       </div>
+      ${regels.length ? `<div class="held-uitleg">${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}</div>` : ''}
     </div>`;
 }
 
