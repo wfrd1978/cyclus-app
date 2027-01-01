@@ -7,7 +7,7 @@ import { meld, naar, registreer, staat, toon, wijzig } from './scherm.js';
 import { terugzetten, welkom } from './schermen/begin.js';
 import { dagscherm } from './schermen/dag.js';
 import { exporteren } from './schermen/exporteren.js';
-import { instellingen } from './schermen/instellingen.js';
+import { instellingen, keuzes } from './schermen/instellingen.js';
 import { kalender } from './schermen/kalender.js';
 import { gezichtAanzetten, slot, wissen } from './schermen/slot.js';
 import { terugblik } from './schermen/terugblik.js';
@@ -31,7 +31,7 @@ async function opnieuw() {
   welkom();
 }
 
-registreer({ start, opnieuw, welkom, terugzetten, slot, wissen, gezichtAanzetten, dag: dagscherm, kalender, terugblik, instellingen, exporteren });
+registreer({ start, opnieuw, welkom, terugzetten, slot, wissen, gezichtAanzetten, dag: dagscherm, kalender, terugblik, instellingen, keuzes, exporteren });
 
 document.getElementById('balk').addEventListener('click', (e) => {
   const tab = e.target.closest('button')?.dataset.tab;

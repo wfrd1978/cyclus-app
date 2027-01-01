@@ -198,7 +198,6 @@ select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border
 .tekstknop.meer { display: block; margin: .5rem auto 0; }
 .ring-dag { font-size: min(max(1rem, 6cqi), 8.5cqi); font-weight: 550; }
 .ring-getal { font-size: 33cqi; line-height: .92; font-weight: 600; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
-.ring-onder { max-width: 54cqi; margin-top: .375rem !important; font-size: min(max(.9375rem, 5.6cqi), 6.2cqi); line-height: 1.25; text-wrap: balance; }
 .ring-vraag { max-width: 66cqi; font-size: 8cqi; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .held-regel { max-width: 21rem; margin: .5rem auto 0; font-size: 1rem; line-height: 1.4; color: #ffffffe0; text-wrap: balance; }
 .held .knop { margin-top: 1.125rem; }

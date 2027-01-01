@@ -41,7 +41,7 @@ export async function instellingen() {
       <p class="versie">Versie van ${__VERSIE__}</p>
     </section>`);
   bij('#terug', 'click', () => naar('dag'));
-  bij('#keuzes', 'click', keuzes);
+  bij('#keuzes', 'click', () => keuzes());
   bij('[value="pauze"]', 'change', (e) => wijzig({ ...staat.gegevens, pauze: e.target.checked }));
   bij('[value="code"]', 'change', (e) => (e.target.checked ? codeAanzetten() : codeUitzetten()));
   bij('[value="gezicht"]', 'change', async (e) => {
@@ -57,7 +57,7 @@ export async function instellingen() {
   bij('#wis', 'click', () => naar('wissen', 'Alles wat je hebt ingevuld en gekozen verdwijnt van deze telefoon. Dit kun je niet terugdraaien.', instellingen));
 }
 
-function keuzes() {
+export function keuzes(terug = instellingen) {
   const g = staat.gegevens;
   const eigen = ALLE_FUNCTIES.flatMap((f) => (g.eigen[f.id] ?? []).filter((e) => !e.weg).map((e) => ({ ...e, functie: f })));
   toon(`
@@ -68,7 +68,7 @@ function keuzes() {
       ${keuzelijst(g.functies)}
       ${eigen.length ? `<h2>Zelf toegevoegd</h2><div class="lijst">${eigen.map((e) => `<div class="keuze"><span><b>${esc(e.naam)}</b><small>${e.functie.naam}</small></span><button class="tekstknop" data-weg="${esc(e.id)}" data-functie="${e.functie.id}" aria-label="${esc(e.naam)} verbergen">Verberg</button></div>`).join('')}</div>` : ''}
     </section>`);
-  bij('#terug', 'click', instellingen);
+  bij('#terug', 'click', terug);
   app.querySelectorAll('fieldset input').forEach((vak) => vak.addEventListener('change', () => wijzig(kiesFuncties(staat.gegevens, aangevinkt()))));
   app.querySelectorAll('[data-weg]').forEach((knop) =>
     knop.addEventListener('click', () => {

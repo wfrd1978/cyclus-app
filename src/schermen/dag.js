@@ -27,8 +27,8 @@ const nogeens = () => ververs(maak());
 
 // ---------- De ring met uitleg ----------
 
-// 'smal' zet de ring naast de tekst, zodat snel invullen zonder scrollen in beeld is.
-function held(g, smal) {
+// De ring staat klein naast de tekst, zodat invullen zonder scrollen in beeld is. 'krap' laat weg wat ook elders staat.
+function held(g, krap) {
   const nu = staat.nu;
   const isNu = dag === nu;
   const t = toestand(g, dag, nu);
@@ -53,8 +53,8 @@ function held(g, smal) {
   else if (isNu && t.nog < 0) onder = `${dagen(-t.nog)} later dan geschat`;
 
   const regels = [];
-  // Tijdens de menstruatie is er klein geen plek voor de volgende; die staat in de kalender.
-  if (isNu && s && t.nog >= 0 && !(smal && soort === 'menstruatie')) {
+  // Met bloedverlies erbij is er geen plek voor de volgende; die staat in de kalender.
+  if (isNu && s && t.nog >= 0 && !(krap && soort === 'menstruatie')) {
     const [van, tot] = [plus(s.volgende, -s.marge), plus(s.volgende, s.marge)];
     regels.push(`Volgende menstruatie tussen ${schrijf(van, { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
     if (!s.aantal) regels.push(`Uitgaand van 28 dagen. ${cycli(g).length > 1 ? 'Je cycli zijn te kort, te lang of uitgezet om mee te rekenen.' : 'Na een volle cyclus volgt de app die van jou.'}`);
@@ -67,9 +67,8 @@ function held(g, smal) {
   if (soort !== 'vruchtbaar' && stippen.some((x) => x.soort === 'vrucht')) regels.push('Groen: geschat vruchtbaar. Geen anticonceptie.');
   const knop = menstruatieknop(g, dag, nu);
 
-  if (smal) {
-    const titel = /^(van|sinds) /.test(onder) ? `Dag ${t.dag} ${onder}` : onder[0].toUpperCase() + onder.slice(1);
-    return `
+  const titel = /^(van|sinds) /.test(onder) ? `Dag ${t.dag} ${onder}` : onder[0].toUpperCase() + onder.slice(1);
+  return `
     <div class="held smal" data-soort="${soort}">
       ${ring(stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p>`)}
       <div>
@@ -77,13 +76,6 @@ function held(g, smal) {
         ${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}
         <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${knop.doe}" data-k="begin">${knop.tekst}</button>
       </div>
-    </div>`;
-  }
-  return `
-    <div class="held" data-soort="${soort}">
-      ${ring(stippen, `<p class="ring-dag">dag</p><p class="ring-getal">${t.dag}</p><p class="ring-onder">${onder}</p>`)}
-      ${regels.map((r) => `<p class="held-regel">${r}</p>`).join('')}
-      <button class="knop ${bloedt ? 'glas' : 'licht'}" data-doe="${knop.doe}" data-k="begin">${knop.tekst}</button>
     </div>`;
 }
 
@@ -195,6 +187,7 @@ function maak() {
       ${week(g)}
       ${held(g, rijen.length > 0)}
       ${rijen.length && !alles ? snel(g, rijen, vragen) : ''}
+      ${vragen.length ? '' : '<button class="tip" data-doe="keuzes"><b>Wil je meer bijhouden?</b><span>Zoals bloedverlies, klachten, stemming en energie.</span><u>Kies wat je bijhoudt</u></button>'}
       ${nieuws.length ? `<button class="tip" data-doe="terugblik"><b>${esc(nieuws[0].titel)}</b><span>${esc(nieuws[0].tekst)}${nieuws.length > 1 ? ` En nog ${nieuws.length - 1}.` : ''}</span><u>Bekijk in je terugblik</u></button>` : ''}
       ${backupNodig ? `<button class="tip" data-doe="backup"><b>Maak een back-up</b><span>${g.backup ? 'De laatste is meer dan een maand oud.' : 'Dan raak je niets kwijt als er iets met je telefoon gebeurt.'}</span></button>` : ''}
       ${rijen.length && !alles ? '' : vragen.map((f) => vraag(g, f)).join('')}
@@ -210,6 +203,7 @@ const doen = {
   kalender: () => naar('kalender', true),
   instellingen: () => naar('instellingen'),
   backup: () => naar('instellingen'),
+  keuzes: () => naar('keuzes', () => naar('dag')),
   terugblik: () => naar('terugblik'),
   vandaag: () => dagscherm(),
   opslaan,
