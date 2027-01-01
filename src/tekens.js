@@ -52,6 +52,10 @@ export function stippenrij(stralen, klasseVan) {
 }
 
 // Verdeling van een schaal over de volle breedte: van licht (laag) naar donker (hoog).
+// Hoe vaak iets voorkomt, als gevuld deel van een balk.
+export const aandeel = (deel, slecht) =>
+  `<svg class="aandeel" viewBox="0 0 350 8" preserveAspectRatio="none" aria-hidden="true"><rect width="350" height="8" class="baan" /><rect width="${(deel * 350).toFixed(1)}" height="8" class="trap${slecht ? 4 : 2}" /></svg>`;
+
 export function verdeling(aantallen) {
   const totaal = aantallen.reduce((a, b) => a + b, 0);
   const breed = 350;

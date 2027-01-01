@@ -32,7 +32,7 @@ De lijst is in december 2026 vergeleken met Clue, Flo, drip en Apple Cyclus. Bew
 ## Invullen
 
 - **Menstruatie: één tik.** De app vult daarna elke dag aan tot de gebruikelijke duur. Eerder gestopt of langer door? Eén tik. De knop past zich aan: 'Vandaag niet meer' als ze net nog ongesteld was, anders 'Vandaag niet'; is ze niet ongesteld, dan start de knop een menstruatie.
-- **Snel invullen** staat bovenaan, onder een kleine ring met de uitleg eronder: 'Geen klachten' en haar drie meest gekozen klachten, vier stemmingen, energie, slaap, en tijdens de menstruatie bloedverlies. Alleen wat aan staat. Energie en slaap hebben hun naam erbij. Op een gewone iPhone past dit zonder scrollen; tijdens de menstruatie en op vruchtbare dagen net niet. Wat verder is ingevuld, staat er in één regel onder. 'Meer invullen' toont alle vragen. Staat alleen menstruatie aan, dan staat daar een ingang om te kiezen wat ze nog meer bijhoudt.
+- **Snel invullen** staat bovenaan, onder een kleine ring met de uitleg eronder: 'Geen klachten' en haar drie meest gekozen klachten, vier stemmingen, energie, slaap, en tijdens de menstruatie bloedverlies. Alleen wat aan staat. Elk onderdeel heeft een eigen vlak met naam; rust in de opmaak gaat voor alles in één beeld. Wat verder is ingevuld, staat er in één regel onder. 'Meer invullen' toont alle vragen. Staat alleen menstruatie aan, dan staat daar een ingang om te kiezen wat ze nog meer bijhoudt.
 - **De rest: één tik per antwoord**, na 'Meer invullen', meteen bewaard. Onderaan staat 'Opslaan', dat bevestigt dat alles bewaard is; wie hem vergeet, verliest niets. De meest gebruikte symptomen staan vooraan.
 - **Geen klachten** staat vooraan bij de symptomen en gaat nooit samen met een klacht. Een dag zonder keuze blijft onbekend: de app maakt daar nooit 'geen klachten' van.
 - **Gewicht en temperatuur** staan na de eerste keer vast ingevuld met de vorige meting. Die telt pas voor een dag na 'Klopt', plus, min of typen: anders lijkt het of er elke dag is gemeten.
@@ -74,6 +74,7 @@ Onder **Wat je bijhoudt** kiest ze één onderdeel en ziet ze hoe dat samenhangt
 
 - Keuzes zoals symptomen, stemming, afscheiding, beweging, medicijnen, testen en seks: op welke cyclusdagen, en of het vooral in één fase valt.
 - Schalen (energie, slaap, zin in seks): de verdeling per fase. Verschilt een fase minstens een half niveau, met genoeg dagen uit meer dan één cyclus, dan staat dat er in één zin boven. Het gaat om een gemiddelde, en zo staat het er ook.
+- Slaap naast dezelfde dag: hoe vaak weinig energie, klachten en losse symptomen voorkomen bij slecht of matig slapen, tegenover goed. Pas vanaf zeven dagen aan beide kanten, en alleen over dagen waarop het andere onderdeel ook is ingevuld. 'Vaker' betekent op minstens een kwart van de dagen meer. Er staat bij dat dit geen oorzaak aanwijst.
 - Bloedverlies: de gebruikelijke sterkte per dag van de menstruatie, en spotting apart. Metingen: een lijn en het gemiddelde per fase. Notities: de laatste, met de cyclusdag.
 - Fasen: tijdens de menstruatie, de laatste zeven dagen voor de volgende, en alles ertussen. Die week is pas bekend als de volgende menstruatie er is; de app raadt dit niet. Cycli die niet meetellen, doen hier alleen mee voor de menstruatie zelf.
 

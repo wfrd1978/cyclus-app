@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { plus } from '../src/datum.js';
 import { nieuweGegevens } from '../src/gegevens.js';
-import { dagenInBeeld, gemiddeldPerFase, patroon, perFase, verloop, wijktAf, zinOver } from '../src/inzicht.js';
+import { bijSlaap, dagenInBeeld, gemiddeldPerFase, patroon, perFase, verloop, wijktAf, zinOver } from '../src/inzicht.js';
 
 const ENERGIE = ['leeg', 'laag', 'gewoon', 'vol'];
 const STERKTE = ['licht', 'gemiddeld', 'hevig', 'zeer-hevig'];
@@ -83,6 +83,26 @@ describe('inzicht', () => {
     for (const c of [0, 1]) for (const nr of [3, 10, 14]) zet(c, nr, { slaap: ['goed'] });
     const anders = wijktAf(dagenInBeeld(g), 'slaap', ['slecht', 'matig', 'goed', 'heerlijk']);
     expect(zinOver('slaap', anders)).toBe('Je slaapt in de week voor je menstruatie gemiddeld slechter dan op andere dagen.');
+  });
+
+  it('ziet of slecht slapen samenvalt met weinig energie of klachten', () => {
+    const { g, zet } = maak();
+    const nacht = (nr, slaap, rest) => zet(0, nr, { slaap: [slaap], ...rest });
+    for (let i = 1; i <= 7; i++) nacht(i, i % 2 ? 'slecht' : 'matig', { energie: ['laag'], symptomen: i < 5 ? ['hoofdpijn', 'puistjes'] : ['geen'] });
+    for (let i = 8; i <= 13; i++) nacht(i, 'goed', { energie: ['vol'], symptomen: i < 12 ? ['puistjes'] : ['geen'] });
+    const reken = (opties) => bijSlaap(dagenInBeeld(g), ['hoofdpijn', 'puistjes'], opties);
+    expect(reken()).toEqual([]); // Zes goede nachten is te weinig.
+    nacht(14, 'heerlijk', { energie: ['laag'], symptomen: ['geen'] });
+    nacht(15, 'slecht'); // Verder niets ingevuld: telt niet mee.
+    expect(reken().map((r) => [r.soort, r.vaker])).toEqual([['energie', true], ['klachten', false], ['hoofdpijn', true]]);
+    expect(reken()[0]).toMatchObject({ slecht: { n: 7, van: 7 }, goed: { n: 1, van: 7 } });
+    expect(reken({ energie: false })[0].soort).toBe('klachten');
+  });
+
+  it('zegt niets over klachten in het algemeen als ze nooit Geen klachten kiest', () => {
+    const { g, zet } = maak();
+    for (let i = 1; i <= 14; i++) zet(0, i, { slaap: [i < 8 ? 'slecht' : 'goed'], symptomen: ['hoofdpijn'] });
+    expect(bijSlaap(dagenInBeeld(g), ['hoofdpijn'])).toEqual([]);
   });
 
   it('middelt metingen per fase', () => {

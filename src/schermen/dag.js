@@ -96,8 +96,7 @@ function week(g) {
 
 // ---------- Snel invullen ----------
 
-const SNEL = { symptomen: 3, stemming: 4, energie: 4, slaap: 4 }; // Zoveel keuzes per rij; meer past niet zonder scrollen.
-const MET_NAAM = ['energie', 'slaap']; // Aan 'Goed' of 'Laag' alleen zie je niet waar het over gaat.
+const SNEL = { symptomen: 3, stemming: 4, energie: 4, slaap: 4 }; // Zoveel keuzes, om het kort te houden.
 
 function snelleRijen(g) {
   const bloedt = Boolean(g.dagen[dag]?.menstruatie);
@@ -112,7 +111,7 @@ function snel(g, rijen, vragen) {
   return `
     <section class="snel" aria-labelledby="k-snel">
       <h2 class="weg" id="k-snel">Snel invullen</h2>
-      ${rijen.map(({ f, opties }) => `${MET_NAAM.includes(f.id) ? `<h3 aria-hidden="true">${f.naam}</h3>` : ''}<div class="${f.vorm ? 'plaatjes' : 'chips'}" role="group" aria-label="${f.naam}">${opties.map((x, i) => keuzeknop(g, f, x, i)).join('')}</div>`).join('')}
+      ${rijen.map(({ f, opties }) => `<div class="blok"><h3 id="s-${f.id}">${f.naam}</h3><div class="${f.vorm ? 'plaatjes' : 'chips'}" role="group" aria-labelledby="s-${f.id}">${opties.map((x, i) => keuzeknop(g, f, x, i)).join('')}</div></div>`).join('')}
       ${over.length ? `<p class="hulp">Ook ingevuld: ${over.map((f) => f.naam.toLowerCase()).join(', ')}.</p>` : ''}
     </section>
     <button class="tekstknop meer" data-doe="alles">Meer invullen</button>`;

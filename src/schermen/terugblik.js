@@ -2,11 +2,11 @@
 import { cycli, leer, samenvatting } from '../cyclus.js';
 import { dagenInMaand, kort, maand, plus, plusMaand, schrijf, weekdag } from '../datum.js';
 import { ALLE_FUNCTIES, optiesVan, staatAan, WEERGAVEN, zichtbareOpties } from '../gegevens.js';
-import { dagenInBeeld, FASEN, gemiddeldPerFase, isSchaal, patroon, perFase, verloop, wijktAf, zinOver } from '../inzicht.js';
+import { bijSlaap, dagenInBeeld, FASEN, gemiddeldPerFase, isSchaal, patroon, perFase, verloop, wijktAf, zinOver } from '../inzicht.js';
 import { markeerGezien, opvallend } from '../opvallend.js';
 import { wanneer } from '../overzicht.js';
 import { app, esc, naar, staat, toon, ververs, wijzig } from '../scherm.js';
-import { lijn, staven, stippenrij, teken, verdeling } from '../tekens.js';
+import { aandeel, lijn, staven, stippenrij, teken, verdeling } from '../tekens.js';
 
 const PATRONEN = ['symptomen', 'stemming'];
 
@@ -150,7 +150,26 @@ function schaal(g, f, beeld) {
       <ul class="legenda vast">${niveaus.map((x, i) => `<li class="trap${trap[i]}">${x.naam}</li>`).join('')}</ul>
       <ul class="schaal">${rijen.filter((r) => r.n).map((r) => `<li><b>${r.fase ? FASEN[r.fase] : 'Alle dagen'}</b>${verdeling(plek(r.aantallen))}<span>${dagen(r.n)}: ${wat(r)}</span></li>`).join('')}</ul>
     </figure>
-    ${rijen.slice(1).some((r) => r.n) ? '' : NOGNIET}`;
+    ${rijen.slice(1).some((r) => r.n) ? '' : NOGNIET}
+    ${f.id === 'slaap' ? slaapEnDag(g, beeld) : ''}`;
+}
+
+function slaapEnDag(g, beeld) {
+  const [energie, klachten] = [staatAan(g, 'energie'), staatAan(g, 'symptomen')];
+  if (!energie && !klachten) return '';
+  const opties = klachten ? zichtbareOpties(g, 'symptomen').filter((x) => !x.alleen) : [];
+  const naam = (soort) => ({ energie: 'Weinig energie', klachten: 'Klachten' })[soort] ?? opties.find((x) => x.id === soort).naam;
+  const rijen = bijSlaap(beeld, opties.map((x) => x.id), { energie }).filter((r) => klachten || r.soort !== 'klachten');
+  const vaker = rijen.filter((r) => r.vaker);
+  // Is bekend welke klacht het is, dan zegt 'klachten' erbij niets extra's.
+  const noem = vaker.filter((r) => r.soort !== 'klachten' || !vaker.some((x) => !['energie', 'klachten'].includes(x.soort)));
+  const balk = (wat, { n, van }, slecht) => `<span>${wat} geslapen: ${n} van ${dagen(van)}</span>${aandeel(n / van, slecht)}`;
+  return `
+    <h3 class="vergelijk">Slaap en hoe je je die dag voelt</h3>
+    ${rijen.length ? `
+      <p class="vondst">${noem.length ? `Slaap je slecht of matig, dan komt dit vaker voor: ${noem.map((r) => esc(naam(r.soort).toLowerCase())).join(', ')}.` : 'Geen duidelijk verschil tussen goede en slechte nachten.'}</p>
+      <figure><ul class="schaal">${rijen.map((r) => `<li><b>${esc(naam(r.soort))}</b>${balk('Slecht of matig', r.slecht, true)}${balk('Goed of beter', r.goed, false)}</li>`).join('')}</ul></figure>
+      <p class="los">Het valt samen; de oorzaak kan iets anders zijn.</p>` : '<p class="inleiding">Nog te weinig dagen om te vergelijken.</p>'}`;
 }
 const NOGNIET = '<p class="inleiding">Na je volgende menstruatie zie je hier meer.</p>';
 

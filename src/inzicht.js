@@ -95,3 +95,27 @@ export function verloop(dagen, niveaus) {
   const hevigst = vaker.filter((x) => x.som === top);
   return { rij: rij.map(({ nr, niveau }) => ({ nr, niveau })), hevigst: vaker.length > 1 && hevigst.length === 1 ? hevigst[0].nr : null, menstruaties };
 }
+
+// Of slecht slapen samenvalt met weinig energie of klachten op dezelfde dag. Per onderdeel tellen alleen dagen waarop
+// dat ook is ingevuld: niets invullen is geen 'geen klachten'.
+const NACHTEN = 7; // Zoveel slechte en zoveel goede nachten zijn minstens nodig.
+const VAKER = 0.25; // Op een kwart van de dagen meer: kleiner kan toeval zijn.
+const SLECHT = ['slecht', 'matig'];
+export function bijSlaap(dagen, symptomen, { energie = true } = {}) {
+  const vergelijk = (soort, functie, raak) => {
+    const mee = dagen.filter((x) => x.inhoud.slaap && x.inhoud[functie]);
+    const tel = (rij) => ({ n: rij.filter((x) => raak(x.inhoud[functie])).length, van: rij.length });
+    const slecht = tel(mee.filter((x) => SLECHT.includes(x.inhoud.slaap[0])));
+    const goed = tel(mee.filter((x) => !SLECHT.includes(x.inhoud.slaap[0])));
+    if (slecht.van < NACHTEN || goed.van < NACHTEN) return null;
+    const meer = slecht.n / slecht.van - goed.n / goed.van;
+    return { soort, slecht, goed, meer, vaker: slecht.n >= 3 && meer >= VAKER };
+  };
+  const klachten = vergelijk('klachten', 'symptomen', (w) => !w.includes('geen'));
+  return [
+    energie && vergelijk('energie', 'energie', (w) => w.includes('leeg') || w.includes('laag')),
+    // Wie nooit 'Geen klachten' kiest, heeft op elke ingevulde dag een klacht. Dan zegt dit niets.
+    klachten && klachten.slecht.n + klachten.goed.n < klachten.slecht.van + klachten.goed.van && klachten,
+    ...symptomen.map((id) => vergelijk(id, 'symptomen', (w) => w.includes(id))).filter((x) => x?.vaker).sort((a, b) => b.meer - a.meer).slice(0, 3),
+  ].filter(Boolean);
+}
