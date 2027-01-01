@@ -26,7 +26,7 @@ export async function slot() {
       <button type="submit" class="knop ${gezicht ? 'stil' : ''}">Openen</button>
       <button type="button" class="tekstknop" id="vergeten">Code vergeten</button>
     </form>`);
-  bij('#vergeten', 'click', () => wissen('Zonder je code zijn je gegevens niet te openen. Je kunt alleen alles wissen en opnieuw beginnen, of daarna een back-up terugzetten waarvan je de code nog weet.', slot));
+  bij('#vergeten', 'click', () => wissen('Zonder code zijn je gegevens niet te openen. Je kunt alleen alles wissen en opnieuw beginnen, of een back-up terugzetten waarvan je de code weet.', slot));
   bij('#gezicht', 'click', async () => {
     try {
       staat.gegevens = await opslag.ontgrendelMetGeheim(await geheimVan(gezicht));

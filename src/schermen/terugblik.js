@@ -36,7 +36,7 @@ function hoeGoed(g) {
   if (g.pauze || fouten.length < 3) return '';
   const raak = fouten.filter((f) => f <= 1).length;
   const gemiddeld = ernaast.toFixed(1).replace('.', ',').replace(',0', '');
-  return `<h2>Hoe goed de schatting past</h2><p class="inleiding">Nagerekend over je laatste ${fouten.length} cycli: ${raak} keer goed of hooguit één dag ernaast, gemiddeld ${gemiddeld} ${gemiddeld === '1' ? 'dag' : 'dagen'} verschil. De app rekent nu met ${uitleg}, en kijkt na elke menstruatie opnieuw wat het best bij je past.</p>`;
+  return `<h2>Hoe goed de schatting past</h2><p class="inleiding">Van je laatste ${fouten.length} cycli ${raak} keer goed of één dag ernaast, gemiddeld ${gemiddeld} ${gemiddeld === '1' ? 'dag' : 'dagen'} verschil. De app rekent nu met ${uitleg}.</p>`;
 }
 
 const cijfer = (waarde, wat) => `<div><b>${waarde}</b><span>${wat}</span></div>`;
@@ -53,7 +53,7 @@ function cyclusrij(c) {
 // ---------- Dezelfde cycli op drie manieren ----------
 
 const lijstweergave = (af) => `
-  <p class="inleiding">Was een cyclus anders door ziekte of stress? Tik erop, dan telt hij niet mee.</p>
+  <p class="inleiding">Tik op een cyclus om hem niet mee te tellen, bijvoorbeeld na ziekte.</p>
   <div class="cycli">${af.slice(0, alleCycli ? undefined : CYCLI).map(cyclusrij).join('')}</div>
   ${!alleCycli && af.length > CYCLI ? '<button class="tekstknop" data-doe="ouder" data-k="ouder">Oudere cycli</button>' : ''}`;
 
@@ -100,7 +100,7 @@ function kalenderweergave(g) {
     return `<div class="mini" role="img" aria-label="${esc(uitleg)}"><b>${schrijf(`${m}-01`, { month: 'short', year: 'numeric' })}</b><div>${vakjes.join('')}</div></div>`;
   };
   return `
-    ${keuzes.length ? `<p class="inleiding">Tik op een symptoom of stemming om te zien wanneer het voorkwam.</p><div class="chips">${keuzes.map((x) => `<button class="chip" data-licht="${esc(x.sleutel)}" data-k="licht-${esc(x.sleutel)}" aria-pressed="${x === licht}">${esc(x.naam)}</button>`).join('')}</div>` : ''}
+    ${keuzes.length ? `<p class="inleiding">Tik om te zien wanneer iets voorkwam.</p><div class="chips">${keuzes.map((x) => `<button class="chip" data-licht="${esc(x.sleutel)}" data-k="licht-${esc(x.sleutel)}" aria-pressed="${x === licht}">${esc(x.naam)}</button>`).join('')}</div>` : ''}
     <ul class="legenda vast"><li class="men">Menstruatie</li>${licht ? `<li class="licht">${esc(licht.naam)}</li>` : ''}</ul>
     <div class="jaar">${Array.from({ length: maanden }, (_, i) => eenMaand(plusMaand(eerste, i))).join('')}</div>
     <button class="tekstknop" data-doe="eerder" data-k="eerder">Eerdere maanden</button>`;
@@ -129,7 +129,7 @@ function keuzes(g, f, beeld, lengte) {
     const stralen = Array.from({ length: lang }, (_, i) => (p.perDag[i + 1] ? 2.4 + (p.perDag[i + 1] / hoogste) * 2.4 : 1.1));
     return `<li><b>${esc(p.naam)}</b><span>${dagen(p.totaal)}, ${wanneer(p)}</span>${nrs.length ? stippenrij(stralen, (i) => (p.perDag[i + 1] ? 'sterk' : 'rust')) : ''}</li>`;
   });
-  const uitleg = alle.some((p) => Object.keys(p.perDag).length) ? '<p class="inleiding">Links dag 1 van je cyclus, rechts de laatste dag. Hoe groter de stip, hoe vaker.</p>' : '';
+  const uitleg = alle.some((p) => Object.keys(p.perDag).length) ? '<p class="inleiding">Van de eerste tot de laatste dag van je cyclus. Grotere stip: vaker.</p>' : '';
   if (!alle.length) return '<p class="inleiding">Wat hier stond, heb je verborgen.</p>';
   return `${uitleg}<ul class="patronen">${rijen.join('')}</ul>`;
 }
@@ -152,7 +152,7 @@ function schaal(g, f, beeld) {
     </figure>
     ${rijen.slice(1).some((r) => r.n) ? '' : NOGNIET}`;
 }
-const NOGNIET = '<p class="inleiding">Na je volgende menstruatie zie je hier ook hoe dit per deel van je cyclus verschilt.</p>';
+const NOGNIET = '<p class="inleiding">Na je volgende menstruatie zie je hier meer.</p>';
 
 function bloedverlies(g, f, beeld) {
   const sterktes = optiesVan(g, f.id).filter((x) => x.id !== 'spotting');
@@ -188,15 +188,13 @@ function watJeBijhoudt(g, s) {
   const aan = ALLE_FUNCTIES.filter((f) => staatAan(g, f.id) && (f.opties || f.getal || f.tekst));
   const met = aan.filter((f) => beeld.some((x) => x.inhoud[f.id]));
   if (!met.length) return '';
-  const zonder = aan.filter((f) => !met.includes(f));
   const f = met.find((x) => x.id === bekijk) ?? met.find((x) => x.id === 'symptomen') ?? met[0];
   const inhoud = f.id === 'bloedverlies' ? bloedverlies(g, f, beeld) : f.tekst ? notities(f, beeld) : f.getal ? meting(g, f, beeld) : isSchaal(f.id) ? schaal(g, f, beeld) : keuzes(g, f, beeld, s.lengte);
   return `
     <h2>Wat je bijhoudt</h2>
-    <p class="inleiding">Kies wat je wilt bekijken. Je ziet hooguit je laatste twaalf cycli.</p>
+    <p class="inleiding">Tot twaalf cycli terug.</p>
     <div class="chips" role="group" aria-label="Wat je wilt bekijken">${met.map((x) => `<button class="chip" data-bekijk="${x.id}" data-k="b-${x.id}" aria-pressed="${x === f}">${x.naam}</button>`).join('')}</div>
-    <div class="bekijk"><h3>${f.naam}</h3>${inhoud}</div>
-    ${zonder.length ? `<p class="los">Nog niets ingevuld bij: ${zonder.map((x) => x.naam.toLowerCase()).join(', ')}.</p>` : ''}`;
+    <div class="bekijk"><h3>${f.naam}</h3>${inhoud}</div>`;
 }
 
 function maak() {
@@ -207,7 +205,7 @@ function maak() {
     return `
       <section class="scherm" id="terugblikscherm">
         <h1 tabindex="-1">Terugblik</h1>
-        <p class="inleiding">Na twee menstruaties zie je hier hoe lang je cyclus duurt en wat er terugkomt. Weet je nog wanneer eerdere begonnen? Vul ze dan nu aan.</p>
+        <p class="inleiding">Na twee menstruaties zie je hier je cyclus. Weet je nog wanneer eerdere begonnen? Vul ze aan.</p>
         <button class="knop" data-doe="aanvullen">Eerdere menstruaties aanvullen</button>
         ${watOpvalt(g)}
         ${watJeBijhoudt(g, s)}
@@ -226,7 +224,7 @@ function maak() {
       ${watJeBijhoudt(g, s)}
       ${hoeGoed(g)}
       <h2>Naar de huisarts?</h2>
-      <p class="inleiding">Maak een verzorgd overzicht van je cyclus als PDF. Jij kiest wat erin komt, en wie het krijgt.</p>
+      <p class="inleiding">Een PDF met wat jij kiest.</p>
       <button class="knop stil" data-doe="delen">Overzicht maken</button>
     </section>`;
 }

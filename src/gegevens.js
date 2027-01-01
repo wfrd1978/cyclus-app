@@ -12,12 +12,12 @@ export const GROEPEN = [
     functies: [
       { id: 'menstruatie', naam: 'Menstruatie', uitleg: 'Kalender en schatting van de volgende', altijd: true },
       {
-        id: 'bloedverlies', naam: 'Bloedverlies', uitleg: 'Van spotting tot heel hevig', een: true, vorm: 'maat',
-        hulp: 'Spotting is een paar druppels of vlekjes buiten je menstruatie. Het telt niet als menstruatie.',
+        id: 'bloedverlies', naam: 'Bloedverlies', een: true, vorm: 'maat',
+        hulp: 'Spotting: een paar druppels. Telt niet als menstruatie.',
         opties: [o('spotting', 'Spotting'), o('licht', 'Licht'), o('gemiddeld', 'Gewoon'), o('hevig', 'Hevig'), o('zeer-hevig', 'Heel hevig')],
       },
       {
-        id: 'afscheiding', naam: 'Afscheiding', uitleg: 'Verandert mee met je cyclus', een: true,
+        id: 'afscheiding', naam: 'Afscheiding', een: true,
         opties: [o('droog', 'Droog'), o('plakkerig', 'Plakkerig'), o('romig', 'Romig'), o('waterig', 'Waterig'), o('eiwit', 'Als eiwit'), o('anders', 'Anders dan normaal')],
       },
       { id: 'vruchtbaar', naam: 'Vruchtbare dagen', uitleg: 'Een schatting, geen anticonceptie' },
@@ -27,7 +27,7 @@ export const GROEPEN = [
     naam: 'Hoe je je voelt',
     functies: [
       {
-        id: 'symptomen', naam: 'Symptomen', uitleg: 'Zoals buikkrampen; ook eigen symptomen', eigen: true,
+        id: 'symptomen', naam: 'Symptomen', uitleg: 'Ook eigen symptomen', eigen: true,
         opties: [
           { ...o('geen', 'Geen klachten'), alleen: true }, // Gaat niet samen met een klacht. Zonder keuze is een dag onbekend.
           o('buikkrampen', 'Buikkrampen'), o('hoofdpijn', 'Hoofdpijn'), o('rugpijn', 'Rugpijn'), o('vermoeid', 'Vermoeid'),
@@ -38,26 +38,26 @@ export const GROEPEN = [
         ],
       },
       {
-        id: 'stemming', naam: 'Stemming', uitleg: 'Meer dan één mag', vorm: 'gezicht',
+        id: 'stemming', naam: 'Stemming', vorm: 'gezicht',
         opties: [
           o('blij', 'Blij'), o('rustig', 'Rustig'), o('gevoelig', 'Gevoelig'), o('onzeker', 'Onzeker'),
           o('prikkelbaar', 'Prikkelbaar'), o('gespannen', 'Gespannen'), o('somber', 'Somber'), o('verdrietig', 'Verdrietig'),
         ],
       },
-      { id: 'energie', naam: 'Energie', uitleg: 'Van leeg tot vol', een: true, vorm: 'vulling', opties: [o('leeg', 'Leeg'), o('laag', 'Laag'), o('gewoon', 'Gewoon'), o('vol', 'Vol')] },
-      { id: 'slaap', naam: 'Slaap', uitleg: 'Hoe goed je sliep', een: true, vorm: 'maan', opties: [o('slecht', 'Slecht'), o('matig', 'Matig'), o('goed', 'Goed'), o('heerlijk', 'Heerlijk')] },
+      { id: 'energie', naam: 'Energie', een: true, vorm: 'vulling', opties: [o('leeg', 'Leeg'), o('laag', 'Laag'), o('gewoon', 'Gewoon'), o('vol', 'Vol')] },
+      { id: 'slaap', naam: 'Slaap', een: true, vorm: 'maan', opties: [o('slecht', 'Slecht'), o('matig', 'Matig'), o('goed', 'Goed'), o('heerlijk', 'Heerlijk')] },
     ],
   },
   {
     naam: 'Lichaam',
     functies: [
       { id: 'temperatuur', naam: 'Temperatuur', uitleg: 'Meting bij het wakker worden', getal: { eenheid: '°C', stap: 0.05, cijfers: 2, van: 34, tot: 42, begin: 36.5 } },
-      { id: 'gewicht', naam: 'Gewicht', uitleg: 'In kilo’s', getal: { eenheid: 'kg', stap: 0.1, cijfers: 1, van: 20, tot: 300 } },
+      { id: 'gewicht', naam: 'Gewicht', getal: { eenheid: 'kg', stap: 0.1, cijfers: 1, van: 20, tot: 300 } },
       {
-        id: 'beweging', naam: 'Beweging', uitleg: 'Van wandelen tot sporten', eigen: true,
+        id: 'beweging', naam: 'Beweging', eigen: true,
         opties: [o('wandelen', 'Wandelen'), o('fietsen', 'Fietsen'), o('hardlopen', 'Hardlopen'), o('kracht', 'Kracht'), o('yoga', 'Yoga'), o('zwemmen', 'Zwemmen')],
       },
-      { id: 'medicijnen', naam: 'Pil en medicijnen', uitleg: 'Afvinken wat je hebt genomen', eigen: true, opties: [o('pil', 'Anticonceptiepil'), o('pijnstiller', 'Pijnstiller')] },
+      { id: 'medicijnen', naam: 'Pil en medicijnen', eigen: true, opties: [o('pil', 'Anticonceptiepil'), o('pijnstiller', 'Pijnstiller')] },
       {
         id: 'testen', naam: 'Testen', uitleg: 'Ovulatie- en zwangerschapstest',
         opties: [o('ov-pos', 'Ovulatietest positief', 'ov'), o('ov-neg', 'Ovulatietest negatief', 'ov'), o('zw-pos', 'Zwangerschapstest positief', 'zw'), o('zw-neg', 'Zwangerschapstest negatief', 'zw')],
@@ -67,9 +67,9 @@ export const GROEPEN = [
   {
     naam: 'Persoonlijk',
     functies: [
-      { id: 'zin', naam: 'Zin in seks', uitleg: 'Alleen zichtbaar als je dit aanzet', een: true, opties: [o('weinig', 'Weinig'), o('gewoon', 'Gewoon'), o('veel', 'Veel')] },
-      { id: 'seks', naam: 'Seksuele activiteit', uitleg: 'Alleen zichtbaar als je dit aanzet', opties: [o('beschermd', 'Met condoom', 'seks'), o('onbeschermd', 'Zonder condoom', 'seks'), o('solo', 'Solo')] },
-      { id: 'notities', naam: 'Notities', uitleg: 'Een paar woorden over je dag', tekst: true },
+      { id: 'zin', naam: 'Zin in seks', een: true, opties: [o('weinig', 'Weinig'), o('gewoon', 'Gewoon'), o('veel', 'Veel')] },
+      { id: 'seks', naam: 'Seksuele activiteit', opties: [o('beschermd', 'Met condoom', 'seks'), o('onbeschermd', 'Zonder condoom', 'seks'), o('solo', 'Solo')] },
+      { id: 'notities', naam: 'Notities', tekst: true },
     ],
   },
 ];

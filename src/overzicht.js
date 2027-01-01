@@ -20,7 +20,7 @@ export function onderdelen(g, nu) {
     alle.length > 1 && { id: 'cijfers', naam: 'Je cyclus in cijfers', uitleg: 'Gebruikelijke lengte en duur', aan: true },
     alle.length && { id: 'cycli', naam: 'Je menstruaties', uitleg: 'Elke menstruatie met datum en lengte', aan: true },
     opvallend(g, nu).length && { id: 'opvalt', naam: 'Wat opvalt', uitleg: 'Veranderingen die de app ziet', aan: true },
-    ...metInhoud(g).map((f) => ({ id: f.id, naam: f.naam, uitleg: PERSOONLIJK.includes(f.id) ? 'Persoonlijk, staat daarom uit' : '', aan: VOORAF.includes(f.id) })),
+    ...metInhoud(g).map((f) => ({ id: f.id, naam: f.naam, uitleg: PERSOONLIJK.includes(f.id) ? 'Persoonlijk' : '', aan: VOORAF.includes(f.id) })),
   ].filter(Boolean);
 }
 

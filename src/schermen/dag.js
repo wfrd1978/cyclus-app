@@ -57,13 +57,13 @@ function held(g, krap) {
   if (isNu && s && t.nog >= 0 && !(krap && soort === 'menstruatie')) {
     const [van, tot] = [plus(s.volgende, -s.marge), plus(s.volgende, s.marge)];
     const zelfde = van.slice(0, 7) === tot.slice(0, 7); // 23 en 29 januari, in plaats van twee keer de maand.
-    regels.push(`Volgende menstruatie tussen ${schrijf(van, zelfde ? { day: 'numeric' } : { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
-    if (!s.aantal) regels.push(`Uitgaand van 28 dagen. ${cycli(g).length > 1 ? 'Je cycli zijn te kort, te lang of uitgezet om mee te rekenen.' : 'Na een volle cyclus volgt de app die van jou.'}`);
+    regels.push(`${soort === 'menstruatie' ? 'Volgende menstruatie' : 'Verwacht'} tussen ${schrijf(van, zelfde ? { day: 'numeric' } : { day: 'numeric', month: 'long' })} en ${schrijf(tot, { day: 'numeric', month: 'long' })}`);
+    if (!s.aantal) regels.push(`Uitgaand van 28 dagen${cycli(g).length > 1 ? '; je eigen cycli tellen nog niet mee' : ''}.`);
   }
   if (soort === 'vruchtbaar') regels.unshift('Naar schatting vruchtbaar. Geen anticonceptie.');
 
   const bloedt = soort === 'menstruatie';
-  if (bloedt && isNu && g.lopend) regels.push(`De app vult je gebruikelijke ${gebruikelijkeDuur(g)} dagen vanzelf in.`);
+  if (bloedt && isNu && g.lopend) regels.push(`De app vult vanzelf ${gebruikelijkeDuur(g)} dagen in.`);
   const { stippen } = ringVan(g, dag, nu);
   if (soort !== 'vruchtbaar' && stippen.some((x) => x.soort === 'vrucht')) regels.push('Groen: geschat vruchtbaar. Geen anticonceptie.');
   const knop = menstruatieknop(g, dag, nu);
@@ -168,7 +168,7 @@ function getalVraag(g, f, inhoud) {
         <span><input id="v-${f.id}" data-getal="${f.id}" data-k="${f.id}" inputmode="decimal" autocomplete="off" value="${getal ? alsGetal(getal, f) : ''}" placeholder="${f.getal.begin ? alsGetal(f.getal.begin, f) : '–'}"${vorige ? ` aria-describedby="s-${f.id}"` : ''} /> ${f.getal.eenheid}</span>
         <button data-stap="1" data-functie="${f.id}" data-k="${f.id}-plus" aria-label="${f.naam} hoger">+</button>
       </div>
-      ${vorige ? `<div class="vorige"><p id="s-${f.id}">Van ${schrijf(vorige.dag, { day: 'numeric', month: 'long' })}, nog niet bewaard voor deze dag.</p><button class="chip" data-neem="${f.id}" aria-label="${f.naam} klopt">Klopt</button></div>` : ''}
+      ${vorige ? `<div class="vorige"><p id="s-${f.id}">Van ${schrijf(vorige.dag, { day: 'numeric', month: 'long' })}, nog niet bewaard.</p><button class="chip" data-neem="${f.id}" aria-label="${f.naam} klopt">Klopt</button></div>` : ''}
     </div>`;
 }
 
@@ -191,11 +191,11 @@ function maak() {
       ${week(g)}
       ${held(g, rijen.length > 0)}
       ${rijen.length && !alles ? snel(g, rijen, vragen) : ''}
-      ${vragen.length ? '' : '<button class="tip" data-doe="keuzes"><b>Wil je meer bijhouden?</b><span>Zoals bloedverlies, klachten, stemming en energie.</span><u>Kies wat je bijhoudt</u></button>'}
+      ${vragen.length ? '' : '<button class="tip" data-doe="keuzes"><b>Wil je meer bijhouden?</b><span>Zoals bloedverlies, klachten en stemming.</span><u>Kies wat je bijhoudt</u></button>'}
       ${nieuws.length ? `<button class="tip" data-doe="terugblik"><b>${esc(nieuws[0].titel)}</b><span>${esc(nieuws[0].tekst)}${nieuws.length > 1 ? ` En nog ${nieuws.length - 1}.` : ''}</span><u>Bekijk in je terugblik</u></button>` : ''}
-      ${backupNodig ? `<button class="tip" data-doe="backup"><b>Maak een back-up</b><span>${g.backup ? 'De laatste is meer dan een maand oud.' : 'Dan raak je niets kwijt als er iets met je telefoon gebeurt.'}</span></button>` : ''}
+      ${backupNodig ? `<button class="tip" data-doe="backup"><b>Maak een back-up</b><span>${g.backup ? 'De laatste is meer dan een maand oud.' : 'Zo raak je niets kwijt.'}</span></button>` : ''}
       ${rijen.length && !alles ? '' : vragen.map((f) => vraag(g, f)).join('')}
-      ${vragen.length ? '<div class="opslaan"><button class="knop" data-doe="opslaan" data-k="opslaan">Opslaan</button><p>Elke tik wordt ook meteen bewaard.</p></div>' : ''}
+      ${vragen.length ? '<div class="opslaan"><button class="knop" data-doe="opslaan" data-k="opslaan">Opslaan</button></div>' : ''}
     </section>`;
 }
 

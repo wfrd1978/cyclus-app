@@ -87,6 +87,8 @@ Vanuit Instellingen en Terugblik. Zij kiest per onderdeel wat erin komt; medicij
 
 ## Ontwerp
 
+Weinig tekst: hooguit een of twee korte zinnen per plek, en niets wat een kop of knop al zegt. Altijd blijven staan: dat het schattingen zijn en geen anticonceptie, wanneer de huisarts in beeld komt, dat niemand een code kan herstellen, dat een export leesbaar is en dat terugzetten of wissen gegevens vervangt.
+
 Alles bestaat uit cirkels: de ring met één stip per dag van de cyclus, de gezichten, de maan voor slaap, de groeiende stip voor bloedverlies. De kleur van het grote vlak vertelt waar je zit: rood is menstruatie, groen vruchtbaar, amber bijna, aubergine rust. Licht en donker volgen de telefoon. De tekstgrootte volgt de iPhone, van 90 tot 200 procent; bij grote letters komen er minder kolommen. Op telefoons smaller dan 360 punten zijn kalenderdagen minstens 44 punten breed.
 
 ## Opslag en beveiliging

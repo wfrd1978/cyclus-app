@@ -3,8 +3,8 @@
 import { ALLE_FUNCTIES, isAlleen, optiesVan } from './gegevens.js';
 
 export const APPS = {
-  drip: { naam: 'drip', uitleg: 'Gratis app voor iPhone en Android die je gegevens ook op je telefoon houdt' },
-  algemeen: { naam: 'Een andere app', uitleg: 'Algemeen CSV-bestand. Kijk of je nieuwe app dat kan inlezen' },
+  drip: { naam: 'drip', uitleg: 'Gratis app voor iPhone en Android' },
+  algemeen: { naam: 'Een andere app', uitleg: 'Als die CSV kan inlezen' },
 };
 
 const cel = (w) => (/[",;\n\r\t]/.test(w) ? `"${w.replaceAll('"', '""')}"` : w);

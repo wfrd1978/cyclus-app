@@ -23,7 +23,7 @@ function teken(soort) {
     ? onderdelen(g, staat.nu)
     : [
         { id: 'menstruatie', naam: 'Menstruatie', aan: true },
-        ...metInhoud(g).map((f) => ({ id: f.id, naam: f.naam, uitleg: PERSOONLIJK.includes(f.id) ? 'Persoonlijk, staat daarom uit' : '', aan: !PERSOONLIJK.includes(f.id) })),
+        ...metInhoud(g).map((f) => ({ id: f.id, naam: f.naam, uitleg: PERSOONLIJK.includes(f.id) ? 'Persoonlijk' : '', aan: !PERSOONLIJK.includes(f.id) })),
       ];
   const leeg = !Object.keys(g.dagen).length;
   toon(`
@@ -31,8 +31,8 @@ function teken(soort) {
       ${terugknop}
       <h1 tabindex="-1">Exporteren</h1>
       ${kiezer('soort', SOORTEN, soort, 'Soort bestand')}
-      <p class="inleiding">${lezen ? 'Een opgemaakte PDF met de inzichten die jij kiest. Voor jezelf, of voor je huisarts.' : 'Een bestand met wat je per dag hebt ingevuld, zodat je verder kunt in een andere app.'}</p>
-      ${leeg ? '<div class="kader"><p>Er is nog niets om te exporteren. Vul eerst een menstruatie in.</p></div>' : ''}
+      <p class="inleiding">${lezen ? 'Een PDF voor jezelf of je huisarts.' : 'Om verder te gaan in een andere app.'}</p>
+      ${leeg ? '<div class="kader"><p>Er is nog niets om te exporteren.</p></div>' : ''}
       ${
         leeg
           ? ''
@@ -42,7 +42,7 @@ function teken(soort) {
                 : `<h2>Welke app</h2><div class="lijst">${Object.entries(APPS).map(([id, a], i) => `<label class="keuze"><span><b>${a.naam}</b><small>${a.uitleg}</small></span><input type="radio" name="app" value="${id}" ${i ? '' : 'checked'} /></label>`).join('')}</div><div id="hoe"></div>`
             }
             <h2>Wat erin komt</h2>
-            <div class="kader"><h3>Dit bestand is leesbaar</h3><p>Er zit geen slot op, anders dan op je back-up. Bewaar of verstuur het alleen waar je dat vertrouwt.</p></div>
+            <div class="kader"><h3>Dit bestand is leesbaar</h3><p>Er zit geen slot op. Deel het alleen met wie je vertrouwt.</p></div>
             <div class="lijst" id="delen">${lijst.map((x) => schakel(x.id, x.naam, x.uitleg, x.aan)).join('')}</div>
             <div class="onderaan"><button type="submit" class="knop">${lezen ? 'PDF maken' : 'Bestand maken'}</button></div>`
       }
@@ -68,7 +68,7 @@ const gekozenApp = () => app.querySelector('[name="app"]:checked').value;
 function uitleg() {
   app.querySelector('#hoe').innerHTML =
     gekozenApp() === 'drip'
-      ? '<div class="kader"><h3>Zo lees je het in</h3><p>Open in drip het menu, kies Settings, dan Data, en tik op Import data. Wat drip niet kent, zoals slaap en energie, komt als tekst in de notitie. Dagen zonder sterkte krijgen ‘medium’, en ‘heel hevig’ wordt ‘heavy’.</p></div>'
+      ? '<div class="kader"><h3>Zo lees je het in</h3><p>Kies in drip: menu, Settings, Data, Import data. Wat drip niet kent, komt in de notitie. Dagen zonder sterkte krijgen ‘medium’.</p></div>'
       : '';
 }
 

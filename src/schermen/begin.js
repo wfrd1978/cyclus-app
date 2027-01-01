@@ -22,12 +22,12 @@ export function welkom() {
     <section class="scherm welkom">
       ${merk()}
       <h1 tabindex="-1">Van jou, en van niemand anders</h1>
-      <p class="inleiding">Houd bij wat jij belangrijk vindt. Alles blijft versleuteld op deze telefoon. Geen account, geen advertenties.</p>
+      <p class="inleiding">Alles blijft versleuteld op deze telefoon. Geen account, geen advertenties.</p>
       ${
         eerstInstalleren
           ? `<div class="kader">
               <h2>Zet de app eerst op je beginscherm</h2>
-              <p>Tik in Safari op de deelknop en kies ‘Zet op beginscherm’. Open Cyclus daarna vanaf je beginscherm. Wat je hier in Safari invult, gaat niet mee.</p>
+              <p>Tik op de deelknop, kies ‘Zet op beginscherm’ en open Cyclus daar. Wat je hier invult, gaat niet mee.</p>
             </div>`
           : ''
       }
@@ -58,7 +58,7 @@ function kiezen() {
       ${terugknop}
       <p class="stap">${overgenomen ? 'Stap 2 van 3' : 'Stap 1 van 2'}</p>
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
-      <p class="inleiding">${overgenomen ? 'Wat in je vorige app stond, is al aangevinkt. ' : ''}Wat je niet aanvinkt, zie je nergens terug. Je kunt dit later altijd aanpassen.</p>
+      <p class="inleiding">${overgenomen ? 'Wat in je vorige app stond, staat al aan. ' : ''}Je kunt dit later altijd aanpassen.</p>
       <div class="lijst" role="radiogroup" aria-label="Hoeveel je wilt bijhouden">${Object.entries(PAKKETTEN).map(([id, p]) => `<label class="keuze"><span><b>${p.naam}</b><small>${p.uitleg}</small></span><input type="radio" name="pakket" value="${id}" ${id === pakket ? 'checked' : ''} /></label>`).join('')}</div>
       <h2>Dit houd je bij</h2>
       ${keuzelijst(gekozen)}
@@ -96,14 +96,14 @@ function codeKiezen() {
       ${terugknop}
       <p class="stap">${overgenomen ? 'Stap 3 van 3' : 'Stap 2 van 2'}</p>
       <h1 tabindex="-1">Kies je toegangscode</h1>
-      <p class="inleiding">Hiermee gaat de app open. Minimaal ${MIN_CODE} tekens; een paar woorden achter elkaar is veel veiliger dan alleen cijfers.</p>
+      <p class="inleiding">Minimaal ${MIN_CODE} tekens. Een paar woorden is veel veiliger dan cijfers.</p>
       ${naamVeld}
       ${nieuweCodeVelden('Toegangscode')}
       <p class="fout" role="alert"></p>
-      <div class="kader"><h2>Bewaar je code goed</h2><p>Niemand kan hem voor je herstellen. Vergeet je de code, dan zijn je gegevens niet meer te openen.</p></div>
+      <div class="kader"><h2>Bewaar je code goed</h2><p>Niemand kan hem herstellen. Zonder code zijn je gegevens niet te openen.</p></div>
       <div class="onderaan"><button type="submit" class="knop">Code instellen</button></div>
       <h2>Liever geen code?</h2>
-      <p class="inleiding">Dan opent de app meteen. Wie je ontgrendelde telefoon in handen heeft, kan dan wel meelezen. Je kunt later altijd een code instellen.</p>
+      <p class="inleiding">Wie je ontgrendelde telefoon heeft, kan dan meelezen. Je kunt later alsnog een code instellen.</p>
       <button type="button" class="knop stil" id="zonder">Zonder code verder</button>
     </form>`);
   bij('#terug', 'click', kiezen);
@@ -143,7 +143,7 @@ async function ingericht(gegevens, metCode) {
     <section class="scherm welkom">
       ${merk()}
       <h1 tabindex="-1">Sneller openen?</h1>
-      <p class="inleiding">Met Face ID of je vingerafdruk hoef je je code bijna nooit te typen. De code blijft altijd werken.</p>
+      <p class="inleiding">Je code blijft altijd werken.</p>
       <button class="knop" id="gezicht">Face ID of vingerafdruk gebruiken</button>
       <button class="tekstknop" id="over">Nu niet</button>
     </section>`);
@@ -158,8 +158,8 @@ export function terugzetten(terug) {
     <form class="scherm">
       ${terugknop}
       <h1 tabindex="-1">Back-up van Cyclus terugzetten</h1>
-      <p class="inleiding">Dit is een bestand dat je eerder met Cyclus maakte; de naam begint met ‘cyclus-backup’. Kies het en vul de code van de back-up in. Met die code opent de app daarna ook.</p>
-      ${staat.gegevens ? '<div class="kader"><h2>Dit vervangt wat er nu in staat</h2><p>Alles wat je na deze back-up hebt ingevuld, verdwijnt.</p></div>' : ''}
+      <p class="inleiding">Kies het bestand dat begint met ‘cyclus-backup’ en vul de code ervan in. Daarmee opent de app daarna ook.</p>
+      ${staat.gegevens ? '<div class="kader"><h2>Dit vervangt wat er nu in staat</h2><p>Wat je na deze back-up invulde, verdwijnt.</p></div>' : ''}
       <label class="veld" for="bestand">Back-upbestand</label>
       <input id="bestand" type="file" accept="application/json,.json" required />
       ${naamVeld}

@@ -17,23 +17,23 @@ export async function instellingen() {
       ${terugknop}
       <h1 tabindex="-1">Instellingen</h1>
       <h2>Wat je bijhoudt</h2>
-      <p class="inleiding">${ALLE_FUNCTIES.filter((f) => g.functies.includes(f.id)).map((f) => f.naam).join(', ')}.</p>
+      <p class="inleiding">${g.functies.length} van de ${ALLE_FUNCTIES.length} onderdelen staan aan.</p>
       <button class="knop stil" id="keuzes">Aanpassen</button>
       <h2>Schattingen</h2>
-      <div class="lijst">${schakel('pauze', 'Schattingen verbergen', 'Bijvoorbeeld bij zwangerschap, borstvoeding of hormonale anticonceptie', g.pauze)}</div>
+      <div class="lijst">${schakel('pauze', 'Schattingen verbergen', 'Bijvoorbeeld bij zwangerschap of hormonale anticonceptie', g.pauze)}</div>
       <h2>Back-up</h2>
-      <p class="inleiding">Eén versleuteld bestand, alleen te openen met ${staat.metCode ? 'je code' : 'een code die je erbij kiest'}. Kies ‘Bewaar in Bestanden’. ${g.backup ? `Laatste back-up: ${schrijf(g.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Je hebt nog geen back-up.'}</p>
+      <p class="inleiding">Versleuteld, alleen te openen met ${staat.metCode ? 'je code' : 'een code'}. ${g.backup ? `Laatste back-up: ${schrijf(g.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Je hebt nog geen back-up.'}</p>
       <button class="knop" id="backup">Back-up maken</button>
       <button class="knop stil" id="terugzetten">Back-up terugzetten</button>
       <h2>Exporteren</h2>
-      <p class="inleiding">Een leesbaar overzicht als PDF, of een bestand voor een andere app.</p>
+      <p class="inleiding">Als PDF, of voor een andere app.</p>
       <button class="knop stil" id="exporteren">Exporteren</button>
       <h2>Uit een andere app</h2>
-      <p class="inleiding">Neem je menstruaties en symptomen over uit het exportbestand van een andere app.</p>
+      <p class="inleiding">Neem menstruaties en symptomen over.</p>
       <button class="knop stil" id="importeren">Gegevens overnemen</button>
       <h2>Beveiliging</h2>
       <div class="lijst">
-        ${schakel('code', 'Toegangscode', 'Vragen bij het openen van de app', staat.metCode)}
+        ${schakel('code', 'Toegangscode', 'Vragen bij het openen', staat.metCode)}
         ${staat.metCode && (kan || gezicht) ? schakel('gezicht', 'Face ID of vingerafdruk', 'Je code blijft ook werken', Boolean(gezicht)) : ''}
       </div>
       ${staat.metCode ? '<button class="knop stil" id="opslot">Nu op slot</button><button class="knop stil" id="code">Code wijzigen</button>' : ''}
@@ -54,7 +54,7 @@ export async function instellingen() {
   bij('#exporteren', 'click', () => naar('exporteren', instellingen));
   bij('#opslot', 'click', () => naar('slot'));
   bij('#code', 'click', codeWijzigen);
-  bij('#wis', 'click', () => naar('wissen', 'Alles wat je hebt ingevuld en gekozen verdwijnt van deze telefoon. Dit kun je niet terugdraaien.', instellingen));
+  bij('#wis', 'click', () => naar('wissen', 'Alles verdwijnt van deze telefoon. Dit kun je niet terugdraaien.', instellingen));
 }
 
 export function keuzes(terug = instellingen) {
@@ -64,7 +64,7 @@ export function keuzes(terug = instellingen) {
     <section class="scherm">
       ${terugknop}
       <h1 tabindex="-1">Wat wil je bijhouden?</h1>
-      <p class="inleiding">Zet je iets uit, dan verdwijnt het uit beeld. Wat je al invulde, blijft bewaard.</p>
+      <p class="inleiding">Uitzetten verbergt alleen; wat je invulde, blijft bewaard.</p>
       ${keuzelijst(g.functies)}
       ${eigen.length ? `<h2>Zelf toegevoegd</h2><div class="lijst">${eigen.map((e) => `<div class="keuze"><span><b>${esc(e.naam)}</b><small>${e.functie.naam}</small></span><button class="tekstknop" data-weg="${esc(e.id)}" data-functie="${e.functie.id}" aria-label="${esc(e.naam)} verbergen">Verberg</button></div>`).join('')}</div>` : ''}
     </section>`);
@@ -121,7 +121,7 @@ const slotWijzigen = (melding) => async (oud, nieuw) => {
 const codeAanzetten = () =>
   codeScherm({
     titel: 'Toegangscode instellen',
-    uitleg: `Minimaal ${MIN_CODE} tekens; een paar woorden is het veiligst. Niemand kan de code voor je herstellen, dus bewaar hem goed.`,
+    uitleg: `Minimaal ${MIN_CODE} tekens; een paar woorden is het veiligst. Niemand kan de code herstellen, dus bewaar hem goed.`,
     knop: 'Code instellen',
     nieuw: 'Toegangscode',
     doe: slotWijzigen('Je code is ingesteld.'),
@@ -130,7 +130,7 @@ const codeAanzetten = () =>
 const codeUitzetten = () =>
   codeScherm({
     titel: 'Toegangscode uitzetten',
-    uitleg: 'De app opent dan meteen, ook zonder Face ID. Wie je ontgrendelde telefoon in handen heeft, kan meelezen. Eerder gemaakte back-ups houden hun code.',
+    uitleg: 'De app opent dan meteen. Wie je ontgrendelde telefoon heeft, kan meelezen. Eerdere back-ups houden hun code.',
     knop: 'Code uitzetten',
     oud: true,
     doe: slotWijzigen('Je code staat uit.'),
@@ -139,7 +139,7 @@ const codeUitzetten = () =>
 const codeWijzigen = () =>
   codeScherm({
     titel: 'Code wijzigen',
-    uitleg: 'Je gegevens krijgen ook een nieuw slot. Face ID of vingerafdruk zet je daarna opnieuw aan. Eerder gemaakte back-ups houden de oude code; verwijder ze als iemand die code kent.',
+    uitleg: 'Zet Face ID of vingerafdruk daarna opnieuw aan. Eerdere back-ups houden de oude code; verwijder ze als iemand die kent.',
     knop: 'Code wijzigen',
     oud: true,
     nieuw: 'Nieuwe code',
@@ -149,7 +149,7 @@ const codeWijzigen = () =>
 const backupMetCode = () =>
   codeScherm({
     titel: 'Een code voor je back-up',
-    uitleg: 'Het bestand gaat van je telefoon af, dus dat zit wel op slot. Zonder deze code is de back-up niet te openen.',
+    uitleg: 'Zonder deze code is de back-up niet te openen.',
     knop: 'Back-up maken',
     nieuw: 'Code van de back-up',
     doe: (_, code) => backup(code),

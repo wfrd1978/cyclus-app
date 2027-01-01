@@ -49,7 +49,7 @@ function maak() {
       <header class="kalenderkop">
         <h1 tabindex="-1">${aanvullen ? 'Tik op de eerste dag' : 'Kalender'}</h1>
         <button class="knop klein ${aanvullen ? '' : 'stil'}" data-k="aanvullen" data-aanvullen>${aanvullen ? 'Klaar' : 'Menstruatie aanvullen'}</button>
-        ${aanvullen ? '<p>De app vult de dagen erna in. Tik op een dag om hem aan of uit te zetten.</p>' : ''}
+        ${aanvullen ? '<p>De app vult de dagen erna in. Tik nog eens om een dag uit te zetten.</p>' : ''}
         <div class="weekdagen" aria-hidden="true">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => `<span>${d}</span>`).join('')}</div>
       </header>
       <button class="tekstknop" data-eerder data-k="eerder">Eerdere maanden</button>

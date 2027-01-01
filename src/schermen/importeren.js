@@ -26,18 +26,17 @@ export function importeren(terug, verder = null) {
       ${
         verder
           ? `<p class="stap">Stap 1 van 3</p>
-             <h1 tabindex="-1">Eerst je gegevens</h1>
-             <ol class="stappen"><li><b>Je kiest het bestand</b> van je vorige app en kijkt of het klopt.</li><li><b>Je kiest wat je wilt bijhouden.</b> Wat in het bestand zat, is al aangevinkt.</li><li><b>Je kiest een code</b>, of gaat zonder verder. Dan staat alles erin.</li></ol>`
+             <h1 tabindex="-1">Eerst je gegevens</h1>`
           : '<h1 tabindex="-1">Uit een andere app</h1>'
       }
-      <p class="inleiding">${verder ? 'Het bestand is' : 'Kies het exportbestand van je vorige app. Je ziet eerst wat er is gevonden. Het is'} meestal een ZIP. Heb je losse bestanden, kies ze dan allemaal tegelijk. Alles blijft op dit toestel.</p>
+      <p class="inleiding">Kies het exportbestand van je vorige app, meestal een ZIP. Losse bestanden kies je tegelijk. Alles blijft op dit toestel.</p>
       <label class="veld" for="bestand">Exportbestand</label>
       <input id="bestand" type="file" multiple />
       <form id="slot" hidden>
         <label class="veld" for="wachtwoord">Wachtwoord van dit bestand</label>
         <input id="wachtwoord" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required />
         <label class="keuze los toon"><span>Wachtwoord tonen</span><input type="checkbox" id="tonen" /></label>
-        <p class="inleiding">Dit is het wachtwoord dat je bij het exporteren koos of kreeg. Het wordt alleen gebruikt om het bestand te openen en niet bewaard.</p>
+        <p class="inleiding">Dat koos of kreeg je bij het exporteren. Het wordt niet bewaard.</p>
         <button type="submit" class="knop">Openen</button>
       </form>
       <p class="fout" role="alert"></p>
@@ -110,20 +109,20 @@ function nakijken(bestanden, terug, verder) {
       <h1 tabindex="-1">${wat ? `${wat} gevonden` : 'Niets herkend'}</h1>
       ${
         wat
-          ? `<p class="inleiding">Klopt dit met je vorige app? Zet uit wat niet klopt. Wat je hier al hebt ingevuld, blijft staan. ${periodes.some((p) => !p.eind) ? 'Is het einde onbekend, dan rekent de app met je gebruikelijke duur.' : ''}</p>
+          ? `<p class="inleiding">Zet uit wat niet klopt. Wat je al had ingevuld, blijft staan.</p>
              ${n ? `<h2>Menstruaties</h2><div class="lijst gevonden" id="periodes">${[...periodes].reverse().map(regel).join('')}</div>` : ''}
              ${k ? `<h2>Symptomen en stemming</h2><div class="lijst gevonden" id="symptomen">${symptomen.map(symptoomregel).join('')}</div>` : ''}
-             ${vloed.length ? `<h2>Bloedverlies</h2><p class="inleiding">${vloed.every((x) => x.voorstel) ? 'De sterkte is al ingevuld, van licht naar hevig. Klopt een niveau niet, kies dan iets anders.' : 'Hoe sterk was elk niveau? Zoek een van de genoemde dagen op in je vorige app en kies wat erbij past. Wat je niet kiest, wordt niet overgenomen.'}</p><div class="lijst gevonden" id="vloed">${vloed.map(vloedregel(g)).join('')}</div>` : ''}
+             ${vloed.length ? `<h2>Bloedverlies</h2><p class="inleiding">${vloed.every((x) => x.voorstel) ? 'Klopt een sterkte niet, kies dan iets anders.' : 'Hoe sterk was elk niveau? Zoek een van deze dagen op in je vorige app. Zonder keuze wordt het niet overgenomen.'}</p><div class="lijst gevonden" id="vloed">${vloed.map(vloedregel(g)).join('')}</div>` : ''}
              ${erbij ? `<button class="knop" id="toevoegen">${verder ? 'Klopt, ga verder' : 'Klopt, voeg toe'}</button>` : '<p>Dit staat er allemaal al in.</p>'}
-             <div class="kader ruim"><h2>Verwijder het exportbestand daarna</h2><p>Je gegevens staan er leesbaar in. Bij sommige apps ook je e-mailadres en wachtwoord.</p></div>`
-          : '<p class="inleiding">Er is niets veranderd. De app kent de indeling van dit bestand nog niet.</p>' +
+             <div class="kader ruim"><h2>Verwijder het exportbestand daarna</h2><p>Je gegevens staan er leesbaar in, soms ook je e-mailadres en wachtwoord.</p></div>`
+          : '<p class="inleiding">Er is niets veranderd. De app kent dit soort bestand nog niet.</p>' +
             (verder ? '<button class="knop" id="zonderbestand">Verder zonder deze gegevens</button>' : '')
       }
       ${
         wat
           ? ''
           : `<h2>Hulp vragen</h2>
-             <p class="inleiding">Wil je dit bestand toch kunnen overnemen? Kopieer dan de tekst hieronder en stuur hem naar degene van wie je deze app kreeg. Je hoeft hem niet te begrijpen: er staat alleen in hoe het bestand is opgebouwd. Wat jij hebt ingevuld, is onleesbaar gemaakt.</p>
+             <p class="inleiding">Stuur de tekst hieronder naar degene van wie je de app kreeg. Daar staat alleen de opbouw van het bestand in; wat jij invulde, is onleesbaar gemaakt.</p>
              <textarea id="opbouw" rows="8" readonly aria-label="Opbouw van het bestand">${esc(beschrijving(bestanden))}</textarea>
              <button class="knop stil" id="kopieer">Kopieer</button>`
       }

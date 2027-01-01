@@ -19,7 +19,7 @@ function overMenstruatie(alle, nu) {
   const c = alle.at(-1);
   if (c.uitgesloten) return [];
   const id = `duur-${c.start}`;
-  if (c.duur > 8) return [{ id, titel: 'Een lange menstruatie', tekst: `Je menstruatie duurt ${dagen(c.duur)}. Langer dan 8 dagen is lang. Is dat nieuw voor je of gebeurt het vaker, overleg dan met je huisarts.` }];
+  if (c.duur > 8) return [{ id, titel: 'Een lange menstruatie', tekst: `Je menstruatie duurt ${dagen(c.duur)}. Meer dan 8 dagen is lang. Is dat nieuw of gebeurt het vaker, overleg dan met je huisarts.` }];
   const eerder = alle.slice(0, -1).filter((x) => !x.uitgesloten).slice(-VERGELIJK).map((x) => x.duur);
   if (eerder.length < 3) return [];
   const anders = c.duur - midden(eerder);
@@ -31,26 +31,26 @@ function overMenstruatie(alle, nu) {
 function overUitblijven(g, alle, nu) {
   const { start } = alle.at(-1);
   const sinds = verschil(start, nu);
-  if (sinds >= 90) return [{ id: `weg-${start}`, titel: 'Al drie maanden geen menstruatie', tekst: 'Ben je vergeten iets in te vullen, vul dat dan aan. Klopt het wel, overleg dan met je huisarts.' }];
+  if (sinds >= 90) return [{ id: `weg-${start}`, titel: 'Al drie maanden geen menstruatie', tekst: 'Iets vergeten? Vul het aan. Klopt het, overleg dan met je huisarts.' }];
   const s = schatting(g, nu);
   const later = verschil(s.volgende, nu);
   if (s.aantal < 3 || later < Math.max(7, s.marge + 3)) return [];
-  return [{ id: `laat-${start}`, titel: 'Je menstruatie is later dan anders', tekst: `Vandaag is het dag ${sinds + 1}; meestal begint een nieuwe cyclus na ${s.lengte} dagen. Dat kan veel oorzaken hebben, zoals stress, ziekte of een zwangerschap.` }];
+  return [{ id: `laat-${start}`, titel: 'Je menstruatie is later dan anders', tekst: `Het is dag ${sinds + 1}; meestal duurt je cyclus ${s.lengte} dagen. Dat kan bijvoorbeeld komen door stress, ziekte of een zwangerschap.` }];
 }
 
 function overLengte(g, alle) {
   const uit = [];
   if (valtOp(g)) {
     // Dit verandert langzaam: één keer per jaar noemen is genoeg.
-    const tekst = `Ze wisselen sterk, of vallen vaker buiten de 21 tot 35 dagen. Dat kan onschuldig zijn, bijvoorbeeld in de eerste jaren of rond de overgang. ${HUISARTS}`;
+    const tekst = `Ze wisselen sterk, of vallen vaker buiten de 21 tot 35 dagen. Dat kan onschuldig zijn. ${HUISARTS}`;
     uit.push({ id: `wisselend-${alle.at(-1).start.slice(0, 4)}`, titel: 'Je cycli zijn onregelmatig', tekst });
   }
   const vorige = alle.at(-2);
   if (!vorige || vorige.uitgesloten) return uit;
   const id = `lengte-${vorige.start}`;
-  if (vorige.lengte > 60) return [...uit, { id, titel: 'Een heel lange cyclus', tekst: `Er zaten ${vorige.lengte} dagen tussen je laatste twee menstruaties. Ben je er een vergeten in te vullen? Vul hem dan aan in de kalender, dan kloppen de schattingen beter.` }];
+  if (vorige.lengte > 60) return [...uit, { id, titel: 'Een heel lange cyclus', tekst: `Er zaten ${vorige.lengte} dagen tussen je laatste twee menstruaties. Ben je er een vergeten? Vul hem aan in de kalender.` }];
   // Zo kort erna kan het ook bloedverlies tussendoor zijn.
-  if (vorige.lengte < 15) return [...uit, { id: `snel-${vorige.start}`, titel: 'Snel weer bloedverlies', tekst: `Er zaten ${vorige.lengte} dagen tussen het begin van je laatste twee menstruaties. Waren het maar een paar druppels, kies dan op die dagen Spotting: dat telt niet als menstruatie. Komt dit vaker terug, overleg dan met je huisarts.` }];
+  if (vorige.lengte < 15) return [...uit, { id: `snel-${vorige.start}`, titel: 'Snel weer bloedverlies', tekst: `Al ${vorige.lengte} dagen na het begin van je vorige menstruatie. Waren het een paar druppels, kies dan Spotting. Komt dit vaker terug, overleg dan met je huisarts.` }];
   if (!vorige.telt) return uit;
   const lengtes = alle.filter((c) => c.telt).map((c) => c.lengte);
   const eerder = lengtes.slice(0, -1).slice(-VERGELIJK);
@@ -66,7 +66,7 @@ function overLengte(g, alle) {
   if (vroeger.length < 3) return uit;
   const [was, is] = [midden(vroeger), midden(recent)];
   if (Math.abs(is - was) < 4 || !recent.every((l) => (is > was ? l > was : l < was))) return uit;
-  return [...uit, { id: `trend-${vorige.start}`, titel: `Je cyclus wordt ${is > was ? 'langer' : 'korter'}`, tekst: `Je laatste drie cycli duurden meestal ${is} dagen, daarvoor ${was}. De schattingen passen zich daarop aan.` }];
+  return [...uit, { id: `trend-${vorige.start}`, titel: `Je cyclus wordt ${is > was ? 'langer' : 'korter'}`, tekst: `Je laatste drie cycli duurden meestal ${is} dagen, daarvoor ${was}.` }];
 }
 
 function overKlachten(g, alle, nu) {
