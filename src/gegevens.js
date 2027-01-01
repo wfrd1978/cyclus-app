@@ -79,7 +79,7 @@ export const ALLE_FUNCTIES = GROEPEN.flatMap((g) => g.functies);
 export const PERSOONLIJK = ['medicijnen', 'testen', 'zin', 'seks', 'notities'];
 // Een snelle start bij de eerste keer. Daarna is alles nog aan te passen.
 export const PAKKETTEN = {
-  middel: { naam: 'Middel', uitleg: 'Bloedverlies, symptomen, stemming, energie en notities', ids: ['bloedverlies', 'symptomen', 'stemming', 'energie', 'notities'] },
+  middel: { naam: 'Middel', uitleg: 'Bloedverlies, symptomen, stemming, energie, slaap en notities', ids: ['bloedverlies', 'symptomen', 'stemming', 'energie', 'slaap', 'notities'] },
   uitgebreid: { naam: 'Uitgebreid', uitleg: 'Alles, behalve zin in seks en seksuele activiteit', ids: ALLE_FUNCTIES.map((f) => f.id).filter((id) => !['zin', 'seks'].includes(id)) },
   zelf: { naam: 'Zelf kiezen', uitleg: 'Vink hieronder aan wat je wilt', ids: [] },
 };

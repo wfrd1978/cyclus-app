@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { plus } from '../src/datum.js';
 import { nieuweGegevens } from '../src/gegevens.js';
-import { dagenInBeeld, gemiddeldPerFase, patroon, perFase, verloop, wijktAf } from '../src/inzicht.js';
+import { dagenInBeeld, gemiddeldPerFase, patroon, perFase, verloop, wijktAf, zinOver } from '../src/inzicht.js';
 
 const ENERGIE = ['leeg', 'laag', 'gewoon', 'vol'];
 const STERKTE = ['licht', 'gemiddeld', 'hevig', 'zeer-hevig'];
@@ -75,6 +75,14 @@ describe('inzicht', () => {
       { fase: 'tussen', aantallen: [0, 0, 1, 4] },
       { fase: 'ervoor', aantallen: [1, 4, 0, 0] },
     ]);
+  });
+
+  it('zegt het als ze in de week voor haar menstruatie slechter slaapt', () => {
+    const { g, zet } = maak();
+    for (const c of [0, 1]) for (const nr of [23, 25, 27]) zet(c, nr, { slaap: ['slecht'] });
+    for (const c of [0, 1]) for (const nr of [3, 10, 14]) zet(c, nr, { slaap: ['goed'] });
+    const anders = wijktAf(dagenInBeeld(g), 'slaap', ['slecht', 'matig', 'goed', 'heerlijk']);
+    expect(zinOver('slaap', anders)).toBe('Je slaapt in de week voor je menstruatie gemiddeld slechter dan op andere dagen.');
   });
 
   it('middelt metingen per fase', () => {

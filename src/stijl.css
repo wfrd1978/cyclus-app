@@ -183,14 +183,14 @@ select { min-height: 2.75rem; max-width: 9.5rem; padding: .375rem .75rem; border
 .smal .held-regel { max-width: none; margin: 0; font-size: .875rem; line-height: 1.4; }
 .smal .held-regel + .held-regel { margin-top: .25rem; }
 .smal .knop { min-height: 2.75rem; margin-top: .5rem; padding: .375rem .625rem; font-size: 1rem; }
-.snel { margin-top: .75rem; padding: .75rem .875rem; border-radius: 1.75rem; background: var(--vlak); }
-.snel h2 { margin: 0 0 .5rem; }
-.snel > div + div { margin-top: .625rem; }
+.snel { position: relative; margin-top: .75rem; padding: .625rem .875rem; border-radius: 1.75rem; background: var(--vlak); }
+.snel > div + div { margin-top: .5rem; }
+.snel h3 { margin: .375rem 0 0; font-size: .875rem; line-height: 1.2; font-weight: 600; color: var(--zacht); }
 .snel .chips { gap: .375rem; }
 .snel .chip { padding-inline: .875rem; background: var(--grond); }
 .snel .chip[aria-pressed='true'] { background: var(--knop); }
 .snel .plaatje { gap: .125rem; font-size: .875rem; }
-.snel .plaatje svg { width: 3rem; }
+.snel .plaatje svg { width: 2.75rem; }
 .snel .plaatje .vlak { fill: var(--grond); }
 .snel .plaatje[aria-pressed='true'] .vlak { fill: var(--knop); }
 .tekstknop.meer { display: block; margin: .5rem auto 0; }
